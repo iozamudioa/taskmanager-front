@@ -2909,6 +2909,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     boardCalendarStart = signal<Date | null>(null);
 
+    get calendarMonthLabel(): string {
+        const days = this.weekDays;
+        const first = days[0].date;
+        const last = days[days.length - 1].date;
+        const format = (date: Date) => {
+            const label = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(date).replace(' de ', ' ');
+            return label.charAt(0).toUpperCase() + label.slice(1);
+        };
+        return first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()
+            ? format(first) : format(first) + ' — ' + format(last);
+    }
+
     get weekDays(): { date: Date; key: string; label: string; day: number }[] {
         const firstDay = new Date(this.selectedDate());
         firstDay.setDate(firstDay.getDate() - (firstDay.getDay() + 6) % 7);
