@@ -2480,3 +2480,28 @@
 @media (prefers-reduced-motion: reduce) {
     .dashboard-wrapper *, .dashboard-wrapper *::before, .dashboard-wrapper *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* V2.1 — weekly agenda and bottom action navigation */
+.dashboard-wrapper { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+.dashboard-wrapper .dev-label { font-size: .58rem; color: #6952d5; background: #eee9fc; padding: .2rem .4rem; border-radius: 5px; vertical-align: middle; }
+.dashboard-wrapper .user-tab { display: inline-flex; align-items: center; gap: .4rem; }
+.dashboard-wrapper .member-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #eee9fc; color: #5140aa; font-weight: 800; }
+.dashboard-wrapper .date-nav-wrapper { max-height: 230px; }
+.dashboard-wrapper .date-nav-wrapper--hidden { max-height: 0; }
+.dashboard-wrapper .week-strip { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .3rem; max-width: 900px; margin: .5rem auto 0; }
+.dashboard-wrapper .week-strip button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 54px; border: 1px solid var(--tm-line); border-radius: 12px; background: white; color: var(--tm-muted); cursor: pointer; font: inherit; }
+.dashboard-wrapper .week-strip button span { font-size: .68rem; }
+.dashboard-wrapper .week-strip button strong { font-size: 1rem; }
+.dashboard-wrapper .week-strip button.active { background: var(--tm-accent); color: white; border-color: var(--tm-accent); }
+.dashboard-wrapper .daily-progress { display: grid; gap: .65rem; padding: 1rem 1.15rem; margin-bottom: 1rem; background: #6952d5; color: white; border-radius: 20px; }
+.dashboard-wrapper .daily-progress > div { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.dashboard-wrapper .daily-progress span, .dashboard-wrapper .daily-progress small { font-size: .8rem; }
+.dashboard-wrapper .daily-progress progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 8px; overflow: hidden; background: #a99aeb; }
+.dashboard-wrapper .daily-progress progress::-webkit-progress-bar { background: #a99aeb; }
+.dashboard-wrapper .daily-progress progress::-webkit-progress-value { background: white; border-radius: 8px; }
+.dashboard-wrapper .daily-progress progress::-moz-progress-bar { background: white; }
+.dashboard-wrapper .bottom-nav { position: fixed; z-index: 30; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: .25rem; padding: .55rem .65rem calc(.55rem + env(safe-area-inset-bottom, 0px)); background: white; border-top: 1px solid var(--tm-line); box-shadow: 0 -4px 20px #2422380a; }
+.dashboard-wrapper .bottom-nav button { flex: 1; max-width: 140px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; border: 0; background: transparent; color: var(--tm-muted); border-radius: 12px; font: inherit; font-size: .72rem; cursor: pointer; }
+.dashboard-wrapper .bottom-nav svg { width: 23px; height: 23px; }
+.dashboard-wrapper .bottom-nav .nav-create { background: var(--tm-accent); color: white; }
