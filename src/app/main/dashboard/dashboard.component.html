@@ -102,7 +102,7 @@
     }
 
     <!-- Main content -->
-    <main class="dashboard-main" (touchstart)="onUserSwipeStart($event)" (touchend)="onUserSwipeEnd($event)" (touchcancel)="cancelUserSwipe()">
+    <main class="dashboard-main">
         @if (loading()) {
         <div class="loading">
             <div class="spinner"></div>
@@ -161,7 +161,7 @@
 
                     <div class="tasks-in-slot">
                         @for (task of slot.tasks; track trackByTask($index, task)) {
-                        <div class="task-card" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
+                        <div class="task-card" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
                             [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
