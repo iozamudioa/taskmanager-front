@@ -2907,11 +2907,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     get weekDays(): { date: Date; key: string; label: string; day: number }[] {
         const firstDay = new Date(this.selectedDate());
-        firstDay.setDate(firstDay.getDate() - 3);
+        firstDay.setDate(firstDay.getDate() - (firstDay.getDay() + 6) % 7);
         return Array.from({ length: 7 }, (_, i) => {
             const date = new Date(firstDay);
             date.setDate(date.getDate() + i);
-            return { date, key: this.toIsoDate(date), label: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()], day: date.getDate() };
+            return { date, key: this.toIsoDate(date), label: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][i], day: date.getDate() };
         });
     }
 
@@ -2927,6 +2927,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     get isDevHost(): boolean {
         return typeof location !== 'undefined' && location.hostname === 'tareas-dev.ioza.dev';
+    }
+
+    shiftBoardWeek(direction: number): void {
+        if (!this.boardMode || !this.canUseDashboardDateNav || this.loading()) return;
+        this.shiftSelectedDate(direction * 7);
     }
 
     private shiftSelectedDate(days: number): void {
