@@ -10,21 +10,14 @@ steps:
       - npm run build
 
   - name: deploy-dev
-    image: alpine:3.22
-    environment:
-      DEV_SSH_HOST:
-        from_secret: dev_ssh_host
-      DEV_SSH_USER:
-        from_secret: dev_ssh_user
-      DEV_SSH_KEY:
-        from_secret: dev_ssh_key
-      DEV_SSH_KNOWN_HOSTS:
-        from_secret: dev_ssh_known_hosts
+    image: docker:cli
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/iozamudioa/docker/tareas-front-dev:/deployment
     commands:
-      - apk add --no-cache openssh-client
-      - mkdir -p ~/.ssh
-      - chmod 700 ~/.ssh
-      - printf '%s\n' "$DEV_SSH_KEY" > ~/.ssh/id_deploy
-      - printf '%s\n' "$DEV_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
-      - ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/id_deploy "$DEV_SSH_USER@$DEV_SSH_HOST" 'cd ~/docker/tareas-front-dev && ./restart.sh'
+      - apk add --no-cache git
+      - git config --global --add safe.directory /deployment/taskmanager-front
+      - git -C /deployment/taskmanager-front pull --ff-only origin feature/ui-redesign-v2
+      - cd /deployment
+      - docker compose -p tareas-front-dev up -d --build --no-deps taskmanager-front-dev
+      - docker logs --tail 30 taskmanager-front-dev
