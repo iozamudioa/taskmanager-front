@@ -2674,3 +2674,17 @@
 .dashboard-wrapper .historical-clone { display:grid; place-items:center; width:44px; height:44px; border:0; background:transparent; color:#6952d5; border-radius:12px; }
 .dashboard-wrapper .historical-clone svg { width:21px; height:21px; }
 .dashboard-wrapper .historical-clone:hover { background:#f0ecff; }
+
+.dashboard-wrapper .task-action-trigger { display:grid; place-items:center; width:44px; height:44px; border:0; background:transparent; color:var(--tm-muted); border-radius:12px; font:inherit; font-size:1.5rem; cursor:pointer; }
+.dashboard-wrapper .action-dialog-backdrop { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:#24223855; overscroll-behavior:contain; }
+.dashboard-wrapper .action-dialog { width:min(100%,340px); max-height:80dvh; overflow:auto; overscroll-behavior:contain; background:#fff; border:1px solid var(--tm-line); border-radius:20px; padding:14px; box-shadow:0 16px 48px #24223835; animation:compact-header-in .2s ease-out; }
+.dashboard-wrapper .action-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 6px 10px; }
+.dashboard-wrapper .action-dialog-heading h2 { margin:0; font-size:1rem; color:var(--tm-ink); }
+.dashboard-wrapper .action-dialog-heading button { border:0; background:#f5f3fa; color:var(--tm-muted); width:36px; height:36px; border-radius:10px; font-size:1.4rem; cursor:pointer; }
+.dashboard-wrapper .action-dialog-subtitle { margin:0 6px 10px; color:var(--tm-muted); font-size:.8rem; overflow-wrap:anywhere; }
+.dashboard-wrapper .action-dialog-option { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; border:0; border-radius:10px; padding:10px 12px; background:#fff; color:var(--tm-ink); font:inherit; font-size:.9rem; text-align:left; cursor:pointer; }
+.dashboard-wrapper .action-dialog-option.active { background:#f0ecff; color:#6952d5; }
+.dashboard-wrapper .action-dialog-option.danger { color:#b42318; }
+.dashboard-wrapper .action-dialog-option svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.dashboard-wrapper .action-dialog-option b { margin-left:auto; }
+@media (prefers-reduced-motion:reduce) { .dashboard-wrapper .action-dialog { animation:none; } }
