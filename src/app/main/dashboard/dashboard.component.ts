@@ -2953,7 +2953,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     private calendarFrame = 0;
     calendarOffset = signal(0);
     get calendarRenderDays() {
-        if (this.boardMode) return this.weekDays;
         const first = this.weekDays[0].date;
         return Array.from({length: 9}, (_, i) => {
             const date = new Date(first);
@@ -2968,7 +2967,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.calendarOffset.set(offset);
     }
     onCalendarTouchStart(event: TouchEvent): void {
-        if (this.boardMode || event.touches.length !== 1) return;
+        if (event.touches.length !== 1) return;
         cancelAnimationFrame(this.calendarFrame);
         const t = event.touches[0];
         this.calendarTouchStart = {x:t.clientX,y:t.clientY,lastX:t.clientX,lastAt:performance.now(),velocity:0,horizontal:false};
