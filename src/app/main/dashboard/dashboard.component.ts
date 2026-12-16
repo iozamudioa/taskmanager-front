@@ -353,6 +353,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     onWindowScroll(): void {
         this.onUserActivity();
+        document.querySelectorAll<HTMLDetailsElement>('.task-overflow[open]').forEach(menu => menu.open = false);
         this.updateDateNavVisibilityByScroll();
         const progress = document.querySelector('.daily-progress');
         const header = document.querySelector('.dashboard-header');
@@ -1941,6 +1942,21 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     closeAlertModal(): void {
         this.showAlertModal.set(false);
         this.alertModalAction = null;
+    }
+
+    positionTaskMenu(event: Event): void {
+        const details = event.currentTarget as HTMLDetailsElement;
+        if (!details.open) return;
+        const menu = details.querySelector<HTMLElement>('.task-overflow-menu');
+        if (!menu) return;
+        const rect = details.getBoundingClientRect();
+        const bottom = document.querySelector('.bottom-nav')?.getBoundingClientRect().top ?? window.innerHeight;
+        const top = this.getStickyOffset();
+        const below = bottom - rect.bottom - 8;
+        const above = rect.top - top - 8;
+        const up = menu.scrollHeight > below && above > below;
+        details.classList.toggle('open-up', up);
+        menu.style.maxHeight = Math.max(48, up ? above : below) + 'px';
     }
 
     closeTaskMenus(event?: Event): void {
