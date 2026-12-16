@@ -2911,7 +2911,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     get weekDays(): { date: Date; key: string; label: string; day: number }[] {
         const firstDay = new Date(this.selectedDate());
         firstDay.setDate(firstDay.getDate() - (firstDay.getDay() + 6) % 7);
-        const boardStart = this.boardMode ? this.boardCalendarStart() : null;
+        const boardStart = this.boardCalendarStart();
         if (boardStart) firstDay.setTime(boardStart.getTime());
         return Array.from({ length: 7 }, (_, i) => {
             const date = new Date(firstDay);
@@ -2935,8 +2935,36 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return typeof location !== 'undefined' && location.hostname === 'tareas-dev.ioza.dev';
     }
 
+    private calendarTouchStart: { x: number; y: number } | null = null;
+    private calendarSwipeAt = 0;
+
+    onCalendarTouchStart(event: TouchEvent): void {
+        if (this.boardMode || event.touches.length !== 1) { this.calendarTouchStart = null; return; }
+        this.calendarTouchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }
+
+    onCalendarTouchEnd(event: TouchEvent): void {
+        const start = this.calendarTouchStart;
+        this.calendarTouchStart = null;
+        if (!start || this.boardMode || !event.changedTouches.length) return;
+        const dx = event.changedTouches[0].clientX - start.x;
+        const dy = event.changedTouches[0].clientY - start.y;
+        if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+        this.calendarSwipeAt = Date.now();
+        if (event.cancelable) event.preventDefault();
+        const width = (event.currentTarget as HTMLElement).clientWidth / 7;
+        this.shiftBoardDay((dx < 0 ? 1 : -1) * Math.max(1, Math.round(Math.abs(dx) / Math.max(width, 1))));
+    }
+
+    cancelCalendarTouch(): void { this.calendarTouchStart = null; }
+
+    selectCalendarStripDay(date: Date): void {
+        if (Date.now() - this.calendarSwipeAt < 350) return;
+        this.selectWeekDay(date);
+    }
+
     shiftBoardDay(direction: number): void {
-        if (!this.boardMode || !this.canUseDashboardDateNav) return;
+        if (!this.canUseDashboardDateNav) return;
         const firstDay = new Date(this.weekDays[0].date);
         firstDay.setDate(firstDay.getDate() + direction);
         this.boardCalendarStart.set(firstDay);
