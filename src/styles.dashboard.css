@@ -2990,3 +2990,6 @@
 .dashboard-wrapper .week-strip .calendar-day-viewport>button{flex:0 0 calc(100% / 7);width:calc(100% / 7);min-width:0;box-sizing:border-box;border:2px solid #f6f5fa;transition:none}
 .dashboard-wrapper .week-strip .calendar-day-viewport>button:first-child{margin-left:calc(-100% / 7)}
 .dashboard-wrapper.board-mode .week-strip:has(.calendar-day-viewport){display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:4px}
+
+.dashboard-wrapper button.calendar-month-label{width:100%;border:0;background:transparent;cursor:pointer;gap:4px;font-family:inherit}
+.dashboard-wrapper button.calendar-month-label svg{width:14px;height:14px;flex:none}
