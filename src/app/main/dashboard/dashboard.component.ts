@@ -522,9 +522,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             this.cancelTaskSwipe();
             return;
         }
-        if (dx > 12 && dx > Math.abs(dy) * 1.6) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.6) {
             this.taskSwipeId.set(task.id);
-            this.taskSwipeOffset.set(Math.min(dx, 100));
+            this.taskSwipeOffset.set(Math.max(-100, Math.min(dx, 100)));
         } else {
             this.taskSwipeOffset.set(0);
         }
@@ -537,7 +537,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const touch = event.changedTouches[0];
         const dx = touch.clientX - start.x;
         const dy = touch.clientY - start.y;
-        if (dx >= 65 && dx >= Math.abs(dy) * 1.6) this.toggleTaskComplete(task);
+        if (Math.abs(dx) >= 65 && Math.abs(dx) >= Math.abs(dy) * 1.6) this.toggleTaskComplete(task);
     }
 
     cancelTaskSwipe(): void {
