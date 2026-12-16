@@ -2993,3 +2993,12 @@
 
 .dashboard-wrapper button.calendar-month-label{width:100%;border:0;background:transparent;cursor:pointer;gap:4px;font-family:inherit}
 .dashboard-wrapper button.calendar-month-label svg{width:14px;height:14px;flex:none}
+
+/* Keep search above the virtual keyboard in agenda and board layouts. */
+.dashboard-wrapper .action-dialog-backdrop:has(> .task-search-dialog){box-sizing:border-box;position:fixed;inset:var(--tm-visible-top,0px) 0 auto;height:var(--tm-visible-height,100dvh);display:flex;align-items:center;justify-content:center;padding:12px}
+.dashboard-wrapper .task-search-dialog{max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.dashboard-wrapper .task-search-dialog .action-dialog-heading,.dashboard-wrapper .task-search-dialog .task-search-popover-header{flex-shrink:0}
+.dashboard-wrapper .task-search-dialog .task-search-results{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.dashboard-wrapper.editor-keyboard-compact .action-dialog-backdrop:has(> .task-search-dialog){padding:6px 12px}
+.dashboard-wrapper.editor-keyboard-compact .task-search-dialog{padding:8px 12px;border-radius:14px}
+.dashboard-wrapper.editor-keyboard-compact .task-search-dialog .action-dialog-heading{padding:0 0 6px}
