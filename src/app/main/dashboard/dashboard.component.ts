@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
 import { catchError, firstValueFrom, of } from 'rxjs';
-import { HouseMemberResponse, ROLE_ADMIN, ROLE_OWNER, roleName } from '../../core/models/house.model';
+import { HouseMemberResponse, ROLE_ADMIN, ROLE_OWNER, ROLE_MEMBER, roleName } from '../../core/models/house.model';
 import { DashboardResponse, DashboardTaskInstanceResponse } from '../../core/models/task-instance.model';
 import { CreateTaskRequest, RECURRENCE_DAYS, RecurrenceDay, TaskResponse, UpdateTaskRequest } from '../../core/models/task.model';
 import { CreateUserRequest, UpdateUserRequest } from '../../core/models/user.model';
@@ -78,6 +78,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     dashboard = signal<DashboardResponse | null>(null);
     members = signal<HouseMemberResponse[]>(this.state.houseMembers());
     houseUsers = signal<HouseUserResponse[]>([]);
+    membersOnly = signal(false);
+    get visibleHouseUsers(): HouseUserResponse[] {
+        return this.isAdmin && this.membersOnly() ? this.houseUsers().filter(member => member.roleId === ROLE_MEMBER) : this.houseUsers();
+    }
+    toggleMembersOnly(): void {
+        if (!this.isAdmin || this.loading()) return;
+        this.membersOnly.update(value => !value);
+        const selected = this.selectedUserId();
+        if (selected !== null && !this.visibleHouseUsers.some(member => member.userId === selected)) this.selectedUserId.set(null);
+        this.loadDashboard(true);
+    }
     loading = signal(false);
     error = signal('');
     sessionPoints = signal<DashboardPointsResponse | null>(null);
@@ -202,7 +213,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get tasks(): DashboardTaskInstanceResponse[] {
-        return this.dashboard()?.todayInstances ?? [];
+        const tasks = this.dashboard()?.todayInstances ?? [];
+        return this.isAdmin && this.membersOnly() ? tasks.filter(task => this.visibleHouseUsers.some(member => member.userId === task.assignedTo)) : tasks;
     }
 
     get selectedDateTitle(): string {
@@ -310,7 +322,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     get boardMode(): boolean { return this.isAdmin && this.boardWide(); }
     boardCompleted(tasks: DashboardTaskInstanceResponse[]): number { return tasks.filter(task => task.completed).length; }
     get boardColumns() {
-        const columns = this.houseUsers().map(member => ({
+        const columns = this.visibleHouseUsers.map(member => ({
             id: member.userId, name: member.user.username,
             tasks: this.tasks.filter(task => task.assignedTo === member.userId)
                 .sort((a,b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'))
