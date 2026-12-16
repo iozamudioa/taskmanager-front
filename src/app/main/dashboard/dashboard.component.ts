@@ -79,12 +79,29 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     members = signal<HouseMemberResponse[]>(this.state.houseMembers());
     houseUsers = signal<HouseUserResponse[]>([]);
     membersOnly = signal(false);
+    private get membersOnlyStorageKey(): string | null {
+        const houseId = this.currentHouse?.id;
+        const userId = this.currentUser?.id;
+        return houseId != null && userId != null ? `taskmanager:members-only:${houseId}:${userId}` : null;
+    }
+    private restoreMembersOnly(): void {
+        const key = this.membersOnlyStorageKey;
+        this.membersOnly.set(false);
+        if (!this.isAdmin || !key || typeof window === 'undefined') return;
+        try { this.membersOnly.set(window.localStorage.getItem(key) === 'true'); } catch { /* Storage unavailable. */ }
+    }
+    private persistMembersOnly(): void {
+        const key = this.membersOnlyStorageKey;
+        if (!key || typeof window === 'undefined') return;
+        try { window.localStorage.setItem(key, String(this.membersOnly())); } catch { /* Keep the in-memory preference. */ }
+    }
     get visibleHouseUsers(): HouseUserResponse[] {
         return this.isAdmin && this.membersOnly() ? this.houseUsers().filter(member => member.roleId === ROLE_MEMBER) : this.houseUsers();
     }
     toggleMembersOnly(): void {
         if (!this.isAdmin || this.loading()) return;
         this.membersOnly.update(value => !value);
+        this.persistMembersOnly();
         const selected = this.selectedUserId();
         if (selected !== null && !this.visibleHouseUsers.some(member => member.userId === selected)) this.selectedUserId.set(null);
         this.loadDashboard(true);
@@ -1217,6 +1234,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     private loadDashboardSession(): void {
+        this.restoreMembersOnly();
         this.loadMembers();
         this.loadDashboard();
         this.loadSessionPoints();
