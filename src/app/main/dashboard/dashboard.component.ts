@@ -339,6 +339,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         const viewport = window.visualViewport;
         const wrapper = document.querySelector<HTMLElement>('.dashboard-wrapper');
+        wrapper?.classList.toggle('editor-keyboard-compact', !!viewport && window.innerHeight - viewport.height > 120 && viewport.height < 500);
         wrapper?.style.setProperty('--tm-visible-height', (viewport?.height ?? window.innerHeight) + 'px');
         wrapper?.style.setProperty('--tm-visible-top', (viewport?.offsetTop ?? 0) + 'px');
     };
@@ -664,6 +665,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.normalizeRecurrenceByDateRange();
         this.createTaskError.set('');
         this.editingTaskId.set(null);
+        this.taskFormSnapshot = JSON.stringify(this.taskForm);
         this.showCreateModal.set(true);
         this.focusTitleInput();
     }
@@ -1283,6 +1285,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.editingTaskId.set(task.taskId);
         this.normalizeRecurrenceByDateRange();
         this.createTaskError.set('');
+        this.taskFormSnapshot = JSON.stringify(this.taskForm);
         this.showCreateModal.set(true);
         this.focusTitleInput();
     }
@@ -1300,6 +1303,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.editingTaskId.set(null);
         this.normalizeRecurrenceByDateRange();
         this.createTaskError.set('');
+        this.taskFormSnapshot = JSON.stringify(this.taskForm);
         this.showCreateModal.set(true);
         this.focusTitleInput();
     }
@@ -1372,7 +1376,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.editingTaskId.set(null);
                 this.normalizeRecurrenceByDateRange();
                 this.createTaskError.set('');
-                this.showCreateModal.set(true);
+                this.taskFormSnapshot = JSON.stringify(this.taskForm);
+        this.showCreateModal.set(true);
                 this.showTaskSearchPopover.set(false);
                 this.clearTaskSearch();
                 this.taskSearching.set(false);
@@ -1473,7 +1478,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             .replace(/'/g, '&#39;');
     }
 
+    private taskFormSnapshot = '';
     closeCreateModal(): void {
+        if (this.creatingTask() || this.showAlertModal()) return;
+        if (JSON.stringify(this.taskForm) !== this.taskFormSnapshot || this.taskImageFile() || this.taskCroppedImage()) {
+            if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            this.openConfirmModal({title: '¿Descartar actividad?', message: 'Tienes cambios sin guardar. Si sales ahora, perderás el avance de esta actividad.', confirmText: 'Descartar cambios', cancelText: 'Seguir editando', onConfirm: () => this.discardTaskEditor()});
+            return;
+        }
+        this.discardTaskEditor();
+    }
+
+    private discardTaskEditor(): void {
         this.showCreateModal.set(false);
         this.creatingTask.set(false);
         this.createTaskError.set('');
