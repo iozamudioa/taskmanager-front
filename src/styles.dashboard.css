@@ -2737,3 +2737,22 @@
 .dashboard-wrapper .task-search-dialog .task-search-item { cursor:pointer; }
 
 @media (pointer:coarse) { .dashboard-wrapper .dashboard-main { touch-action:pan-y pinch-zoom; } }
+
+/* Family management: centered, scrollable and consistent with the task editor. */
+.dashboard-wrapper .modal-backdrop:has(> .members-modal) { box-sizing:border-box; position:fixed; inset:var(--tm-visible-top,0px) 0 auto; height:var(--tm-visible-height,100dvh); display:flex; align-items:center; justify-content:center; padding:16px; }
+.dashboard-wrapper .members-modal { box-sizing:border-box; width:100%; max-width:560px; max-height:100%; margin:0; border-radius:20px; display:flex; flex-direction:column; overflow:hidden; }
+.dashboard-wrapper .members-modal .modal-header,.dashboard-wrapper .members-modal .modal-actions { flex-shrink:0; padding:12px 16px; }
+.dashboard-wrapper .members-modal .members-list-container { flex:1; min-height:0; overflow:auto; padding:16px; overscroll-behavior:contain; }
+.dashboard-wrapper .members-modal .section-title { font-size:.9rem; color:#242238; margin:0 0 12px; }
+.dashboard-wrapper .members-modal .member-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px; border:1px solid #e8e5ef; border-radius:12px; background:#faf9fc; }
+.dashboard-wrapper .members-modal .member-info { flex:1 1 120px; min-width:0; }
+.dashboard-wrapper .members-modal .member-email { overflow-wrap:anywhere; font-size:.75rem; }
+.dashboard-wrapper .members-modal .member-actions,.dashboard-wrapper .members-modal .member-edit-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.dashboard-wrapper .members-modal .member-role { background:#f0ecff; color:#6952d5; font-size:.72rem; }
+.dashboard-wrapper .members-modal :is(.btn-edit-role,.btn-add,.btn-confirm,.btn-submit-form,.btn-create-user-toggle) { background:#6952d5; color:white; border:0; border-radius:9px; padding:9px 12px; cursor:pointer; }
+.dashboard-wrapper .members-modal .btn-remove { background:#fff0ef; color:#b42318; border:0; border-radius:9px; padding:9px 12px; cursor:pointer; }
+.dashboard-wrapper .members-modal .create-user-section { background:#faf9fc; border:1px solid #e5dff5; border-radius:14px; padding:14px; }
+.dashboard-wrapper .members-modal :is(.form-input,.search-input,.role-select,.role-select-sm) { box-sizing:border-box; max-width:100%; border:1px solid #e5dff5; border-radius:10px; background:white; font-size:16px; }
+.dashboard-wrapper .members-modal .form-group { margin-bottom:12px; }
+.dashboard-wrapper .members-modal .form-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.dashboard-wrapper .members-modal .btn-cancel-sm { background:#f0edf5; color:#62616d; border:0; border-radius:9px; padding:9px 12px; cursor:pointer; }
