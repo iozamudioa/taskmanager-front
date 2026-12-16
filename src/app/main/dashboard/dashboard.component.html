@@ -40,6 +40,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg>
             </button>
             }
+            @if (isAdmin) {
+            <button type="button" class="btn-logout profile-exit dashboard-focus" [class.focus-active]="membersOnly()" [attr.aria-pressed]="membersOnly()" [disabled]="loading()" (click)="toggleMembersOnly()" [title]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'" [attr.aria-label]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg></button>
+            }
             <button type="button" class="btn-logout profile-exit dashboard-refresh" (click)="loadDashboard()" [disabled]="loading()" title="Recargar actividades" aria-label="Recargar actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
             <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
         </div>
@@ -50,7 +53,7 @@
             <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
                 Todos
             </button>
-            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+            @for (member of visibleHouseUsers; track trackByHouseUser($index, member)) {
             <button class="user-tab" [class.active]="selectedUserId() === member.userId"
                 (click)="selectUser(member.userId)">
                 <span class="member-avatar">{{ member.user.username.slice(0, 1).toUpperCase() }}</span><span>{{ member.user.username }}</span>
@@ -77,6 +80,9 @@
                     <span>{{ compactFilterLabel }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex:0 0 14px"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
             </div>
+            }
+            @if (isAdmin) {
+            <button type="button" class="btn-logout profile-exit dashboard-focus" [class.focus-active]="membersOnly()" [attr.aria-pressed]="membersOnly()" [disabled]="loading()" (click)="toggleMembersOnly()" [title]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'" [attr.aria-label]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg></button>
             }
             <button type="button" class="btn-logout profile-exit dashboard-refresh" (click)="loadDashboard()" [disabled]="loading()" title="Recargar actividades" aria-label="Recargar actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
             <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
@@ -265,7 +271,7 @@
             <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
                 Todos
             </button>
-            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+            @for (member of visibleHouseUsers; track trackByHouseUser($index, member)) {
             <button class="user-tab" [class.active]="selectedUserId() === member.userId"
                 (click)="selectUser(member.userId)">
                 <span>{{ member.user.username }}</span>
@@ -353,7 +359,7 @@
         <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Filtrar actividades" (click)="$event.stopPropagation()">
             <div class="action-dialog-heading"><h2>Filtrar actividades</h2><button type="button" aria-label="Cerrar" (click)="compactFilterOpen.set(false)">×</button></div>
             <button type="button" class="action-dialog-option" [class.active]="selectedUserId() === null" (click)="compactFilterOpen.set(false); selectUser(null)"><span class="member-avatar">T</span>Todos @if (selectedUserId() === null) { <b>✓</b> }</button>
-            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+            @for (member of visibleHouseUsers; track trackByHouseUser($index, member)) {
             <button type="button" class="action-dialog-option" [class.active]="selectedUserId() === member.userId" (click)="compactFilterOpen.set(false); selectUser(member.userId)"><span class="member-avatar">{{ member.user.username.slice(0,1).toUpperCase() }}</span>{{ member.user.username }} @if (selectedUserId() === member.userId) { <b>✓</b> }</button>
             }
         </section>
