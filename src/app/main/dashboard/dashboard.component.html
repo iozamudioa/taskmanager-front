@@ -743,17 +743,35 @@
                     </div>
                     }
 
-                    <div class="field-row">
-                        <div class="field">
-                            <label class="label" for="startDate">Fecha inicio</label>
-                            <input id="startDate" class="input" type="date" [(ngModel)]="taskForm.startDate"
-                                name="startDate" [min]="getMinTaskStartDate()" (ngModelChange)="onDateRangeChanged()" />
-                        </div>
-                        <div class="field">
-                            <label class="label" for="endDate">Fecha fin</label>
-                            <input id="endDate" class="input" type="date" [(ngModel)]="taskForm.endDate" name="endDate"
-                                [min]="getMinTaskEndDate()" (ngModelChange)="onDateRangeChanged()" />
-                        </div>
+                    <div class="field">
+                        <label class="label">Fechas de actividad</label>
+                        <details #rangePanel class="task-range" (toggle)="rangePanel.open && openRangeCalendar()">
+                            <summary>
+                                <span><small>Inicio</small><strong>{{ taskForm.startDate | date:'dd/MM/yyyy':'UTC' }}</strong></span>
+                                <span class="range-arrow" aria-hidden="true">→</span>
+                                <span><small>Fin</small><strong>{{ taskForm.endDate | date:'dd/MM/yyyy':'UTC' }}</strong></span>
+                                <span aria-hidden="true">▾</span>
+                            </summary>
+                            <div class="range-calendar">
+                                <div class="range-month">
+                                    <button type="button" aria-label="Mes anterior" (click)="moveRangeMonth(-1)">‹</button>
+                                    <strong>{{ rangeMonthLabel }}</strong>
+                                    <button type="button" aria-label="Mes siguiente" (click)="moveRangeMonth(1)">›</button>
+                                </div>
+                                <p>{{ rangePickingEnd ? 'Selecciona la fecha de fin' : 'Selecciona la fecha de inicio' }}</p>
+                                <div class="range-grid">
+                                    @for (weekday of ['L','M','M','J','V','S','D']; track $index) { <small>{{ weekday }}</small> }
+                                    @for (day of rangeCalendarDays; track $index) {
+                                        @if (day) {
+                                            <button type="button" [disabled]="day < getMinTaskStartDate()"
+                                                [class.range-edge]="day === taskForm.startDate || day === taskForm.endDate"
+                                                [class.range-between]="day > (taskForm.startDate || '') && day < (taskForm.endDate || '')"
+                                                [attr.aria-label]="day" (click)="selectRangeDay(day, rangePanel)">{{ +day.slice(-2) }}</button>
+                                        } @else { <span></span> }
+                                    }
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <div class="field-row">
