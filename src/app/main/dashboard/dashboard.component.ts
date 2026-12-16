@@ -2906,12 +2906,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get weekDays(): { date: Date; key: string; label: string; day: number }[] {
-        const monday = new Date(this.selectedDate());
-        monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+        const firstDay = new Date(this.selectedDate());
+        firstDay.setDate(firstDay.getDate() - 3);
         return Array.from({ length: 7 }, (_, i) => {
-            const date = new Date(monday);
+            const date = new Date(firstDay);
             date.setDate(date.getDate() + i);
-            return { date, key: this.toIsoDate(date), label: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][i], day: date.getDate() };
+            return { date, key: this.toIsoDate(date), label: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()], day: date.getDate() };
         });
     }
 
