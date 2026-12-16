@@ -41,7 +41,7 @@ type ProfilePinContext = 'change' | 'reauth';
         '(window:popstate)': 'onNavigationGesture($event)',
         '(window:mousemove)': 'onUserActivity()',
         '(window:keydown)': 'onUserActivity()',
-        '(window:click)': 'onUserActivity()',
+        '(window:click)': 'onUserActivity(); closeTaskMenus($event)',
         '(window:scroll)': 'onWindowScroll()',
         '(window:touchstart)': 'onUserActivity()',
     },
@@ -1670,7 +1670,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     canCompleteTask(task: DashboardTaskInstanceResponse): boolean {
         const currentUserId = this.currentUser?.id;
-        return !!currentUserId && !!task.assignedTo && task.assignedTo === currentUserId;
+        return !!currentUserId && ((this.isAdmin && task.completed) || (!!task.assignedTo && task.assignedTo === currentUserId));
     }
 
     isEditingTask(): boolean {
@@ -1703,6 +1703,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             },
             error: () => {
                 this.setTaskLoading(task.id, false);
+                this.openInfoModal('Error', 'No se pudo actualizar el estado de la actividad.');
             },
         });
     }
@@ -1910,7 +1911,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.alertModalAction = null;
     }
 
+    closeTaskMenus(event?: Event): void {
+        const target = event?.target;
+        document.querySelectorAll<HTMLDetailsElement>('.task-overflow[open]').forEach(menu => {
+            if (!(target instanceof Node) || !menu.contains(target)) menu.open = false;
+        });
+    }
+
     onEscapeKey(): void {
+        this.closeTaskMenus();
         if (this.taskImagePreview()) {
             this.closeTaskImagePreview();
             return;
