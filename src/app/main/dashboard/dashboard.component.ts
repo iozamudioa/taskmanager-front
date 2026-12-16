@@ -510,8 +510,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
         const ids: (number | null)[] = [null, ...this.houseUsers().map(member => member.userId)];
         const index = ids.indexOf(this.selectedUserId());
-        const next = index + (dx < 0 ? 1 : -1);
-        if (index >= 0 && next >= 0 && next < ids.length) this.selectUser(ids[next]);
+        if (index < 0 || ids.length < 2) return;
+        const next = (index + (dx < 0 ? 1 : -1) + ids.length) % ids.length;
+        this.selectUser(ids[next]);
     }
 
     cancelUserSwipe(): void {
