@@ -2505,3 +2505,34 @@
 .dashboard-wrapper .bottom-nav button { flex: 1; max-width: 140px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; border: 0; background: transparent; color: var(--tm-muted); border-radius: 12px; font: inherit; font-size: .72rem; cursor: pointer; }
 .dashboard-wrapper .bottom-nav svg { width: 23px; height: 23px; }
 .dashboard-wrapper .bottom-nav .nav-create { background: var(--tm-accent); color: white; }
+
+
+/* V2.2 — compact editor and task cards */
+.dashboard-wrapper .task-editor-backdrop { justify-content: center; padding: 0; }
+.dashboard-wrapper .task-modal-content { box-sizing: border-box; width: 100%; max-width: 520px; max-height: min(92dvh, var(--tm-visible-height, 100dvh)); }
+.dashboard-wrapper .task-modal-content .modal-header { flex-shrink: 0; padding: .85rem 1rem; }
+.dashboard-wrapper .task-modal-form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.dashboard-wrapper .task-modal-body-scroll { padding: 1rem; gap: .85rem; overscroll-behavior: contain; }
+.dashboard-wrapper .task-modal-body-scroll .field-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.dashboard-wrapper .task-modal-body-scroll .field { min-width: 0; }
+.dashboard-wrapper .task-modal-body-scroll .input { box-sizing: border-box; width: 100%; min-width: 0; font-size: 16px; padding: .65rem; }
+.dashboard-wrapper .task-modal-actions { flex-shrink: 0; position: static; padding: .65rem 1rem calc(.65rem + env(safe-area-inset-bottom,0px)); }
+.dashboard-wrapper .task-advanced { border: 1px solid var(--tm-line); border-radius: 14px; padding: .75rem; }
+.dashboard-wrapper .task-advanced summary { cursor: pointer; font-weight: 700; color: var(--tm-accent); padding: .25rem; }
+.dashboard-wrapper .task-advanced summary span { display: block; font-size: .72rem; font-weight: 400; color: var(--tm-muted); margin-top: .25rem; }
+.dashboard-wrapper .task-advanced > .field, .dashboard-wrapper .task-advanced > .field-row { margin-top: 1rem; }
+.dashboard-wrapper .task-advanced .task-color-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dashboard-wrapper .task-advanced .color-swatch { width: 40px; height: 40px; min-height: 40px; aspect-ratio: 1; border-radius: 50%; }
+.dashboard-wrapper .task-card { gap: .65rem; align-items: center; padding: .85rem; }
+.dashboard-wrapper .card-visual.no-task-image { width: 6px; height: 48px; border-radius: 6px; }
+.dashboard-wrapper .card-actions { flex-wrap: nowrap; gap: .25rem; }
+.dashboard-wrapper .task-overflow { position: relative; }
+.dashboard-wrapper .task-overflow summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.5rem; color: var(--tm-muted); border-radius: 12px; }
+.dashboard-wrapper .task-overflow summary::-webkit-details-marker { display: none; }
+.dashboard-wrapper .task-overflow-menu { position: absolute; right: 0; top: 100%; z-index: 20; background: white; border: 1px solid var(--tm-line); border-radius: 12px; padding: .3rem; min-width: 130px; box-shadow: 0 6px 20px #24223826; }
+.dashboard-wrapper .task-overflow-menu .card-action-btn { width: 100%; justify-content: flex-start; padding: .6rem; border: 0; background: white; font: inherit; color: var(--tm-ink); }
+.dashboard-wrapper .task-overflow-menu .btn-delete { color: #b42318; }
+@media (max-width: 600px) {
+ .dashboard-wrapper .task-modal-content { max-width: none; }
+ .dashboard-wrapper .task-editor-backdrop { top: var(--tm-visible-top, 0px); bottom: auto; height: var(--tm-visible-height, 100dvh); }
+}
