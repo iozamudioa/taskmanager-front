@@ -38,6 +38,7 @@
                 </div>
                 }
             </div>
+            @if (canUseDashboardDateNav) { <button type="button" class="header-calendar" (click)="openDashboardDatePicker()" [attr.aria-label]="'Elegir fecha: ' + selectedDateTitle" [title]="selectedDateTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button> }
             @if (installAvailable()) {
             <button type="button" class="header-install" (click)="installApp()" aria-label="Instalar aplicación" title="Instalar aplicación">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg>
@@ -72,6 +73,7 @@
                 <h1 class="house-name">{{ currentHouse?.name }} @if (isDevHost) { <small class="dev-label">DEV</small> }</h1>
                 <span class="compact-header-date">{{ compactDateLabel }}</span>
             </div>
+            @if (canUseDashboardDateNav) { <button type="button" class="header-calendar" (click)="openDashboardDatePicker()" [attr.aria-label]="'Elegir fecha: ' + selectedDateTitle" [title]="selectedDateTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></button> }
             @if (isAdmin) {
             <div class="compact-filter-wrap">
                 <button type="button" class="compact-user-filter" (click)="compactFilterOpen.set(!compactFilterOpen())" [attr.aria-expanded]="compactFilterOpen()" aria-label="Filtrar por integrante">
@@ -121,19 +123,13 @@
         @if (compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()) {
         <progress class="sticky-daily-progress" aria-label="Progreso de actividades" [value]="completedCount" [max]="tasks.length || 1"></progress>
     }
+        @if (canUseDashboardDateNav) { <input #dashboardDateInput class="date-picker-input" type="date" [value]="selectedDateInputValue"
+                (change)="onDashboardDateSelected($event)" aria-label="Seleccionar fecha del dashboard" /> }
     </header>
 
     <!-- Date nav sticky bar -->
     @if (canUseDashboardDateNav) {
     <div class="date-nav-wrapper">
-        <div class="week-heading">
-            <button class="week-date-trigger" type="button" (click)="openDashboardDatePicker()" aria-label="Elegir fecha">
-                <span>{{ selectedDateTitle }}</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
-            </button>
-            <input #dashboardDateInput class="date-picker-input" type="date" [value]="selectedDateInputValue"
-                (change)="onDashboardDateSelected($event)" aria-label="Seleccionar fecha del dashboard" />
-        </div>
         <div class="week-strip" aria-label="Semana">
             @for (day of weekDays; track day.key) {
             <button type="button" [class.active]="day.key === selectedDateInputValue" [attr.aria-pressed]="day.key === selectedDateInputValue" (click)="selectWeekDay(day.date)"><span>{{ day.label }}</span><strong>{{ day.day }}</strong></button>
