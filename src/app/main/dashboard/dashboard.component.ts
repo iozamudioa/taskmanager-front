@@ -1879,6 +1879,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
+                    if (this.taskInstructions()?.id === task.id) this.closeTaskImagePreview();
                     this.triggerTaskFireworks();
                     setTimeout(refreshAfterCelebration, 2500);
                 } else {
