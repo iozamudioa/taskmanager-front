@@ -2979,3 +2979,7 @@
 .dashboard-wrapper .header-v3 .dashboard-focus + .dashboard-refresh{margin-left:0}
 .dashboard-wrapper .header-v3 .dashboard-focus.focus-active{background:#6952d5;color:white}
 .dashboard-wrapper .header-v3 .dashboard-focus:disabled{opacity:.5;cursor:wait}
+
+.dashboard-wrapper .admin-card-menu{cursor:pointer}
+.dashboard-wrapper .hourly-list .admin-card-menu .card-actions.admin-actions{width:44px;flex:0 0 44px;justify-content:flex-end}
+.dashboard-wrapper .hourly-list .admin-card-menu .card-actions:empty{display:none}
