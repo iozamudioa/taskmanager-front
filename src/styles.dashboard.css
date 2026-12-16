@@ -2853,3 +2853,9 @@
 .dashboard-wrapper .family-column-scroll .task-progress-wrap{flex-wrap:wrap}
 .dashboard-wrapper .family-column-scroll .task-progress-text{font-size:.7rem}
 .dashboard-wrapper .board-empty{text-align:center;color:#62616d;font-size:.85rem;padding:20px 0}
+
+/* Board header occupies only its visible compact height. */
+.dashboard-wrapper.board-mode .dashboard-header.header-compact{position:relative;height:var(--compact-header-height);min-height:var(--compact-header-height);max-height:var(--compact-header-height);padding:0;flex:0 0 var(--compact-header-height);background:#fff;pointer-events:auto}
+.dashboard-wrapper.board-mode .expanded-header-content{display:none}
+.dashboard-wrapper.board-mode .compact-header-content{animation:none}
+.dashboard-wrapper.board-mode .compact-filter-wrap{display:none}
