@@ -70,15 +70,24 @@
             </button>
             <div class="house-info">
                 <h1 class="house-name">{{ currentHouse?.name }} @if (isDevHost) { <small class="dev-label">DEV</small> }</h1>
-                <span class="compact-header-date">{{ selectedDate() | date:'EEE, dd/MM' }}</span>
+                <span class="compact-header-date">{{ compactDateLabel }}</span>
             </div>
             @if (isAdmin) {
-            <select class="compact-user-filter" aria-label="Filtrar por integrante" [ngModel]="selectedUserId()" (ngModelChange)="selectUser($event)">
-                <option [ngValue]="null">Todos</option>
-                @for (member of houseUsers(); track trackByHouseUser($index, member)) {
-                    <option [ngValue]="member.userId">{{ member.user.username }}</option>
+            <div class="compact-filter-wrap">
+                <button type="button" class="compact-user-filter" (click)="compactFilterOpen.set(!compactFilterOpen())" [attr.aria-expanded]="compactFilterOpen()" aria-label="Filtrar por integrante">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></svg>
+                    <span>{{ compactFilterLabel }}</span><span>⌄</span>
+                </button>
+                @if (compactFilterOpen()) {
+                <div class="compact-filter-menu">
+                    <small>FILTRAR ACTIVIDADES</small>
+                    <button type="button" [class.active]="selectedUserId() === null" (click)="compactFilterOpen.set(false); selectUser(null)"><span class="member-avatar">T</span>Todos @if (selectedUserId() === null) { <b>✓</b> }</button>
+                    @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+                    <button type="button" [class.active]="selectedUserId() === member.userId" (click)="compactFilterOpen.set(false); selectUser(member.userId)"><span class="member-avatar">{{ member.user.username.slice(0,1).toUpperCase() }}</span>{{ member.user.username }} @if (selectedUserId() === member.userId) { <b>✓</b> }</button>
+                    }
+                </div>
                 }
-            </select>
+            </div>
             }
         </div>
         }
