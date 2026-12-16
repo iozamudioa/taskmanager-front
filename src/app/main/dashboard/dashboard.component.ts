@@ -1952,16 +1952,26 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     positionTaskMenu(event: Event): void {
         const details = event.currentTarget as HTMLDetailsElement;
         if (!details.open) return;
-        const menu = details.querySelector<HTMLElement>('.task-overflow-menu');
-        if (!menu) return;
-        const rect = details.getBoundingClientRect();
-        const bottom = document.querySelector('.bottom-nav')?.getBoundingClientRect().top ?? window.innerHeight;
-        const top = this.getStickyOffset();
-        const below = bottom - rect.bottom - 8;
-        const above = rect.top - top - 8;
-        const up = menu.scrollHeight > below && above > below;
-        details.classList.toggle('open-up', up);
-        menu.style.maxHeight = Math.max(48, up ? above : below) + 'px';
+        requestAnimationFrame(() => {
+            if (!details.open) return;
+            const menu = details.querySelector<HTMLElement>('.task-overflow-menu');
+            const trigger = details.querySelector('summary');
+            if (!menu || !trigger) return;
+            menu.style.maxHeight = '';
+            details.classList.remove('open-up');
+            const rect = trigger.getBoundingClientRect();
+            const nav = document.querySelector('.bottom-nav');
+            const viewportBottom = window.visualViewport
+                ? window.visualViewport.offsetTop + window.visualViewport.height
+                : window.innerHeight;
+            const bottom = Math.min(nav?.getBoundingClientRect().top ?? viewportBottom, viewportBottom);
+            const below = Math.max(0, bottom - rect.bottom - 12);
+            const above = Math.max(0, rect.top - this.getStickyOffset() - 12);
+            const required = menu.getBoundingClientRect().height;
+            const up = required > below && above > below;
+            details.classList.toggle('open-up', up);
+            menu.style.maxHeight = Math.max(0, up ? above : below) + 'px';
+        });
     }
 
     closeTaskMenus(event?: Event): void {
