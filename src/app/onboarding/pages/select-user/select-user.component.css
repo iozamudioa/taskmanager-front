@@ -1,31 +1,10 @@
-.select-user-container {
-    min-height: 100vh;
-    padding: 2rem;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-}
 
-.header {
-    text-align: center;
-    margin-bottom: 3rem;
-    color: white;
-}
 
-.header h1 {
-    font-size: 2.5rem;
-    margin: 0 0 0.5rem 0;
-    font-weight: 700;
-}
 
-.house-name {
-    font-size: 1.1rem;
-    margin: 0.5rem 0 0 0;
-    opacity: 0.95;
-}
+
+
+
+
 
 .loading,
 .error,
@@ -91,46 +70,13 @@
     transform: scale(1.05);
 }
 
-.members-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.5rem;
-    width: 100%;
-    max-width: 1200px;
-}
 
-.user-card {
-    background: white;
-    border-radius: 1rem;
-    padding: 2rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
 
-.user-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
 
-.user-avatar {
-    width: 97px;
-    height: 97px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    overflow: hidden;
-}
+
+
+
+
 
 .user-avatar-image {
     width: 100%;
@@ -139,42 +85,17 @@
     display: block;
 }
 
-.user-card h3 {
-    color: #333;
-    margin: 0 0 0.25rem 0;
-    font-size: 1.3rem;
-}
 
-.username {
-    color: #666;
-    font-size: 0.9rem;
-    margin: 0 0 1rem 0;
-    font-family: 'Courier New', monospace;
-}
 
-.role-badge {
-    padding: 0.5rem 1rem;
-    border-radius: 2rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
 
-.role-badge.role-1 {
-    background: #ffd700;
-    color: #333;
-}
 
-.role-badge.role-2 {
-    background: #ff6b9d;
-    color: white;
-}
 
-.role-badge.role-3 {
-    background: #6c63ff;
-    color: white;
-}
+
+
+
+
+
+
 
 .pin-modal-overlay {
     position: fixed;
@@ -339,65 +260,23 @@
 }
 
 @media (max-width: 768px) {
-    .select-user-container {
-        padding: 0.7rem;
-    }
 
-    .header h1 {
-        font-size: 1.45rem;
-    }
 
-    .house-name {
-        font-size: 0.9rem;
-    }
 
-    .members-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.45rem;
-    }
 
-    .user-card {
-        aspect-ratio: 1 / 1;
-        padding: 0.45rem 0.35rem;
-        border-radius: 0.6rem;
-        justify-content: center;
-        gap: 0.2rem;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
-    }
 
-    .user-avatar {
-        width: 42px;
-        height: 42px;
-        font-size: 0.95rem;
-        margin-bottom: 0.2rem;
-    }
 
-    .user-card h3 {
-        font-size: 0.72rem;
-        margin: 0;
-        line-height: 1.05;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        overflow: hidden;
-    }
 
-    .username {
-        font-size: 0.62rem;
-        margin: 0;
-        max-width: 100%;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
 
-    .role-badge {
-        padding: 0.2rem 0.35rem;
-        font-size: 0.55rem;
-        letter-spacing: 0.15px;
-        border-radius: 999px;
-    }
+
+
+
+
+
+
+
+
+
 
     .pin-modal {
         width: min(100%, 19rem);
@@ -435,37 +314,6 @@
     }
 }
 
-/* Portrait orientation - max 2 columns */
-@media (orientation: portrait) {
-    .members-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.2rem;
-    }
-
-    .user-card {
-        padding: 1.5rem;
-    }
-
-    .user-avatar {
-        width: 70px;
-        height: 70px;
-        font-size: 1.8rem;
-        margin-bottom: 0.8rem;
-    }
-
-    .user-card h3 {
-        font-size: 1.1rem;
-    }
-
-    .username {
-        font-size: 0.85rem;
-    }
-
-    .role-badge {
-        padding: 0.35rem 0.75rem;
-        font-size: 0.7rem;
-    }
-}
 /* V2 — family profile selection */
 .select-user-container { box-sizing:border-box; min-height:100dvh; padding:32px 20px; background:#f6f5fa; color:#242238; }
 .header { color:#242238; margin-bottom:28px; }
@@ -496,3 +344,10 @@
 @keyframes profile-slide-up { from { transform:translateY(100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
 @media (max-width:768px), (orientation:portrait) { .members-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:440px; gap:12px; } .user-card { padding:18px 10px; } .user-avatar { width:68px; height:68px; } }
 @media (prefers-reduced-motion:reduce) { .pin-modal { animation:none; } .user-card { transition:none; } }
+
+.select-user-container { display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:inherit; }
+.header { text-align:center; }
+.members-grid { display:grid; width:100%; }
+.user-card { display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; }
+.user-avatar { display:flex; align-items:center; justify-content:center; border-radius:50%; overflow:hidden; font-weight:700; }
+.role-badge { border-radius:999px; font-weight:600; }
