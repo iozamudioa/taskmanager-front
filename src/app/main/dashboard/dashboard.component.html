@@ -348,7 +348,7 @@
             <div class="action-dialog-heading"><h2>Buscar actividad</h2><button type="button" aria-label="Cerrar" (click)="toggleTaskSearchPopover()">×</button></div>
             <div class="task-search-popover-header">
                 <input #taskSearchInput class="task-search-input" type="text" placeholder="Buscar tarea por título..."
-                    [(ngModel)]="taskSearchQuery" (ngModelChange)="onTaskSearchInput()" autocomplete="off" />
+                    [(ngModel)]="taskSearchQuery" (ngModelChange)="onTaskSearchInput()" autocomplete="off" autocorrect="off" spellcheck="false" />
                 
             </div>
 
@@ -498,7 +498,7 @@
                 <button class="modal-close" (click)="closeProfileModal()">×</button>
             </div>
 
-            <form class="modal-form" (ngSubmit)="saveProfile()">
+            <form class="modal-form" (ngSubmit)="saveProfile()" autocomplete="off" >
                 <div class="field profile-image-block">
                     <label class="label">Foto de perfil</label>
 
@@ -539,7 +539,7 @@
                 <div class="field">
                     <label class="label" for="profileName">Nombre *</label>
                     <input id="profileName" class="input" type="text" [(ngModel)]="profileForm.name" name="profileName"
-                        required autocomplete="off" />
+                        required autocomplete="off" autocorrect="off" spellcheck="false" />
                 </div>
 
                 @if (profileError()) {
@@ -583,9 +583,9 @@
                                 [type]="showProfilePinCurrent ? 'tel' : 'password'" [value]="profilePinCurrent"
                                 (input)="updateProfilePinCurrent(($any($event.target)).value)"
                                 (keydown.enter)="onProfilePinEnter()" inputmode="numeric" pattern="[0-9]*"
-                                autocomplete="one-time-code" [attr.maxlength]="pinSlotCount"
+                                [attr.maxlength]="pinSlotCount"
                                 [disabled]="profilePinSubmitting() || profilePinMode() !== 'validate'"
-                                [attr.enterkeyhint]="profilePinMode() === 'validate' ? 'next' : 'done'" />
+                                [attr.enterkeyhint]="profilePinMode() === 'validate' ? 'next' : 'done'" autocomplete="new-password" autocorrect="off" spellcheck="false" />
 
                             <div class="profile-pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                                 @for (slot of getProfilePinSlots(profilePinCurrent); track $index) {
@@ -624,8 +624,8 @@
                                 [type]="showProfilePinNew ? 'tel' : 'password'" [value]="profilePinNew"
                                 (input)="updateProfilePinNew(($any($event.target)).value)"
                                 (keydown.enter)="onProfilePinEnter()" inputmode="numeric" pattern="[0-9]*"
-                                autocomplete="one-time-code" [attr.maxlength]="pinSlotCount"
-                                [disabled]="profilePinSubmitting()" enterkeyhint="next" />
+                                [attr.maxlength]="pinSlotCount"
+                                [disabled]="profilePinSubmitting()" enterkeyhint="next" autocomplete="new-password" autocorrect="off" spellcheck="false" />
 
                             <div class="profile-pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                                 @for (slot of getProfilePinSlots(profilePinNew); track $index) {
@@ -662,8 +662,8 @@
                                 [type]="showProfilePinConfirm ? 'tel' : 'password'" [value]="profilePinConfirm"
                                 (input)="updateProfilePinConfirm(($any($event.target)).value)"
                                 (keydown.enter)="onProfilePinEnter()" inputmode="numeric" pattern="[0-9]*"
-                                autocomplete="one-time-code" [attr.maxlength]="pinSlotCount"
-                                [disabled]="profilePinSubmitting()" enterkeyhint="done" />
+                                [attr.maxlength]="pinSlotCount"
+                                [disabled]="profilePinSubmitting()" enterkeyhint="done" autocomplete="new-password" autocorrect="off" spellcheck="false" />
 
                             <div class="profile-pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                                 @for (slot of getProfilePinSlots(profilePinConfirm); track $index) {
@@ -765,8 +765,7 @@
                     <h3 class="section-title">Agregar Usuario Existente</h3>
                     <div class="search-box">
                         <input type="text" class="search-input" placeholder="Buscar por nombre o email..."
-                            [(ngModel)]="searchQuery" (ngModelChange)="searchUsersToAdd()" name="searchQuery"
-                            autocomplete="off" />
+                            [(ngModel)]="searchQuery" (ngModelChange)="searchUsersToAdd()" name="searchQuery" autocomplete="off" autocorrect="off" spellcheck="false" />
                         @if (searching()) {
                         <span class="search-spinner">🔍</span>
                         }
@@ -818,19 +817,19 @@
                     <div class="form-group">
                         <label class="form-label" for="new-user-name">Nombre Completo *</label>
                         <input id="new-user-name" class="form-input" type="text" placeholder="Ej. Juan Pérez"
-                            [(ngModel)]="newUserForm().name" name="newUserName" />
+                            [(ngModel)]="newUserForm().name" name="newUserName" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="new-user-email">Email *</label>
                         <input id="new-user-email" class="form-input" type="email" placeholder="ejemplo@correo.com"
-                            [(ngModel)]="newUserForm().email" name="newUserEmail" />
+                            [(ngModel)]="newUserForm().email" name="newUserEmail" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="new-user-username">Nombre de Usuario *</label>
                         <input id="new-user-username" class="form-input" type="text" placeholder="usuario123"
-                            [(ngModel)]="newUserForm().username" name="newUserUsername" />
+                            [(ngModel)]="newUserForm().username" name="newUserUsername" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     <div class="form-group">
@@ -877,12 +876,12 @@
                 <button class="modal-close" (click)="closeCreateModal()">×</button>
             </div>
 
-            <form class="modal-form task-modal-form" autocomplete="off" (ngSubmit)="submitTask()">
+            <form class="modal-form task-modal-form" (ngSubmit)="submitTask()" autocomplete="off" >
                 <div class="task-modal-body-scroll">
                     <div class="field">
                         <label class="label" for="title">Título *</label>
                         <input id="title" class="input" type="text" placeholder="Ej. Lavar los platos"
-                            [(ngModel)]="taskForm.title" name="activityTitle" required autocomplete="off" autocapitalize="sentences" inputmode="text" #titleInput />
+                            [(ngModel)]="taskForm.title" name="activityTitle" required autocapitalize="sentences" inputmode="text" #titleInput autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     @if (isAdmin) {
@@ -932,12 +931,12 @@
                         <div class="field">
                             <label class="label" for="startTime">Hora de inicio</label>
                             <input id="startTime" class="input" type="time" [(ngModel)]="taskForm.startTime"
-                                name="startTime" />
+                                name="startTime" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
                         <div class="field">
                             <label class="label" for="durationMinutes">Duración (min)</label>
                             <input id="durationMinutes" class="input" type="number" min="1" max="480"
-                                [(ngModel)]="taskForm.durationMinutes" name="durationMinutes" />
+                                [(ngModel)]="taskForm.durationMinutes" name="durationMinutes" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
                     </div>
 
@@ -946,7 +945,7 @@
                     <div class="field">
                         <label class="label" for="description">Descripción</label>
                         <textarea id="description" class="input textarea" placeholder="Detalles adicionales..."
-                            [(ngModel)]="taskForm.description" name="description" rows="3"></textarea>
+                            [(ngModel)]="taskForm.description" name="description" rows="3" autocomplete="off" autocorrect="off" spellcheck="false" ></textarea>
                     </div>
 
                     <div class="field">
@@ -975,7 +974,7 @@
                         <div class="field">
                             <label class="label" for="pointsReward">Puntos</label>
                             <input id="pointsReward" class="input" type="number" min="0"
-                                [(ngModel)]="taskForm.pointsReward" name="pointsReward" />
+                                [(ngModel)]="taskForm.pointsReward" name="pointsReward" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
                     </div>
 
