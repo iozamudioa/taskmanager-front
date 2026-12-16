@@ -78,15 +78,6 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></svg>
                     <span>{{ compactFilterLabel }}</span><span>⌄</span>
                 </button>
-                @if (compactFilterOpen()) {
-                <div class="compact-filter-menu">
-                    <small>FILTRAR ACTIVIDADES</small>
-                    <button type="button" [class.active]="selectedUserId() === null" (click)="compactFilterOpen.set(false); selectUser(null)"><span class="member-avatar">T</span>Todos @if (selectedUserId() === null) { <b>✓</b> }</button>
-                    @for (member of houseUsers(); track trackByHouseUser($index, member)) {
-                    <button type="button" [class.active]="selectedUserId() === member.userId" (click)="compactFilterOpen.set(false); selectUser(member.userId)"><span class="member-avatar">{{ member.user.username.slice(0,1).toUpperCase() }}</span>{{ member.user.username }} @if (selectedUserId() === member.userId) { <b>✓</b> }</button>
-                    }
-                </div>
-                }
             </div>
             }
         </div>
@@ -244,24 +235,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
                                 </button>
                                 } @else if (isAdmin) {
-                                <details class="task-overflow" (toggle)="positionTaskMenu($event)"><summary aria-label="Opciones de actividad">⋯</summary><div class="task-overflow-menu">
-                                <button class="card-action-btn btn-edit" (click)="openEditModal(task)"
-                                    title="Editar tarea">
-                                    Editar
-                                </button>
-                                <button class="card-action-btn btn-clone" (click)="openCloneModal(task)"
-                                    title="Clonar tarea">
-                                    Clonar
-                                </button>
-                                <button class="card-action-btn btn-delete" (click)="deleteTask(task)"
-                                    [disabled]="isTaskDeleting(task.taskId)" title="Eliminar tarea">
-                                    @if (isTaskDeleting(task.taskId)) {
-                                    <span class="mini-spinner"></span>
-                                    } @else {
-                                    Eliminar
-                                    }
-                                </button>
-                                </div></details>
+                                <button type="button" class="task-action-trigger" aria-label="Opciones de actividad" (click)="taskActionTarget.set(task)">⋯</button>
                                 }
                                 @if (canCompleteTask(task)) {
                                 <button class="card-action-btn btn-complete" [class.completed]="task.completed"
@@ -315,6 +289,29 @@
         <button type="button" class="nav-create" (click)="openCreateModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg><span>Crear</span></button>
         }
     </nav>
+
+    @if (isAdmin && compactFilterOpen()) {
+    <div class="action-dialog-backdrop" (click)="compactFilterOpen.set(false)">
+        <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Filtrar actividades" (click)="$event.stopPropagation()">
+            <div class="action-dialog-heading"><h2>Filtrar actividades</h2><button type="button" aria-label="Cerrar" (click)="compactFilterOpen.set(false)">×</button></div>
+            <button type="button" class="action-dialog-option" [class.active]="selectedUserId() === null" (click)="compactFilterOpen.set(false); selectUser(null)"><span class="member-avatar">T</span>Todos @if (selectedUserId() === null) { <b>✓</b> }</button>
+            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+            <button type="button" class="action-dialog-option" [class.active]="selectedUserId() === member.userId" (click)="compactFilterOpen.set(false); selectUser(member.userId)"><span class="member-avatar">{{ member.user.username.slice(0,1).toUpperCase() }}</span>{{ member.user.username }} @if (selectedUserId() === member.userId) { <b>✓</b> }</button>
+            }
+        </section>
+    </div>
+    }
+    @if (isAdmin && taskActionTarget(); as task) {
+    <div class="action-dialog-backdrop" (click)="taskActionTarget.set(null)">
+        <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Opciones de actividad" (click)="$event.stopPropagation()">
+            <div class="action-dialog-heading"><h2>Opciones de actividad</h2><button type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
+            <p class="action-dialog-subtitle">{{ task.title }}</p>
+            <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openEditModal(task)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8l-5-5L4 14z"/></svg>Editar</button>
+            <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openCloneModal(task)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Clonar</button>
+            <button type="button" class="action-dialog-option danger" [disabled]="isTaskDeleting(task.taskId)" (click)="taskActionTarget.set(null); deleteTask(task)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>Eliminar</button>
+        </section>
+    </div>
+    }
 
     @if (showScreenFireworks()) {
     <div class="screen-fireworks" aria-hidden="true">
