@@ -424,20 +424,15 @@
         <div aria-label="Duración"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4M9 2h6M12 2v4M18 6l2-2"/></svg><strong>{{ task.durationMinutes ?? 0 }} min</strong></div>
         <div aria-label="Recompensa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg><strong>{{ task.pointsReward ?? 0 }} pts</strong></div>
     </div>
-</ng-template>
-<ng-template #taskDetailHeader let-task>
+
     @if (shouldShowTaskProgress(task)) {
         
-        <div class="task-progress-track"><span class="task-progress-fill" [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'" [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'" [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'" [style.width.%]="getTaskProgressPercent(task)"></span></div>
+        <div class="task-progress-track detail-header-progress"><span class="task-progress-fill" [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'" [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'" [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'" [style.width.%]="getTaskProgressPercent(task)"></span></div>
     }
 </ng-template>
 <ng-template #taskDetailInfo let-task>
     @if (task.image) { <img class="task-detail-image" [src]="task.image" [alt]="task.title" /> }
-    @if (shouldShowTaskProgress(task)) {
-        <div class="task-detail-status"><strong>Tiempo transcurrido</strong><small>{{ getTaskProgressText(task) }}</small></div>
-        <div class="task-progress-track"><span class="task-progress-fill" [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'" [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'" [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'" [style.width.%]="getTaskProgressPercent(task)"></span></div>
-    }
-    @if (task.description?.trim()) { <h3>Descripción</h3><div class="member-instructions-description">{{ task.description }}</div> }    @if (task.description?.trim()) { <h3>Descripción</h3><div class="member-instructions-description">{{ task.description }}</div> }
+    @if (task.description?.trim()) { <h3>Descripción</h3><div class="member-instructions-description">{{ task.description }}</div> }
 </ng-template>
 
 @if (taskActionTarget(); as task) {
