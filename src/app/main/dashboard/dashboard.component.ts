@@ -488,6 +488,36 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
+    private userSwipeStart: { x: number; y: number } | null = null;
+
+    onUserSwipeStart(event: TouchEvent): void {
+        this.userSwipeStart = null;
+        if (!this.isAdmin || event.touches.length !== 1) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('button, input, select, textarea, a, [role="dialog"], details')) return;
+        const touch = event.touches[0];
+        if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;
+        this.userSwipeStart = { x: touch.clientX, y: touch.clientY };
+    }
+
+    onUserSwipeEnd(event: TouchEvent): void {
+        const start = this.userSwipeStart;
+        this.userSwipeStart = null;
+        if (!start || !this.isAdmin || event.changedTouches.length !== 1) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        const ids: (number | null)[] = [null, ...this.houseUsers().map(member => member.userId)];
+        const index = ids.indexOf(this.selectedUserId());
+        const next = index + (dx < 0 ? 1 : -1);
+        if (index >= 0 && next >= 0 && next < ids.length) this.selectUser(ids[next]);
+    }
+
+    cancelUserSwipe(): void {
+        this.userSwipeStart = null;
+    }
+
     selectUser(userId: number | null): void {
         if (!this.isAdmin) {
             return;
