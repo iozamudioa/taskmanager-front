@@ -245,6 +245,21 @@
         }
     </main>
 
+    @if (isAdmin) {
+        <div class="user-tabs mobile-user-tabs">
+            @if (isAdmin) {
+            <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
+                Todos
+            </button>
+            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+            <button class="user-tab" [class.active]="selectedUserId() === member.userId"
+                (click)="selectUser(member.userId)">
+                <span class="member-avatar">{{ member.user.username.slice(0, 1).toUpperCase() }}</span><span>{{ member.user.username }}</span>
+            </button>
+            }
+            }
+        </div>
+    }
     <nav class="bottom-nav" aria-label="Acciones principales">
         @if (isOwner) {
         <button type="button" (click)="openMembersModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a7 7 0 0 1 14 0v3 M17 4a4 4 0 0 1 0 8 M18 15a5 5 0 0 1 4 5"/></svg><span>Familia</span></button>
