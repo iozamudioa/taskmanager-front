@@ -266,7 +266,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get hourHeaderStickyTop(): number {
-        return Math.max(0, this.getStickyOffset() - 4);
+        return Math.max(0, this.getStickyOffset());
     }
 
     ngOnInit(): void {
@@ -2628,8 +2628,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private getStickyOffset(): number {
         const header = document.querySelector('.dashboard-header')?.getBoundingClientRect().height ?? 0;
-        const dateNav = document.querySelector('.date-nav-wrapper')?.getBoundingClientRect().height ?? 0;
-        return header + dateNav;
+        return header;
     }
 
     private getAutoScrollViewportOffset(): number {
