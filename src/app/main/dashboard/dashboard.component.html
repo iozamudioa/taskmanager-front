@@ -240,7 +240,7 @@
 
                             <div class="card-actions" [class.admin-actions]="isAdmin">
                                 @if (isAdmin) {
-                                <details class="task-overflow"><summary aria-label="Opciones de actividad">⋯</summary><div class="task-overflow-menu">
+                                <details class="task-overflow" (toggle)="positionTaskMenu($event)"><summary aria-label="Opciones de actividad">⋯</summary><div class="task-overflow-menu">
                                 <button class="card-action-btn btn-edit" (click)="openEditModal(task)"
                                     title="Editar tarea">
                                     Editar
