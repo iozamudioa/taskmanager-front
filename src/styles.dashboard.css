@@ -2943,3 +2943,12 @@
 
 /* Reserve the global progress strip below the permanent board header. */
 .dashboard-wrapper.board-mode .dashboard-header.header-compact:has(.sticky-daily-progress){margin-bottom:var(--compact-progress-height)}
+
+/* Give the editor body the entire short visual viewport while typing. */
+.dashboard-wrapper.editor-keyboard-compact .modal-backdrop.task-editor-backdrop{padding:4px 8px}
+.dashboard-wrapper.editor-keyboard-compact .task-editor-backdrop .task-modal-content{max-height:100%;height:100%;border-radius:12px}
+.dashboard-wrapper.editor-keyboard-compact .task-modal-content .modal-header,
+.dashboard-wrapper.editor-keyboard-compact .task-modal-content .modal-actions{display:none}
+.dashboard-wrapper.editor-keyboard-compact .task-modal-form{flex:1;min-height:0}
+.dashboard-wrapper.editor-keyboard-compact .task-modal-body-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px 12px;scroll-padding:12px}
+.dashboard-wrapper .alert-modal{position:relative}
