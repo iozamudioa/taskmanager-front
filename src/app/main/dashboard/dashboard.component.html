@@ -156,9 +156,9 @@
         </div>
         } @else {
         <section class="daily-progress" aria-label="Progreso de actividades">
-            <div><strong>Tu progreso</strong><span>{{ completedCount }} de {{ tasks.length }} actividades</span></div>
+            <div><strong>{{ isHistoricalDate ? "Resumen del día" : "Tu progreso" }}</strong><span>{{ completedCount }} de {{ tasks.length }} {{ isHistoricalDate ? "completadas" : "actividades" }}</span></div>
             <progress [value]="completedCount" [max]="tasks.length || 1"></progress>
-            <small>{{ tasks.length - completedCount }} pendientes · {{ getTodayPoints() }} puntos hoy</small>
+            <small>{{ tasks.length - completedCount }} {{ isHistoricalDate ? "sin completar" : "pendientes" }} @if (!isHistoricalDate) { · {{ getTodayPoints() }} puntos hoy }</small>
         </section>
         <div class="hourly-list">
 
