@@ -123,13 +123,13 @@
         </section>
         }
         <ng-template #sharedTaskCard let-task>
-                        <div class="task-card" [attr.tabindex]="(boardMode && isAdmin && !isHistoricalDate) || (!isAdmin && task.image) ? 0 : null" [class.member-image-preview]="!isAdmin && !!task.image" (click)="!isAdmin && task.image ? openTaskImagePreview(task.image) : (boardMode && isAdmin && !isHistoricalDate && taskActionTarget.set(task))" (keydown.enter)="$event.target === $event.currentTarget && (!isAdmin && task.image ? openTaskImagePreview(task.image) : (boardMode && isAdmin && !isHistoricalDate && taskActionTarget.set(task)))" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
+                        <div class="task-card" [attr.tabindex]="(boardMode && isAdmin && !isHistoricalDate) || (!isAdmin && (task.image || task.description?.trim())) ? 0 : null" [class.member-image-preview]="!isAdmin && !!(task.image || task.description?.trim())" (click)="!isAdmin && (task.image || task.description?.trim()) ? openTaskInstructions(task) : (boardMode && isAdmin && !isHistoricalDate && taskActionTarget.set(task))" (keydown.enter)="$event.target === $event.currentTarget && (!isAdmin && (task.image || task.description?.trim()) ? openTaskInstructions(task) : (boardMode && isAdmin && !isHistoricalDate && taskActionTarget.set(task)))" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
                             [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
                                 <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
-                                    (click)="$event.stopPropagation(); openTaskImagePreview(task.image!)"
-                                    (keydown.enter)="openTaskImagePreview(task.image!)" tabindex="0" role="button"
+                                    (click)="$event.stopPropagation(); isAdmin ? openTaskImagePreview(task.image!) : openTaskInstructions(task)"
+                                    (keydown.enter)="isAdmin ? openTaskImagePreview(task.image!) : openTaskInstructions(task)" tabindex="0" role="button"
                                     [attr.aria-label]="'Ver imagen de ' + task.title" />
                                 } @else {
                                 <div class="card-color-indicator"></div>
@@ -984,7 +984,18 @@
     }
 </div>
 
-@if (taskImagePreview()) {
+@if (taskInstructions(); as task) {
+<div class="task-image-overlay member-instructions-overlay" (click)="closeTaskImagePreview()" role="dialog" aria-modal="true" aria-label="Instrucciones de actividad">
+  <section class="member-instructions-dialog" (click)="$event.stopPropagation()">
+    <header><h2>{{ task.title }}</h2><button type="button" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button></header>
+    <div class="member-instructions-body">
+      @if (task.image) { <img [src]="task.image" [alt]="task.title" /> }
+      @if (task.description?.trim()) { <h3>Instrucciones</h3><div class="member-instructions-description">{{ task.description }}</div> }
+    </div>
+    <footer><button type="button" (click)="closeTaskImagePreview()">¡Entendido!</button></footer>
+  </section>
+</div>
+} @else if (taskImagePreview()) {
 <div class="task-image-overlay" (click)="closeTaskImagePreview()" role="dialog" aria-modal="true"
     aria-label="Vista previa de imagen">
     <button class="task-image-close-btn" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button>
