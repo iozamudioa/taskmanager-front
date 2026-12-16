@@ -3005,3 +3005,16 @@
 .dashboard-wrapper .task-detail-actions .action-dialog-option.danger{background:#fff1f2;color:#dc2626}
 .member-instructions-dialog>header,.member-instructions-dialog>footer{flex:none}
 .member-instructions-dialog>footer{border-top:1px solid #eeedf5}
+
+.task-detail-assignee{display:flex;align-items:center;gap:4px}
+.task-detail-assignee svg{width:14px;height:14px;color:#6952d5;flex:none}
+.task-detail-meta{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;background:#f6f5fa;border-radius:14px;padding:14px 8px;margin:12px 0}
+.task-detail-meta>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;text-align:center}
+.task-detail-meta>div+div{border-left:1px solid #e4e1ec}
+.task-detail-meta svg{width:23px;height:23px;color:#6952d5}
+.task-detail-meta strong{font-size:.85rem;font-weight:600;white-space:nowrap}
+.task-detail-state{display:flex;align-items:center;justify-content:center;gap:6px;color:#b7791f;font-weight:600;font-size:.9rem;padding:8px 0}
+.task-detail-state svg{width:20px;height:20px;flex:none}
+.task-detail-state.state-completed{color:#16803d}
+.task-detail-state.state-overdue{color:#dc2626}
+.task-detail-state.state-scheduled{color:#6952d5}
