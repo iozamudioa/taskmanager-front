@@ -2926,3 +2926,17 @@
 @container (min-width:340px){
  .dashboard-wrapper .family-column-scroll .task-card.has-image .card-content{grid-column:1}
 }
+
+/* Board cards: content and completion share one row at every lane width. */
+.dashboard-wrapper.board-mode .family-column-scroll .task-card,
+.dashboard-wrapper.board-mode .family-column-scroll .task-card.has-image{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 6px;padding:9px 10px;cursor:pointer}
+.dashboard-wrapper.board-mode .family-column-scroll .task-card .card-content{grid-column:1;grid-row:1;min-width:0;padding-left:4px}
+.dashboard-wrapper.board-mode .family-column-scroll .task-card .card-actions{grid-column:2;grid-row:1;width:auto;min-width:0;align-self:center;margin:0;padding:0;gap:0}
+.dashboard-wrapper.board-mode .family-column-scroll .task-card .card-actions:empty{display:none}
+.dashboard-wrapper.board-mode .family-column-scroll .task-card:has(.card-actions:empty) .card-content{grid-column:1/-1}
+.dashboard-wrapper.board-mode .family-column-scroll .card-actions button{width:30px;height:30px;min-width:30px;min-height:30px;flex:0 0 30px}
+.dashboard-wrapper.board-mode .family-column-scroll .card-header{gap:4px;margin-bottom:3px}
+.dashboard-wrapper.board-mode .family-column-scroll .card-meta{gap:3px 6px;line-height:1.2}
+.dashboard-wrapper.board-mode .family-column-scroll .task-progress-wrap{grid-column:1/-1;grid-row:2;margin:0;padding:0;gap:5px}
+.dashboard-wrapper.board-mode .family-column-scroll .task-progress-text{font-size:.65rem}
+.dashboard-wrapper.board-mode .family-column-scroll .task-card:focus-visible{outline:2px solid #6952d5;outline-offset:-2px}
