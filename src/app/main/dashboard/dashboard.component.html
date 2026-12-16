@@ -253,7 +253,7 @@
         <button type="button" (click)="goToToday(); scrollToTop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/></svg><span>Hoy</span></button>
         }
         @if (isAdmin) {
-        <button type="button" (click)="scrollToTop(); toggleTaskSearchPopover()" [attr.aria-expanded]="showTaskSearchPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar</span></button>
+        <button type="button" (click)="toggleTaskSearchPopover()" [attr.aria-expanded]="showTaskSearchPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar</span></button>
         }
         @if (isAdmin) {
         <button type="button" class="nav-create" (click)="openCreateModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg><span>Crear</span></button>
