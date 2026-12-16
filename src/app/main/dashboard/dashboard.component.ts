@@ -421,7 +421,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    loadDashboard(): void {
+    loadDashboard(forceRelevantScroll = false): void {
         const house = this.currentHouse;
         const user = this.currentUser;
         if (!house || !user) return;
@@ -437,6 +437,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.dashboard.set(dashboard);
                 this.updateAllCompletedStatusAndCelebrate(dashboard, userId);
                 this.loading.set(false);
+                if (forceRelevantScroll) {
+                    const context = `${dashboardDate}|${userId ?? 'all'}`;
+                    setTimeout(() => {
+                        const activeContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.isAdmin ? (this.selectedUserId() ?? 'all') : this.currentUser?.id}`;
+                        if (context !== activeContext || this.loading() || this.error()) return;
+                        this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
+                        this.scrollToRelevantSlot();
+                    }, 80);
+                    return;
+                }
                 if (this.suppressAutoScrollLoadsRemaining > 0) {
                     this.suppressAutoScrollLoadsRemaining -= 1;
                     this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
@@ -1781,7 +1791,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 if (!task.completed) {
                     this.triggerTaskFireworks();
                 }
-                this.loadDashboard();
+                this.loadDashboard(true);
                 this.loadSessionPoints();
             },
             error: () => {
