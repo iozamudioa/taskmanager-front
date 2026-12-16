@@ -2803,3 +2803,11 @@
  .dashboard-wrapper .mobile-user-tabs > .user-tab:first-child { margin-inline-start:auto; }
  .dashboard-wrapper .mobile-user-tabs > .user-tab:last-child { margin-inline-end:auto; }
 }
+
+/* Consistent entrance for every dashboard dialog, matching the task editor. */
+.dashboard-wrapper :is(.modal-content,.action-dialog,.task-image-full) {
+    animation: slideUp .3s cubic-bezier(.16,1,.3,1);
+}
+@media (prefers-reduced-motion:reduce) {
+    .dashboard-wrapper :is(.modal-content,.action-dialog,.task-image-full) { animation:none; }
+}
