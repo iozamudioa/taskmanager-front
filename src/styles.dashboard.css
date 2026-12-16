@@ -2588,3 +2588,6 @@
 .dashboard-wrapper .daily-progress progress::-webkit-progress-value { background:#fff; border-radius:8px; }
 .dashboard-wrapper .daily-progress progress::-moz-progress-bar { background:#fff; border-radius:8px; }
 .dashboard-wrapper .daily-progress small { color:#f0edff; font-size:.68rem; }
+
+.dashboard-wrapper .header-install { flex:0 0 36px; height:36px; display:grid; place-items:center; border:0; border-radius:10px; background:transparent; color:#6952d5; cursor:pointer; }
+.dashboard-wrapper .header-install svg { width:21px; height:21px; }
