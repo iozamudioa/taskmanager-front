@@ -2978,3 +2978,7 @@
 .dashboard-wrapper.board-mode .week-strip .board-week-arrow:disabled{opacity:.5}
 
 .dashboard-wrapper:not(.board-mode) .week-strip{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+
+.dashboard-wrapper:not(.board-mode) .week-strip{display:flex;overflow:hidden;gap:0;padding:0;justify-content:flex-start}
+.dashboard-wrapper:not(.board-mode) .week-strip>button{flex:0 0 calc(100% / 7);width:calc(100% / 7);min-width:0;box-sizing:border-box;border:2px solid #f6f5fa;transition:none}
+.dashboard-wrapper:not(.board-mode) .week-strip>button:first-child{margin-left:calc(-100% / 7)}
