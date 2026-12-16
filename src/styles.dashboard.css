@@ -2735,3 +2735,5 @@
 .dashboard-wrapper .task-search-dialog .task-search-input { width:100%; min-width:0; box-sizing:border-box; font-size:16px; }
 .dashboard-wrapper .task-search-dialog .task-search-results { max-height:40dvh; overflow-y:auto; }
 .dashboard-wrapper .task-search-dialog .task-search-item { cursor:pointer; }
+
+@media (pointer:coarse) { .dashboard-wrapper .dashboard-main { touch-action:pan-y pinch-zoom; } }
