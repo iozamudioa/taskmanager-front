@@ -2635,3 +2635,18 @@
 .dashboard-wrapper .sticky-daily-progress::-webkit-progress-bar { background:#e6e0f8; }
 .dashboard-wrapper .sticky-daily-progress::-webkit-progress-value { background:#6952d5; }
 .dashboard-wrapper .sticky-daily-progress::-moz-progress-bar { background:#6952d5; }
+
+/* Keep expanded header in flow; compact overlay does not shift the scroll anchor. */
+.dashboard-wrapper .dashboard-header.header-compact { background:transparent; border-bottom-color:transparent; pointer-events:none; }
+.dashboard-wrapper .header-compact .expanded-header-content { visibility:hidden; }
+.dashboard-wrapper .compact-header-content { position:absolute; top:0; left:0; right:0; height:52px; box-sizing:border-box; display:flex; align-items:center; gap:.5rem; padding:0 .75rem; background:#fff; border-bottom:1px solid var(--tm-line); pointer-events:auto; animation:compact-header-in .2s ease-out; }
+.dashboard-wrapper .compact-header-content .btn-logout { width:32px; height:32px; flex:0 0 32px; }
+.dashboard-wrapper .compact-header-content .header-avatar { width:28px; height:28px; flex:0 0 28px; padding:0; overflow:hidden; }
+.dashboard-wrapper .compact-header-content .house-info { flex:1; min-width:0; }
+.dashboard-wrapper .compact-header-content .house-name { font-size:.85rem; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dashboard-wrapper .compact-header-date { display:block; font-size:.68rem; color:var(--tm-muted); }
+.dashboard-wrapper .compact-user-filter { max-width:36%; min-width:0; border:0; border-radius:999px; padding:.4rem .5rem; background:#f0ecff; color:#6952d5; font:inherit; font-size:.75rem; }
+.dashboard-wrapper .header-compact .sticky-daily-progress { top:52px; }
+.dashboard-wrapper .header-compact .task-search-popover { pointer-events:auto; top:56px; }
+@keyframes compact-header-in { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .dashboard-wrapper .compact-header-content { animation:none; } }
