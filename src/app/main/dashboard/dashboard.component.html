@@ -50,17 +50,17 @@
             @if (isAdmin) {
             <button class="user-tab" [class.active]="showTaskSearchPopover()" (click)="toggleTaskSearchPopover()"
                 title="Buscar tarea para clonar">
-                🔎 Buscar tarea
+                Buscar para clonar
             </button>
             }
             @if (isAdmin) {
             <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
-                Todas las tareas
+                Todos
             </button>
             @for (member of houseUsers(); track trackByHouseUser($index, member)) {
             <button class="user-tab" [class.active]="selectedUserId() === member.userId"
                 (click)="selectUser(member.userId)">
-                @{{ member.user.username }}
+                {{ member.user.username }}
             </button>
             }
             }
@@ -152,9 +152,12 @@
 
             @if (tasks.length === 0) {
             <div class="empty-state">
-                <div class="empty-icon">📅</div>
-                <h3 class="empty-title">Sin tareas</h3>
-                <p class="empty-subtitle">No hay tareas programadas para esta fecha.</p>
+                <div class="empty-icon" aria-hidden="true">✓</div>
+                <h3 class="empty-title">Todo despejado</h3>
+                <p class="empty-subtitle">No hay actividades programadas para esta fecha.</p>
+                @if (isAdmin) {
+                <button type="button" class="empty-create" (click)="openCreateModal()">+ Nueva actividad</button>
+                }
             </div>
             } @else {
             <div class="time-slots" [style.--slot-sticky-top.px]="hourHeaderStickyTop">
