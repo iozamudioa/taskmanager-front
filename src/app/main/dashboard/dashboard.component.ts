@@ -37,6 +37,8 @@ type ProfilePinContext = 'change' | 'reauth';
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
+        '(window:beforeinstallprompt)': 'onInstallPrompt($event)',
+        '(window:appinstalled)': 'onAppInstalled()',
         '(window:keydown.escape)': 'onEscapeKey()',
         '(window:popstate)': 'onNavigationGesture($event)',
         '(window:mousemove)': 'onUserActivity()',
@@ -47,6 +49,28 @@ type ProfilePinContext = 'change' | 'reauth';
     },
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+    installAvailable = signal(false);
+    private installPrompt: (Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
+
+    onInstallPrompt(event: Event): void {
+        event.preventDefault();
+        this.installPrompt = event as typeof this.installPrompt;
+        this.installAvailable.set(!window.matchMedia('(display-mode: standalone)').matches);
+    }
+
+    async installApp(): Promise<void> {
+        if (!this.installPrompt) return;
+        const prompt = this.installPrompt;
+        await prompt.prompt();
+        await prompt.userChoice;
+        this.onAppInstalled();
+    }
+
+    onAppInstalled(): void {
+        this.installPrompt = null;
+        this.installAvailable.set(false);
+    }
+
     private state = inject(AppStateService);
     private router = inject(Router);
     private api = inject(ApiService);
