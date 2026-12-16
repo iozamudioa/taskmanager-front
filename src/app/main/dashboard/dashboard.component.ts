@@ -91,6 +91,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     headerHeight = signal(0);
     compactProgressVisible = signal(false);
     compactFilterOpen = signal(false);
+    taskActionTarget = signal<DashboardTaskInstanceResponse | null>(null);
     get compactFilterLabel(): string { return this.houseUsers().find(m => m.userId === this.selectedUserId())?.user.username ?? 'Todos'; }
     get compactDateLabel(): string { return new Intl.DateTimeFormat('es-MX', { weekday:'short', day:'numeric', month:'short' }).format(this.selectedDate()); }
     hideDateNavWhileScrolling = signal(false);
@@ -353,12 +354,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     onWindowScroll(): void {
         this.onUserActivity();
-        document.querySelectorAll<HTMLDetailsElement>('.task-overflow[open]').forEach(menu => menu.open = false);
         this.updateDateNavVisibilityByScroll();
         const progress = document.querySelector('.daily-progress');
         const header = document.querySelector('.dashboard-header');
         this.compactProgressVisible.set(!!progress && !!header && progress.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom);
-        if (!this.compactProgressVisible()) this.compactFilterOpen.set(false);
+
     }
 
     scrollToTop(): void {
@@ -1949,37 +1949,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.alertModalAction = null;
     }
 
-    positionTaskMenu(event: Event): void {
-        const details = event.currentTarget as HTMLDetailsElement;
-        if (!details.open) return;
-        requestAnimationFrame(() => {
-            if (!details.open) return;
-            const menu = details.querySelector<HTMLElement>('.task-overflow-menu');
-            const trigger = details.querySelector('summary');
-            if (!menu || !trigger) return;
-            menu.style.maxHeight = '';
-            details.classList.remove('open-up');
-            const rect = trigger.getBoundingClientRect();
-            const nav = document.querySelector('.bottom-nav');
-            const viewportBottom = window.visualViewport
-                ? window.visualViewport.offsetTop + window.visualViewport.height
-                : window.innerHeight;
-            const bottom = Math.min(nav?.getBoundingClientRect().top ?? viewportBottom, viewportBottom);
-            const below = Math.max(0, bottom - rect.bottom - 12);
-            const above = Math.max(0, rect.top - this.getStickyOffset() - 12);
-            const required = menu.getBoundingClientRect().height;
-            const up = required > below && above > below;
-            details.classList.toggle('open-up', up);
-            menu.style.maxHeight = Math.max(0, up ? above : below) + 'px';
-        });
-    }
-
     closeTaskMenus(event?: Event): void {
-        const target = event?.target;
-        if (!(target instanceof Element) || !target.closest('.compact-filter-wrap')) this.compactFilterOpen.set(false);
-        document.querySelectorAll<HTMLDetailsElement>('.task-overflow[open]').forEach(menu => {
-            if (!(target instanceof Node) || !menu.contains(target)) menu.open = false;
-        });
+        if (!event) {
+            this.compactFilterOpen.set(false);
+            this.taskActionTarget.set(null);
+        }
     }
 
     onEscapeKey(): void {
