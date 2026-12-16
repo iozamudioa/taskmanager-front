@@ -2976,3 +2976,5 @@
 .dashboard-wrapper.board-mode .week-strip .board-week-arrow{width:36px;min-width:0;display:flex;align-items:center;justify-content:center;color:#6952d5;padding:6px;background:#f0ecff}
 .dashboard-wrapper.board-mode .week-strip .board-week-arrow svg{width:20px;height:20px;flex:none}
 .dashboard-wrapper.board-mode .week-strip .board-week-arrow:disabled{opacity:.5}
+
+.dashboard-wrapper:not(.board-mode) .week-strip{touch-action:pan-y;user-select:none;-webkit-user-select:none}
