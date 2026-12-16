@@ -239,7 +239,11 @@
                             </div>
 
                             <div class="card-actions" [class.admin-actions]="isAdmin">
-                                @if (isAdmin) {
+                                @if (isAdmin && isHistoricalDate) {
+                                <button type="button" class="card-action-btn historical-clone" (click)="openCloneModal(task)" title="Clonar tarea" aria-label="Clonar tarea">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                                </button>
+                                } @else if (isAdmin) {
                                 <details class="task-overflow" (toggle)="positionTaskMenu($event)"><summary aria-label="Opciones de actividad">⋯</summary><div class="task-overflow-menu">
                                 <button class="card-action-btn btn-edit" (click)="openEditModal(task)"
                                     title="Editar tarea">
