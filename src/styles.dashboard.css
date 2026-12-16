@@ -2710,3 +2710,16 @@
 .dashboard-wrapper .header-calendar svg { width:20px; height:20px; }
 .dashboard-wrapper .date-nav-wrapper { padding-top:.5rem; padding-bottom:.5rem; }
 .dashboard-wrapper .date-nav-wrapper .week-strip { margin-top:0; }
+
+.dashboard-wrapper .dashboard-calendar-dialog { width:min(100%,360px); box-sizing:border-box; }
+.dashboard-wrapper .calendar-month-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0 14px; text-transform:capitalize; }
+.dashboard-wrapper .calendar-month-nav button { display:grid; place-items:center; width:36px; height:36px; border:0; border-radius:10px; background:#f5f3fa; color:#6952d5; cursor:pointer; }
+.dashboard-wrapper .calendar-month-nav svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.dashboard-wrapper .calendar-month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.dashboard-wrapper .calendar-weekday { text-align:center; font-size:.72rem; color:#777386; padding:6px 0; }
+.dashboard-wrapper .calendar-month-grid button { min-width:0; aspect-ratio:1; border:1px solid transparent; border-radius:10px; background:white; color:#242238; font:inherit; cursor:pointer; }
+.dashboard-wrapper .calendar-month-grid button.outside { color:#a5a2af; }
+.dashboard-wrapper .calendar-month-grid button.today { border-color:#6952d5; }
+.dashboard-wrapper .calendar-month-grid button.selected { background:#6952d5; color:white; font-weight:600; }
+.dashboard-wrapper .calendar-month-grid button:hover:not(.selected) { background:#f0ecff; }
+.dashboard-wrapper .calendar-today-button { width:100%; border:0; border-radius:10px; background:#f0ecff; color:#6952d5; font:inherit; font-weight:600; padding:12px; margin-top:14px; cursor:pointer; }
