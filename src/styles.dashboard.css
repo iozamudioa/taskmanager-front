@@ -2593,7 +2593,7 @@
 .dashboard-wrapper .header-install svg { width:21px; height:21px; }
 
 /* Final visual refinement */
-.dashboard-wrapper .time-header { background:transparent; border-bottom:0; padding:.2rem .25rem; position:static; }
+.dashboard-wrapper .time-header { background:#f6f5fa; border-bottom:0; padding:.35rem .25rem; position:sticky; top:var(--slot-sticky-top, 104px); z-index:8; }
 .dashboard-wrapper .time-slot .time-header { border-bottom:0; }
 .dashboard-wrapper .time-badge { background:none; color:#6952d5; padding:.15rem 0; min-width:0; box-shadow:none; }
 .dashboard-wrapper .time-badge.active { background:none; color:#b45309; box-shadow:none; }
