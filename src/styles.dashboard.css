@@ -2975,3 +2975,7 @@
 
 .dashboard-wrapper .header-v3 .dashboard-refresh + .profile-exit{margin-left:0}
 .dashboard-wrapper .header-v3 .dashboard-refresh:disabled{opacity:.5;cursor:wait}
+
+.dashboard-wrapper .header-v3 .dashboard-focus + .dashboard-refresh{margin-left:0}
+.dashboard-wrapper .header-v3 .dashboard-focus.focus-active{background:#6952d5;color:white}
+.dashboard-wrapper .header-v3 .dashboard-focus:disabled{opacity:.5;cursor:wait}
