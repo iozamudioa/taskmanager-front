@@ -2665,3 +2665,8 @@
 .dashboard-wrapper .header-compact .task-search-popover { top:57px; }
 .dashboard-wrapper .time-header { scroll-margin-top:57px; }
 .dashboard-wrapper .task-overflow.open-up .task-overflow-menu { top:auto; bottom:calc(100% + 6px); }
+
+.dashboard-wrapper .task-overflow-menu { overflow-y:auto; overscroll-behavior:contain; }
+.dashboard-wrapper .task-overflow[open] { z-index:25; }
+.dashboard-wrapper .dashboard-header.header-compact { top:0; }
+.dashboard-wrapper .compact-header-content { margin:0; }
