@@ -2688,3 +2688,10 @@
 .dashboard-wrapper .action-dialog-option svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .dashboard-wrapper .action-dialog-option b { margin-left:auto; }
 @media (prefers-reduced-motion:reduce) { .dashboard-wrapper .action-dialog { animation:none; } }
+
+/* Shared geometry for the visible sticky stack; independent of hidden expanded header. */
+.dashboard-wrapper { --compact-header-height:52px; --compact-progress-height:5px; }
+.dashboard-wrapper .compact-header-content { height:var(--compact-header-height); }
+.dashboard-wrapper .header-compact .sticky-daily-progress { top:var(--compact-header-height); height:var(--compact-progress-height); }
+.dashboard-wrapper.compact-scroll .time-header { top:var(--compact-header-height); }
+.dashboard-wrapper.compact-scroll.compact-progress-ready .time-header { top:calc(var(--compact-header-height) + var(--compact-progress-height)); }
