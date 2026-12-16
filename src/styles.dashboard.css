@@ -3005,3 +3005,20 @@
 
 /* Compact, centered action group on wide screens. */
 @media (min-width:768px){.dashboard-wrapper .bottom-nav{gap:8px}.dashboard-wrapper .bottom-nav button{flex:0 0 76px;max-width:76px}.dashboard-wrapper .bottom-nav .nav-create{flex-basis:104px;max-width:104px}}
+
+/* Task-first detail header, shared by member and admin dialogs. */
+.task-detail-fixed-header{position:relative;flex:none;padding:16px 16px 10px;background:white;border-bottom:1px solid #eeedf5}
+.task-detail-fixed-header .task-detail-title{margin:0 42px 4px 0;align-items:flex-start;gap:8px}
+.task-detail-fixed-header .task-detail-title h2{font-size:1.35rem;line-height:1.25;font-weight:750;color:#242238;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.task-detail-fixed-header .task-detail-title h2.title-overdue{color:#dc2626}
+.task-detail-fixed-header .task-detail-title h2.title-completed{color:#16803d}
+.task-detail-fixed-header .task-detail-title h2.title-scheduled{color:#6952d5}
+.task-detail-fixed-header .task-detail-accent{display:none}
+.task-detail-fixed-header .task-detail-state{justify-content:flex-start;font-size:.78rem;padding:4px 0;gap:4px}
+.task-detail-fixed-header .task-detail-state svg{width:15px;height:15px}
+.task-detail-fixed-header .task-detail-meta{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px 16px;background:transparent;padding:6px 0 0;margin:0;border-radius:0}
+.task-detail-fixed-header .task-detail-meta>div{flex-direction:row;gap:5px;border:0;text-align:left}
+.task-detail-fixed-header .task-detail-meta svg{width:17px;height:17px}
+.task-detail-fixed-header .task-detail-meta strong{font-size:.78rem}
+.task-detail-close{position:absolute;right:14px;top:14px;border:0;background:#f0ecfa;color:#6952d5;border-radius:50%;width:34px;height:34px;font-size:1.4rem;cursor:pointer;display:grid;place-items:center}
+.task-detail-fixed-header+.task-detail-scroll{padding-top:12px}
