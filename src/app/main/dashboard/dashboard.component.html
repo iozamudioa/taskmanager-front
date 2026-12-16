@@ -861,13 +861,13 @@
                             </summary>
                             <div class="range-calendar">
                                 <div class="range-month">
-                                    <button type="button" aria-label="Mes anterior" (click)="moveRangeMonth(-1)">‹</button>
+                                    <button type="button" aria-label="Mes anterior" [disabled]="!canMoveRangeMonthBack" (click)="moveRangeMonth(-1)">‹</button>
                                     <strong>{{ rangeMonthLabel }}</strong>
                                     <button type="button" aria-label="Mes siguiente" (click)="moveRangeMonth(1)">›</button>
                                 </div>
                                 <p>{{ rangePickingEnd ? 'Selecciona la fecha de fin' : 'Selecciona la fecha de inicio' }}</p>
                                 <div class="range-grid">
-                                    @for (weekday of ['L','M','M','J','V','S','D']; track $index) { <small>{{ weekday }}</small> }
+                                    @for (weekday of ['D','L','M','M','J','V','S']; track $index) { <small>{{ weekday }}</small> }
                                     @for (day of rangeCalendarDays; track $index) {
                                         @if (day) {
                                             <button type="button" [disabled]="day < getMinTaskStartDate()"
