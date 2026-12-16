@@ -247,7 +247,7 @@
             @for (member of houseUsers(); track trackByHouseUser($index, member)) {
             <button class="user-tab" [class.active]="selectedUserId() === member.userId"
                 (click)="selectUser(member.userId)">
-                <span class="member-avatar">{{ member.user.username.slice(0, 1).toUpperCase() }}</span><span>{{ member.user.username }}</span>
+                <span>{{ member.user.username }}</span>
             </button>
             }
             }
