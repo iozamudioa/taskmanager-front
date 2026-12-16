@@ -2632,7 +2632,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private getStickyOffset(): number {
         const header = document.querySelector('.dashboard-header')?.getBoundingClientRect().height ?? 0;
-        return header + (this.compactProgressVisible() && !this.loading() && !this.error() ? 8 : 0);
+        return this.compactProgressVisible() ? 52 + (!this.loading() && !this.error() ? 4 : 0) : header;
     }
 
     private getAutoScrollViewportOffset(): number {
