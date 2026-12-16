@@ -1,6 +1,7 @@
 <div class="dashboard-wrapper">
     <!-- Header -->
-    <header class="dashboard-header header-v3">
+    <header class="dashboard-header header-v3" [class.header-compact]="compactProgressVisible()">
+        <div class="expanded-header-content">
         <div class="header-top">
             <div class="header-actions">
                 <button class="btn-logout" (click)="logout()" title="Regresar" aria-label="Regresar">‹</button>
@@ -59,6 +60,28 @@
             }
         </div>
 
+        </div>
+        @if (compactProgressVisible()) {
+        <div class="compact-header-content">
+            <button type="button" class="btn-logout" (click)="logout()" aria-label="Regresar">‹</button>
+            <button type="button" class="header-avatar" (click)="openProfileModal()" aria-label="Editar perfil">
+                @if (getCurrentUserImage()) { <img [src]="getCurrentUserImage()" alt="" class="header-avatar-image" /> }
+                @else { <span class="header-avatar-fallback">{{ getCurrentUserInitial() }}</span> }
+            </button>
+            <div class="house-info">
+                <h1 class="house-name">{{ currentHouse?.name }} @if (isDevHost) { <small class="dev-label">DEV</small> }</h1>
+                <span class="compact-header-date">{{ selectedDate() | date:'EEE, dd/MM' }}</span>
+            </div>
+            @if (isAdmin) {
+            <select class="compact-user-filter" aria-label="Filtrar por integrante" [ngModel]="selectedUserId()" (ngModelChange)="selectUser($event)">
+                <option [ngValue]="null">Todos</option>
+                @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+                    <option [ngValue]="member.userId">{{ member.user.username }}</option>
+                }
+            </select>
+            }
+        </div>
+        }
         @if (isAdmin && showTaskSearchPopover()) {
         <div class="task-search-popover" (click)="$event.stopPropagation()">
             <div class="task-search-popover-header">
