@@ -97,10 +97,10 @@
     <!-- Date nav sticky bar -->
     @if (canUseDashboardDateNav) {
     <div class="date-nav-wrapper">
-        <div class="week-strip" aria-label="Semana" (touchstart)="onCalendarTouchStart($event)" (touchend)="onCalendarTouchEnd($event)" (touchcancel)="cancelCalendarTouch()">
+        <div class="week-strip" aria-label="Semana" (touchstart)="onCalendarTouchStart($event)" (touchmove)="onCalendarTouchMove($event)" (touchend)="onCalendarTouchEnd($event)" (touchcancel)="cancelCalendarTouch()">
             @if (boardMode) { <button type="button" class="board-week-arrow" aria-label="Ver día anterior" (click)="shiftBoardDay(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button> }
-            @for (day of weekDays; track day.key) {
-            <button type="button" [class.active]="day.key === selectedDateInputValue" [attr.aria-pressed]="day.key === selectedDateInputValue" (click)="selectCalendarStripDay(day.date)"><span>{{ day.label }}</span><strong>{{ day.day }}</strong></button>
+            @for (day of calendarRenderDays; track day.key) {
+            <button type="button" [class.active]="day.key === selectedDateInputValue" [attr.aria-pressed]="day.key === selectedDateInputValue" [style.transform]="boardMode ? null : 'translateX(' + calendarOffset() + 'px)'" (click)="selectCalendarStripDay(day.date)"><span>{{ day.label }}</span><strong>{{ day.day }}</strong></button>
             }
             @if (boardMode) { <button type="button" class="board-week-arrow" aria-label="Ver día siguiente" (click)="shiftBoardDay(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button> }
         </div>
