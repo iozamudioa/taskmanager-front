@@ -2629,3 +2629,9 @@
     background: #fff3e5;
     box-shadow: 0 0 12px #fb923c55;
 }
+
+/* Compact progress overlays the header edge without changing document height. */
+.dashboard-wrapper .sticky-daily-progress { position:absolute; top:100%; left:0; width:100%; height:4px; display:block; appearance:none; border:0; border-radius:0; background:#e6e0f8; z-index:41; }
+.dashboard-wrapper .sticky-daily-progress::-webkit-progress-bar { background:#e6e0f8; }
+.dashboard-wrapper .sticky-daily-progress::-webkit-progress-value { background:#6952d5; }
+.dashboard-wrapper .sticky-daily-progress::-moz-progress-bar { background:#6952d5; }
