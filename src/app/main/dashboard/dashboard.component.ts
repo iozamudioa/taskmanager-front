@@ -165,7 +165,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     recurrenceDays = RECURRENCE_DAYS;
     @ViewChild('titleInput') titleInput?: ElementRef<HTMLInputElement>;
-    @ViewChild('dashboardDateInput') dashboardDateInput?: ElementRef<HTMLInputElement>;
     @ViewChild('taskSearchInput') taskSearchInput?: ElementRef<HTMLInputElement>;
     @ViewChild('profilePinCurrentInput') profilePinCurrentInput?: ElementRef<HTMLInputElement>;
     @ViewChild('profilePinNewInput') profilePinNewInput?: ElementRef<HTMLInputElement>;
@@ -516,33 +515,40 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadDashboard();
     }
 
+    dashboardCalendarOpen = signal(false);
+    dashboardCalendarMonth = signal(new Date());
+
     openDashboardDatePicker(): void {
-        const input = this.dashboardDateInput?.nativeElement;
-        if (!input) {
-            return;
-        }
-
-        if (typeof input.showPicker === 'function') {
-            input.showPicker();
-            return;
-        }
-
-        input.click();
+        if (!this.canUseDashboardDateNav) return;
+        const date = this.selectedDate();
+        this.dashboardCalendarMonth.set(new Date(date.getFullYear(), date.getMonth(), 1, 12));
+        this.dashboardCalendarOpen.set(true);
     }
 
-    onDashboardDateSelected(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        if (!input.value) {
-            return;
-        }
+    get dashboardCalendarTitle(): string {
+        return new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(this.dashboardCalendarMonth());
+    }
 
-        const nextDate = new Date(`${input.value}T12:00:00`);
-        if (Number.isNaN(nextDate.getTime())) {
-            return;
-        }
+    get dashboardCalendarDays() {
+        const month = this.dashboardCalendarMonth();
+        const start = new Date(month.getFullYear(), month.getMonth(), 1, 12);
+        start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+        return Array.from({ length: 42 }, (_, i) => {
+            const date = new Date(start);
+            date.setDate(date.getDate() + i);
+            const key = this.toIsoDate(date);
+            return { date, key, day: date.getDate(), outside: date.getMonth() !== month.getMonth(), today: key === this.toIsoDate(new Date()) };
+        });
+    }
 
-        this.selectedDate.set(nextDate);
-        this.loadDashboard();
+    shiftDashboardCalendarMonth(delta: number): void {
+        const month = this.dashboardCalendarMonth();
+        this.dashboardCalendarMonth.set(new Date(month.getFullYear(), month.getMonth() + delta, 1, 12));
+    }
+
+    chooseDashboardCalendarDate(date: Date): void {
+        this.dashboardCalendarOpen.set(false);
+        this.selectWeekDay(date);
     }
 
     openCreateModal(): void {
@@ -1965,6 +1971,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     onEscapeKey(): void {
+        if (this.dashboardCalendarOpen()) { this.dashboardCalendarOpen.set(false); return; }
         this.closeTaskMenus();
         if (this.taskImagePreview()) {
             this.closeTaskImagePreview();
