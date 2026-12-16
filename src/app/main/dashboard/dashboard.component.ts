@@ -1517,6 +1517,48 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return !!this.taskForm.recurrenceDays?.includes(day);
     }
 
+    rangeMonth = new Date();
+    rangePickingEnd = false;
+
+    openRangeCalendar(): void {
+        this.rangeMonth = new Date((this.taskForm.startDate || this.todayIsoDate()) + 'T12:00:00');
+        this.rangePickingEnd = false;
+    }
+
+    moveRangeMonth(delta: number): void {
+        this.rangeMonth = new Date(this.rangeMonth.getFullYear(), this.rangeMonth.getMonth() + delta, 1, 12);
+    }
+
+    get rangeMonthLabel(): string {
+        return this.rangeMonth.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+    }
+
+    get rangeCalendarDays(): (string | null)[] {
+        const y = this.rangeMonth.getFullYear(), m = this.rangeMonth.getMonth();
+        const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+        const days: (string | null)[] = Array(offset).fill(null);
+        for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+            days.push(`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        return days;
+    }
+
+    selectRangeDay(day: string, panel: HTMLDetailsElement): void {
+        if (day < this.getMinTaskStartDate()) return;
+        if (!this.rangePickingEnd) {
+            this.taskForm.startDate = day;
+            this.taskForm.endDate = day;
+            this.rangePickingEnd = true;
+        } else {
+            const start = this.taskForm.startDate || day;
+            this.taskForm.startDate = day < start ? day : start;
+            this.taskForm.endDate = day < start ? start : day;
+            this.rangePickingEnd = false;
+            panel.open = false;
+        }
+        this.onDateRangeChanged();
+    }
+
     onDateRangeChanged(): void {
         this.createTaskError.set('');
 
