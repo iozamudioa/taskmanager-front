@@ -659,7 +659,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     openDashboardDatePicker(): void {
         if (!this.canUseDashboardDateNav) return;
-        const date = this.selectedDate();
+        const date = this.weekDays[0].date;
         this.dashboardCalendarMonth.set(new Date(date.getFullYear(), date.getMonth(), 1, 12));
         this.dashboardCalendarOpen.set(true);
     }
