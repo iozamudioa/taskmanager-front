@@ -671,7 +671,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     get dashboardCalendarDays() {
         const month = this.dashboardCalendarMonth();
         const start = new Date(month.getFullYear(), month.getMonth(), 1, 12);
-        start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+        start.setDate(start.getDate() - start.getDay());
         return Array.from({ length: 42 }, (_, i) => {
             const date = new Date(start);
             date.setDate(date.getDate() + i);
@@ -1735,7 +1735,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     get rangeCalendarDays(): (string | null)[] {
         const y = this.rangeMonth.getFullYear(), m = this.rangeMonth.getMonth();
-        const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+        const offset = new Date(y, m, 1).getDay();
         const days: (string | null)[] = Array(offset).fill(null);
         for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
             days.push(`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
@@ -2923,7 +2923,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     get weekDays(): { date: Date; key: string; label: string; day: number }[] {
         const firstDay = new Date(this.selectedDate());
-        firstDay.setDate(firstDay.getDate() - (firstDay.getDay() + 6) % 7);
+        firstDay.setDate(firstDay.getDate() - firstDay.getDay());
         const boardStart = this.boardCalendarStart();
         if (boardStart) firstDay.setTime(boardStart.getTime());
         return Array.from({ length: 7 }, (_, i) => {
