@@ -2610,3 +2610,22 @@
 .dashboard-wrapper .meta-item svg { width:13px; height:13px; flex:none; }
 .dashboard-wrapper .card-meta { gap:.5rem; }
 @media (display-mode: standalone) { html, body { background-color:#fff; } }
+
+/* Let the calendar scroll naturally under the sticky header, without resizing the document. */
+.dashboard-wrapper .date-nav-wrapper,
+.dashboard-wrapper .date-nav-wrapper.date-nav-wrapper--hidden {
+    position: relative;
+    top: auto;
+    max-height: none;
+    padding-block: .6rem;
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+    flex-shrink: 0;
+}
+.dashboard-wrapper .time-badge.active {
+    padding: .3rem .65rem;
+    border-radius: 9px;
+    background: #fff3e5;
+    box-shadow: 0 0 12px #fb923c55;
+}
