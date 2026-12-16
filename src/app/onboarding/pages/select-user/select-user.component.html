@@ -133,9 +133,9 @@
                     <div class="pin-visual-input" (click)="focusPinInput()">
                         <input #pinInput id="pin-input" class="pin-hidden-input" [type]="showPin ? 'tel' : 'password'"
                             [value]="pinValue" (input)="updatePin(($any($event.target)).value)" inputmode="numeric"
-                            (keydown.enter)="onPinEnter()" pattern="[0-9]*" autocomplete="one-time-code"
+                            (keydown.enter)="onPinEnter()" pattern="[0-9]*"
                             [attr.maxlength]="pinSlotCount" [disabled]="pinSubmitting()"
-                            [attr.enterkeyhint]="pinMode() === 'setup' ? 'next' : 'done'" />
+                            [attr.enterkeyhint]="pinMode() === 'setup' ? 'next' : 'done'" autocomplete="new-password" autocorrect="off" spellcheck="false" />
                         <div class="pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                             @for (slot of getPinSlots(pinValue); track $index) {
                             <span class="pin-slot" [class.pin-slot-filled]="!!slot">
@@ -168,8 +168,8 @@
                         <input #pinConfirmInput id="pin-confirm-input" class="pin-hidden-input"
                             [type]="showPinConfirm ? 'tel' : 'password'" [value]="pinConfirmValue"
                             (input)="updatePinConfirm(($any($event.target)).value)" (keydown.enter)="onPinEnter()"
-                            inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code"
-                            [attr.maxlength]="pinSlotCount" [disabled]="pinSubmitting()" enterkeyhint="done" />
+                            inputmode="numeric" pattern="[0-9]*"
+                            [attr.maxlength]="pinSlotCount" [disabled]="pinSubmitting()" enterkeyhint="done" autocomplete="new-password" autocorrect="off" spellcheck="false" />
                         <div class="pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                             @for (slot of getPinSlots(pinConfirmValue); track $index) {
                             <span class="pin-slot" [class.pin-slot-filled]="!!slot">
