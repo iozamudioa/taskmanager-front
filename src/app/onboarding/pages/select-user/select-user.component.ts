@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, NgZone, OnDestroy, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, firstValueFrom, map, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
-import { HouseMemberResponse } from '../../../core/models/house.model';
+import { HouseMemberResponse, HouseResponse } from '../../../core/models/house.model';
 import { ApiService, HouseUserResponse } from '../../../core/services/api.service';
 import { AppStateService } from '../../../core/state/app-state.service';
 
@@ -34,8 +34,22 @@ export class SelectUserComponent implements OnDestroy {
     private pinConfirmInputRef = viewChild<ElementRef<HTMLInputElement>>('pinConfirmInput');
     readonly pinSlotCount = 4;
 
-    get currentHouse() {
-        return this.state.currentHouse();
+    private route = inject(ActivatedRoute);
+    selectedHouse = signal<HouseResponse | null>(this.route.snapshot.routeConfig?.path === 'select-user' ? this.state.currentHouse() ?? null : null);
+    get currentHouse() { return this.selectedHouse(); }
+    private housesReload$ = new Subject<void>();
+    readonly houses$ = this.housesReload$.pipe(startWith(void 0), switchMap(() =>
+        this.api.getAllHouses().pipe(
+            map(houses => ({ houses, loading: false, error: '' })),
+            startWith({ houses: [] as HouseResponse[], loading: true, error: '' }),
+            catchError(() => of({ houses: [] as HouseResponse[], loading: false, error: 'No se pudieron cargar las casas.' }))
+        )
+    ));
+    loadHouses(): void { this.housesReload$.next(); }
+    selectHouse(house: HouseResponse): void {
+        this.state.setCurrentHouse(house);
+        this.selectedHouse.set(house);
+        this.loadMembers();
     }
 
     private reload$ = new Subject<void>();
@@ -60,7 +74,6 @@ export class SelectUserComponent implements OnDestroy {
             const house = this.currentHouse;
 
             if (!house) {
-                this.router.navigate(['/onboarding/select-house']);
                 return of({ users: [], loading: false, error: '' });
             }
 
@@ -355,7 +368,8 @@ export class SelectUserComponent implements OnDestroy {
     }
 
     goBack(): void {
-        this.router.navigate(['/onboarding/select-house']);
+        this.selectedHouse.set(null);
+        this.loadMembers();
     }
 
     trackByUser(_: number, member: HouseMemberResponse): number {
