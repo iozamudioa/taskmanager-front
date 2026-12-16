@@ -644,12 +644,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     goToToday(): void {
         const today = new Date();
+        this.cancelCalendarTouch();
+        this.boardCalendarStart.set(null);
         if (this.toIsoDate(this.selectedDate()) === this.toIsoDate(today)) {
             return;
         }
 
-        this.cancelCalendarTouch();
-        this.boardCalendarStart.set(null);
         this.selectedDate.set(today);
         this.loadDashboard();
     }
