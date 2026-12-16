@@ -203,7 +203,7 @@
             @for (column of boardColumns; track column.id) {
             <section class="family-column">
                 <header class="family-column-header">
-                    <div class="family-column-label"><strong>{{ column.name }}</strong><small>– {{ boardCompleted(column.tasks) }} de {{ column.tasks.length }} actividades</small></div>
+                    <div class="family-column-label"><strong>{{ column.name }}</strong><small>{{ boardCompleted(column.tasks) }} de {{ column.tasks.length }} actividades</small></div>
                     <progress [value]="boardCompleted(column.tasks)" [max]="column.tasks.length || 1"></progress>
                 </header>
                 <div class="family-column-scroll" [id]="'board-column-' + column.id" tabindex="0" [attr.aria-label]="'Actividades de ' + column.name">
