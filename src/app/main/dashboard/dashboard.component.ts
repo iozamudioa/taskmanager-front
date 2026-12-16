@@ -2753,10 +2753,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (!isSessionUserView) {
             this.showAllCompletedMessage.set(false);
-            if (this.showScreenFireworks()) {
-                this.showScreenFireworks.set(false);
-                this.screenFireworks.set([]);
-            }
             return;
         }
 
