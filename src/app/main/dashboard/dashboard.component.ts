@@ -300,8 +300,42 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadDashboardSession();
     }
 
+    boardWide = signal(false);
+    get boardMode(): boolean { return this.isAdmin && this.boardWide(); }
+    get boardColumns() {
+        const columns = this.houseUsers().map(member => ({
+            id: member.userId, name: member.user.username,
+            tasks: this.tasks.filter(task => task.assignedTo === member.userId)
+                .sort((a,b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'))
+        }));
+        const other = this.tasks.filter(task => !columns.some(column => column.id === task.assignedTo));
+        if (other.length) columns.push({id: 0, name: 'Sin asignar', tasks: other});
+        return columns;
+    }
+    private scrollBoardColumns(userId?: number): void {
+        if (typeof document === 'undefined' || this.isHistoricalDate || this.isFutureDate) return;
+        const now = new Date();
+        const minutes = now.getHours()*60 + now.getMinutes();
+        for (const column of this.boardColumns) {
+            if (userId !== undefined && column.id !== userId) continue;
+            const pane = document.getElementById('board-column-' + column.id);
+            if (!pane) continue;
+            const target = column.tasks.find(t => !t.completed && (this.toMinutesOfDay(t.startTime ?? '') ?? 0) <= minutes)
+                ?? column.tasks.find(t => (this.toMinutesOfDay(t.startTime ?? '') ?? 0) >= now.getHours()*60)
+                ?? column.tasks[column.tasks.length-1];
+            const card = target ? document.getElementById('task-' + target.id) : null;
+            pane.scrollTo({top: card ? pane.scrollTop + card.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12 : 0, behavior: 'smooth'});
+        }
+    }
+
     private readonly syncVisibleViewport = (): void => {
         if (typeof window === 'undefined') return;
+        const wide = window.innerWidth >= 768;
+        if (wide !== this.boardWide()) {
+            this.boardWide.set(wide);
+            if (this.boardMode && this.selectedUserId() !== null) this.selectUser(null);
+            else if (this.boardMode) setTimeout(() => this.scrollBoardColumns(), 100);
+        }
         const viewport = window.visualViewport;
         const wrapper = document.querySelector<HTMLElement>('.dashboard-wrapper');
         wrapper?.style.setProperty('--tm-visible-height', (viewport?.height ?? window.innerHeight) + 'px');
@@ -361,6 +395,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     scrollToTop(): void {
+        if (this.boardMode) { this.scrollBoardColumns(); return; }
         this.scrollWindowTo(0);
     }
 
@@ -417,11 +452,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 const members = houseUsers.map(({ user, ...member }) => member);
                 this.state.setHouseMembers(members);
                 this.members.set(members);
+                if (this.boardMode) setTimeout(() => this.scrollBoardColumns(), 100);
             },
         });
     }
 
-    loadDashboard(forceRelevantScroll = false): void {
+    loadDashboard(forceRelevantScroll = false, boardUserId?: number): void {
         const house = this.currentHouse;
         const user = this.currentUser;
         if (!house || !user) return;
@@ -447,7 +483,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                             return;
                         }
                         this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
-                        this.scrollToRelevantSlot();
+                        if (this.boardMode) this.scrollBoardColumns(boardUserId);
+                        else this.scrollToRelevantSlot();
                     };
                     setTimeout(scrollWhenReady, 80);
                     return;
@@ -1815,7 +1852,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                         return;
                     }
                     this.setTaskLoading(task.id, false);
-                    this.loadDashboard(true);
+                    this.loadDashboard(true, task.assignedTo ?? 0);
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
@@ -2683,6 +2720,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     scrollToRelevantSlot(): void {
+        if (this.boardMode) { this.scrollBoardColumns(); return; }
         if (this.isHistoricalDate || this.isFutureDate) return;
 
         const now = new Date();
