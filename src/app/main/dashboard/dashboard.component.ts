@@ -426,7 +426,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const user = this.currentUser;
         if (!house || !user) return;
 
-        this.loading.set(true);
+        if (!forceRelevantScroll) this.loading.set(true);
         this.error.set('');
 
         const userId = this.isAdmin ? (this.selectedUserId() ?? undefined) : user.id;
@@ -439,12 +439,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.loading.set(false);
                 if (forceRelevantScroll) {
                     const context = `${dashboardDate}|${userId ?? 'all'}`;
-                    setTimeout(() => {
+                    const scrollWhenReady = () => {
                         const activeContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.isAdmin ? (this.selectedUserId() ?? 'all') : this.currentUser?.id}`;
                         if (context !== activeContext || this.loading() || this.error()) return;
+                        if (this.showScreenFireworks()) {
+                            setTimeout(scrollWhenReady, 100);
+                            return;
+                        }
                         this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
                         this.scrollToRelevantSlot();
-                    }, 80);
+                    };
+                    setTimeout(scrollWhenReady, 80);
                     return;
                 }
                 if (this.suppressAutoScrollLoadsRemaining > 0) {
@@ -2773,7 +2778,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.lastCompletionCelebrationContext = context;
-        this.triggerTaskFireworks();
+        if (!this.showScreenFireworks()) this.triggerTaskFireworks();
     }
 
     private startInactivityTimer(): void {
