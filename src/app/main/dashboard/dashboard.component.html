@@ -191,7 +191,7 @@
                         @for (task of slot.tasks; track trackByTask($index, task)) {
                         <div class="task-card" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
                             [class.has-image]="!!task.image">
-                            <div class="card-visual" [ngStyle]="getTaskBackgroundColor(task)">
+                            <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
                                 <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
                                     (click)="openTaskImagePreview(task.image!)"
@@ -229,22 +229,24 @@
 
                             <div class="card-actions">
                                 @if (isAdmin) {
+                                <details class="task-overflow"><summary aria-label="Opciones de actividad">⋯</summary><div class="task-overflow-menu">
                                 <button class="card-action-btn btn-edit" (click)="openEditModal(task)"
                                     title="Editar tarea">
-                                    ✏️
+                                    Editar
                                 </button>
                                 <button class="card-action-btn btn-clone" (click)="openCloneModal(task)"
                                     title="Clonar tarea">
-                                    ⧉
+                                    Clonar
                                 </button>
                                 <button class="card-action-btn btn-delete" (click)="deleteTask(task)"
                                     [disabled]="isTaskDeleting(task.taskId)" title="Eliminar tarea">
                                     @if (isTaskDeleting(task.taskId)) {
                                     <span class="mini-spinner"></span>
                                     } @else {
-                                    🗑
+                                    Eliminar
                                     }
                                 </button>
+                                </div></details>
                                 }
                                 @if (canCompleteTask(task)) {
                                 <button class="card-action-btn btn-complete" [class.completed]="task.completed"
@@ -713,8 +715,8 @@
 
     <!-- Create task modal -->
     @if (showCreateModal()) {
-    <div class="modal-backdrop" (click)="closeCreateModal()">
-        <div class="modal-content task-modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-backdrop task-editor-backdrop" (click)="closeCreateModal()">
+        <div class="modal-content task-modal-content" role="dialog" aria-modal="true" aria-label="Editor de actividad" (click)="$event.stopPropagation()">
             <div class="modal-header">
                 <h2 class="modal-title">{{ isEditingTask() ? 'Editar tarea' : (cloningTask() ? 'Clonar tarea' : 'Nueva
                     tarea') }}</h2>
@@ -729,11 +731,17 @@
                             [(ngModel)]="taskForm.title" name="title" required autocomplete="off" #titleInput />
                     </div>
 
+                    @if (isAdmin) {
                     <div class="field">
-                        <label class="label" for="description">Descripción</label>
-                        <textarea id="description" class="input textarea" placeholder="Detalles adicionales..."
-                            [(ngModel)]="taskForm.description" name="description" rows="3"></textarea>
+                        <label class="label" for="userId">Asignar a</label>
+                        <select class="input" id="userId" [(ngModel)]="taskForm.userId" name="userId">
+                            <option [value]="0">Sin asignar</option>
+                            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+                            <option [value]="member.userId">@{{ member.user.username }}</option>
+                            }
+                        </select>
                     </div>
+                    }
 
                     <div class="field-row">
                         <div class="field">
@@ -748,6 +756,27 @@
                         </div>
                     </div>
 
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="startTime">Hora de inicio</label>
+                            <input id="startTime" class="input" type="time" [(ngModel)]="taskForm.startTime"
+                                name="startTime" />
+                        </div>
+                        <div class="field">
+                            <label class="label" for="durationMinutes">Duración (min)</label>
+                            <input id="durationMinutes" class="input" type="number" min="1" max="480"
+                                [(ngModel)]="taskForm.durationMinutes" name="durationMinutes" />
+                        </div>
+                    </div>
+
+                    <details class="task-advanced">
+                        <summary>Más opciones <span>Recurrencia, puntos, imagen y color</span></summary>
+                    <div class="field">
+                        <label class="label" for="description">Descripción</label>
+                        <textarea id="description" class="input textarea" placeholder="Detalles adicionales..."
+                            [(ngModel)]="taskForm.description" name="description" rows="3"></textarea>
+                    </div>
+
                     <div class="field">
                         <label class="label">Recurrente (LUN a DOM)</label>
                         <p class="recurrence-hint">Rango actual: {{ getAllowedRangeDaysCount() }} día(s)</p>
@@ -759,19 +788,6 @@
                                 {{ day }}
                             </button>
                             }
-                        </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
-                            <label class="label" for="startTime">Hora de inicio</label>
-                            <input id="startTime" class="input" type="time" [(ngModel)]="taskForm.startTime"
-                                name="startTime" />
-                        </div>
-                        <div class="field">
-                            <label class="label" for="durationMinutes">Duración (min)</label>
-                            <input id="durationMinutes" class="input" type="number" min="1" max="480"
-                                [(ngModel)]="taskForm.durationMinutes" name="durationMinutes" />
                         </div>
                     </div>
 
@@ -801,7 +817,7 @@
                             }
                             <button type="button" class="color-custom-btn"
                                 [class.selected]="!colors.includes(taskForm.color || '')"
-                                [style.borderColor]="taskForm.color" [style.color]="taskForm.color"
+                                [style.borderColor]="taskForm.color" 
                                 [colorPicker]="taskForm.color || '#ede9fe'"
                                 (colorPickerChange)="onCustomTaskColorChanged($event)"
                                 (colorPickerSelect)="onCustomTaskColorAccepted($event)"
@@ -812,7 +828,7 @@
                                 [cpCancelButtonText]="'Cancelar'" [cpOKButtonClass]="'tm-color-ok-btn'"
                                 [cpCancelButtonClass]="'tm-color-cancel-btn'" [cpCloseClickOutside]="true"
                                 [cpUseRootViewContainer]="true">
-                                🎨 Custom color
+                                Color personalizado
                             </button>
                         </div>
                         <div class="selected-color-preview">
@@ -855,17 +871,7 @@
                         }
                     </div>
 
-                    @if (isAdmin) {
-                    <div class="field">
-                        <label class="label" for="userId">Asignar a</label>
-                        <select class="input" id="userId" [(ngModel)]="taskForm.userId" name="userId">
-                            <option [value]="0">Sin asignar</option>
-                            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
-                            <option [value]="member.userId">@{{ member.user.username }}</option>
-                            }
-                        </select>
-                    </div>
-                    }
+</details>
 
                     @if (createTaskError()) {
                     <p class="error-msg">{{ createTaskError() }}</p>
@@ -880,7 +886,7 @@
                         <span class="spinner"></span> {{ isEditingTask() ? 'Guardando...' : (cloningTask() ?
                         'Clonando...' : 'Creando...') }}
                         } @else {
-                        {{ isEditingTask() ? 'Guardar cambios ✏️' : (cloningTask() ? 'Crear copia 📄' : 'Crear tarea ➕')
+                        {{ isEditingTask() ? 'Guardar cambios' : (cloningTask() ? 'Crear copia' : 'Crear actividad')
                         }}
                         }
                     </button>
