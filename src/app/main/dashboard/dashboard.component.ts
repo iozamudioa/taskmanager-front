@@ -1335,6 +1335,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const preferredUserId = this.selectedUserId() ?? task.assignedTo ?? 0;
         this.taskForm = this.buildTaskFormFromTask(task, preferredUserId);
+                this.taskForm.startDate = this.todayIsoDate();
+                this.taskForm.endDate = this.taskForm.startDate;
+                this.taskForm.recurrenceDays = [this.toRecurrenceDay(new Date(this.taskForm.startDate + 'T12:00:00').getDay())];
         this.taskImageFile.set(undefined);
         this.taskCroppedImage.set(undefined);
         this.cloningTask.set(true);
@@ -1408,6 +1411,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             next: (task) => {
                 const preferredUserId = this.selectedUserId() ?? task.assignedTo ?? 0;
                 this.taskForm = this.buildTaskFormFromTaskResponse(task, preferredUserId);
+                this.taskForm.startDate = this.todayIsoDate();
+                this.taskForm.endDate = this.taskForm.startDate;
+                this.taskForm.recurrenceDays = [this.toRecurrenceDay(new Date(this.taskForm.startDate + 'T12:00:00').getDay())];
                 this.taskImageFile.set(undefined);
                 this.taskCroppedImage.set(undefined);
                 this.cloningTask.set(true);
@@ -1546,6 +1552,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (!this.taskForm.title.trim()) {
             this.createTaskError.set('El título de la tarea es obligatorio.');
+            return;
+        }
+
+        if (!this.editingTaskId() && (!this.taskForm.startDate || !this.taskForm.endDate || this.taskForm.startDate < this.todayIsoDate() || this.taskForm.endDate < this.todayIsoDate())) {
+            this.createTaskError.set('Las fechas de actividad deben ser de hoy en adelante.');
             return;
         }
 
@@ -1725,7 +1736,13 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.rangePickingEnd = false;
     }
 
+    get canMoveRangeMonthBack(): boolean {
+        const today = new Date(this.todayIsoDate() + 'T12:00:00');
+        return this.rangeMonth.getFullYear() * 12 + this.rangeMonth.getMonth() > today.getFullYear() * 12 + today.getMonth();
+    }
+
     moveRangeMonth(delta: number): void {
+        if (delta < 0 && !this.canMoveRangeMonthBack) return;
         this.rangeMonth = new Date(this.rangeMonth.getFullYear(), this.rangeMonth.getMonth() + delta, 1, 12);
     }
 
