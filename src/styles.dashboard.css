@@ -2897,3 +2897,13 @@
 .dashboard-wrapper.board-mode .week-strip button{flex-direction:row;gap:6px;min-height:36px;height:36px;padding:4px 8px;border-radius:9px;box-sizing:border-box}
 .dashboard-wrapper.board-mode .week-strip button span{font-size:.72rem}
 .dashboard-wrapper.board-mode .week-strip button strong{font-size:.85rem}
+
+/* Member progress integrated into the bottom edge of the board heading. */
+.dashboard-wrapper.board-mode .family-column-header{position:relative;overflow:hidden;padding:8px 10px 11px;gap:0;border-radius:10px}
+.dashboard-wrapper.board-mode .family-column-label{gap:3px;align-items:center;line-height:1.2}
+.dashboard-wrapper.board-mode .family-column-label strong{font-size:.78rem}
+.dashboard-wrapper.board-mode .family-column-label small{font-size:.68rem}
+.dashboard-wrapper.board-mode .family-column-header progress{appearance:none;-webkit-appearance:none;position:absolute;bottom:0;left:0;width:100%;height:3px;margin:0;border:0;border-radius:0;background:#e5dff5;color:#6952d5}
+.dashboard-wrapper.board-mode .family-column-header progress::-webkit-progress-bar{background:#e5dff5;border-radius:0}
+.dashboard-wrapper.board-mode .family-column-header progress::-webkit-progress-value{background:#6952d5;border-radius:0}
+.dashboard-wrapper.board-mode .family-column-header progress::-moz-progress-bar{background:#6952d5;border-radius:0}
