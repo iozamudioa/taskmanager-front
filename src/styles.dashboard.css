@@ -2777,3 +2777,14 @@
  .dashboard-wrapper .task-card.task-swiping.completed { outline-color:#b7791f; }
  .dashboard-wrapper .tasks-in-slot { overflow-x:clip; }
 }
+
+/* Mobile member filters stay within thumb reach above the navigation. */
+.dashboard-wrapper .mobile-user-tabs { display:none; }
+@media (max-width:768px) {
+ .dashboard-wrapper .header-v3 .user-tabs, .dashboard-wrapper .compact-filter-wrap { display:none; }
+ .dashboard-wrapper .mobile-user-tabs { position:fixed; z-index:31; bottom:calc(48px + 1.1rem + 1px + env(safe-area-inset-bottom,0px)); left:0; right:0; display:flex; align-items:center; gap:.4rem; margin:0; padding:6px 12px; box-sizing:border-box; background:white; border-top:1px solid var(--tm-line); overflow-x:auto; scrollbar-width:none; }
+ .dashboard-wrapper .mobile-user-tabs::-webkit-scrollbar { display:none; }
+ .dashboard-wrapper .mobile-user-tabs .user-tab { flex:0 0 auto; min-height:36px; padding:.35rem .7rem; font-size:.8rem; }
+ .dashboard-wrapper .mobile-user-tabs .member-avatar { width:24px; height:24px; }
+ .dashboard-wrapper:has(.mobile-user-tabs) { padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px)); }
+}
