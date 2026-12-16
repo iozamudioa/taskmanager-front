@@ -2536,3 +2536,22 @@
  .dashboard-wrapper .task-modal-content { max-width: none; }
  .dashboard-wrapper .task-editor-backdrop { top: var(--tm-visible-top, 0px); bottom: auto; height: var(--tm-visible-height, 100dvh); }
 }
+
+/* Unified task date range */
+.dashboard-wrapper .task-range { border:1px solid var(--tm-line); border-radius:14px; overflow:hidden; }
+.dashboard-wrapper .task-range summary { list-style:none; display:grid; grid-template-columns:1fr auto 1fr auto; align-items:center; gap:.65rem; padding:.65rem .85rem; cursor:pointer; }
+.dashboard-wrapper .task-range summary::-webkit-details-marker { display:none; }
+.dashboard-wrapper .task-range summary small { display:block; color:var(--tm-muted); font-size:.72rem; margin-bottom:.2rem; }
+.dashboard-wrapper .task-range summary strong { font-size:.9rem; font-weight:600; }
+.dashboard-wrapper .task-range .range-arrow { color:var(--tm-accent); }
+.dashboard-wrapper .task-range[open] { border-color:var(--tm-accent); }
+.dashboard-wrapper .range-calendar { padding:.65rem; border-top:1px solid var(--tm-line); }
+.dashboard-wrapper .range-month { display:flex; align-items:center; justify-content:space-between; text-transform:capitalize; }
+.dashboard-wrapper .range-calendar p { text-align:center; color:var(--tm-accent); font-size:.8rem; margin:.4rem 0; }
+.dashboard-wrapper .range-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; align-items:center; }
+.dashboard-wrapper .range-grid small { color:var(--tm-muted); padding:.3rem 0; }
+.dashboard-wrapper .range-grid button, .dashboard-wrapper .range-month button { border:0; background:transparent; color:var(--tm-ink); border-radius:9px; min-height:36px; font:inherit; cursor:pointer; }
+.dashboard-wrapper .range-month button { width:40px; font-size:1.5rem; }
+.dashboard-wrapper .range-grid button:disabled { opacity:.3; cursor:default; }
+.dashboard-wrapper .range-grid button.range-between { background:#eeebff; color:#5744cb; }
+.dashboard-wrapper .range-grid button.range-edge { background:var(--tm-accent); color:white; font-weight:700; }
