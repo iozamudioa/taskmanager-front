@@ -102,7 +102,7 @@
     }
 
     <!-- Main content -->
-    <main class="dashboard-main">
+    <main class="dashboard-main" (touchstart)="onUserSwipeStart($event)" (touchend)="onUserSwipeEnd($event)" (touchcancel)="cancelUserSwipe()">
         @if (loading()) {
         <div class="loading">
             <div class="spinner"></div>
