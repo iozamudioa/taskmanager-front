@@ -157,7 +157,7 @@
             <div><strong>Actividades programadas</strong><span>{{ tasks.length }}</span></div>
             <small>Planificación del día</small>
             } @else {
-            <div><strong>{{ isHistoricalDate ? "Resumen del día" : "Tu progreso" }}</strong><span>{{ completedCount }} de {{ tasks.length }} {{ isHistoricalDate ? "completadas" : "actividades" }}</span></div>
+            <div><strong>{{ isHistoricalDate ? "Resumen del día" : (isAdmin && !selectedUserId() ? "Progreso de hoy" : "Tu progreso") }}</strong><span>{{ completedCount }} de {{ tasks.length }} {{ isHistoricalDate ? "completadas" : "actividades" }}</span></div>
             <progress [value]="completedCount" [max]="tasks.length || 1"></progress>
             <small>{{ tasks.length - completedCount }} {{ isHistoricalDate ? "sin completar" : "pendientes" }} @if (!isHistoricalDate) { · {{ getTodayPoints() }} puntos hoy }</small>
             }
