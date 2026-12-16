@@ -186,6 +186,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.toIsoDate(new Date());
     }
 
+    get pendingTimeSlots(): TimeSlot[] {
+        return this.timeSlots.map(slot => ({ ...slot, tasks: slot.tasks.filter(task => !task.completed) }))
+            .filter(slot => slot.tasks.length > 0);
+    }
+
     get timeSlots(): TimeSlot[] {
         const slots = new Map<number, TimeSlot>();
 
