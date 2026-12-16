@@ -139,7 +139,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     taskInstructions = signal<DashboardTaskInstanceResponse | null>(null);
     openTaskInstructions(task: DashboardTaskInstanceResponse): void {
-        if (this.isAdmin || (!task.image && !task.description?.trim())) return;
+        if (this.isAdmin) return;
         this.taskInstructions.set(task);
 
     }
