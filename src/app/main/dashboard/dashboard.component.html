@@ -141,12 +141,7 @@
             </div>
             } @else {
             <div class="time-slots" [style.--slot-sticky-top.px]="hourHeaderStickyTop">
-                @if (showAllCompletedMessage()) {
-                <div class="all-completed-banner" role="status" aria-live="polite">
-                    <span class="all-completed-icon">🎉</span>
-                    <span class="all-completed-text">{{ getAllCompletedMessage() }}</span>
-                </div>
-                }
+
                 @for (slot of pendingTimeSlots; track trackByHour($index, slot)) {
                 <div class="time-slot" [id]="'slot-' + slot.hour" [class.current-hour]="isCurrentHour(slot.hour)"
                     [class.overdue-hour]="isPastHourWithPendingTasks(slot)">
