@@ -1,4 +1,4 @@
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && !loading() && !error()">
     <!-- Header -->
     <header class="dashboard-header header-v3" [class.header-compact]="compactProgressVisible()">
         <div class="expanded-header-content">
