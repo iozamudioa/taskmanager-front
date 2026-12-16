@@ -2890,3 +2890,10 @@
  .dashboard-wrapper .family-column-scroll .task-card.has-image .card-content{grid-column:2}
  .dashboard-wrapper .family-column-scroll .task-card.has-image .card-actions{grid-column:3}
 }
+
+/* Compact weekly navigation for the family board only. */
+.dashboard-wrapper.board-mode .date-nav-wrapper{padding-top:4px;padding-bottom:4px;flex-shrink:0}
+.dashboard-wrapper.board-mode .week-strip{margin-top:0}
+.dashboard-wrapper.board-mode .week-strip button{flex-direction:row;gap:6px;min-height:36px;height:36px;padding:4px 8px;border-radius:9px;box-sizing:border-box}
+.dashboard-wrapper.board-mode .week-strip button span{font-size:.72rem}
+.dashboard-wrapper.board-mode .week-strip button strong{font-size:.85rem}
