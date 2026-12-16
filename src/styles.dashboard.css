@@ -2730,3 +2730,8 @@
 
 .dashboard-wrapper .compact-filter-wrap button, .dashboard-wrapper .compact-filter-wrap button svg, .dashboard-wrapper .compact-filter-wrap button svg * { cursor:pointer; }
 .dashboard-wrapper .task-range summary, .dashboard-wrapper .task-range summary * { cursor:pointer; }
+
+.dashboard-wrapper .task-search-dialog { width:min(100%,440px); box-sizing:border-box; }
+.dashboard-wrapper .task-search-dialog .task-search-input { width:100%; min-width:0; box-sizing:border-box; font-size:16px; }
+.dashboard-wrapper .task-search-dialog .task-search-results { max-height:40dvh; overflow-y:auto; }
+.dashboard-wrapper .task-search-dialog .task-search-item { cursor:pointer; }
