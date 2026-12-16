@@ -364,15 +364,19 @@
     </div>
     }
     <ng-template #taskDetailInfo let-task>
-    <div class="task-detail-title"><span class="task-detail-accent" [style.background]="task.color || '#ede9fe'"></span><div><h2>{{ task.title }}</h2>@if (task.assignedTo) { <small>Asignada a {{ getAssignedUserLabel(task.assignedTo) }}</small> }</div>@if (task.priority) { <span class="priority-badge" [class]="'priority-' + task.priority">P{{ task.priority }}</span> }</div>
+    <div class="task-detail-title"><span class="task-detail-accent" [style.background]="task.color || '#ede9fe'"></span><div><h2>{{ task.title }}</h2>@if (task.assignedTo) { <small class="task-detail-assignee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg> @{{ getAssignedUserLabel(task.assignedTo) }}</small> }</div>@if (task.priority) { <span class="priority-badge" [class]="'priority-' + task.priority">P{{ task.priority }}</span> }</div>
     @if (task.image) { <img class="task-detail-image" [src]="task.image" [alt]="task.title" /> }
-    <div class="task-detail-grid">
-        <div><small>Horario</small><strong>{{ getFormattedTaskTime(task) }}</strong></div>
-        <div><small>Duración</small><strong>{{ task.durationMinutes ?? 0 }} min</strong></div>
-        <div><small>Recompensa</small><strong>{{ task.pointsReward ?? 0 }} puntos</strong></div>
-        <div><small>Color</small><strong class="task-detail-color"><span [style.background]="task.color || '#ede9fe'"></span>{{ task.color || '#ede9fe' }}</strong></div>
+    <div class="task-detail-meta">
+        <div aria-label="Horario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong>{{ getFormattedTaskTime(task) }}</strong></div>
+        <div aria-label="Duración"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4M9 2h6M12 2v4M18 6l2-2"/></svg><strong>{{ task.durationMinutes ?? 0 }} min</strong></div>
+        <div aria-label="Recompensa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg><strong>{{ task.pointsReward ?? 0 }} pts</strong></div>
     </div>
-    <div class="task-detail-status"><strong>Estado</strong><span>{{ task.completed ? 'Completada' : (isFutureDate ? 'Programada' : 'Pendiente') }}</span></div>
+    <div class="task-detail-state" [class.state-completed]="task.completed" [class.state-overdue]="!task.completed && (isHistoricalDate || (shouldShowTaskProgress(task) && getTaskProgressPercent(task) >= 100))" [class.state-scheduled]="!task.completed && isFutureDate">
+        @if (task.completed) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg> Completada }
+        @else if (isFutureDate) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg> Programada }
+        @else if (isHistoricalDate || (shouldShowTaskProgress(task) && getTaskProgressPercent(task) >= 100)) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg> {{ isHistoricalDate ? 'Sin completar' : 'Vencida' }} }
+        @else { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pendiente }
+    </div>
     @if (shouldShowTaskProgress(task)) {
         <div class="task-detail-status"><strong>Tiempo transcurrido</strong><small>{{ getTaskProgressText(task) }}</small></div>
         <div class="task-progress-track"><span class="task-progress-fill" [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'" [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'" [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'" [style.width.%]="getTaskProgressPercent(task)"></span></div>
