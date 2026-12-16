@@ -648,6 +648,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
+        this.boardCalendarStart.set(null);
         this.selectedDate.set(today);
         this.loadDashboard();
     }
@@ -2905,18 +2906,23 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.toIsoDate(this.selectedDate()) === this.toIsoDate(new Date());
     }
 
+    boardCalendarStart = signal<Date | null>(null);
+
     get weekDays(): { date: Date; key: string; label: string; day: number }[] {
         const firstDay = new Date(this.selectedDate());
         firstDay.setDate(firstDay.getDate() - (firstDay.getDay() + 6) % 7);
+        const boardStart = this.boardMode ? this.boardCalendarStart() : null;
+        if (boardStart) firstDay.setTime(boardStart.getTime());
         return Array.from({ length: 7 }, (_, i) => {
             const date = new Date(firstDay);
             date.setDate(date.getDate() + i);
-            return { date, key: this.toIsoDate(date), label: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][i], day: date.getDate() };
+            return { date, key: this.toIsoDate(date), label: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()], day: date.getDate() };
         });
     }
 
     selectWeekDay(date: Date): void {
         if (!this.canUseDashboardDateNav || this.toIsoDate(date) === this.selectedDateInputValue) return;
+        if (!this.weekDays.some(day => day.key === this.toIsoDate(date))) this.boardCalendarStart.set(null);
         this.selectedDate.set(new Date(date));
         this.loadDashboard();
     }
@@ -2929,14 +2935,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return typeof location !== 'undefined' && location.hostname === 'tareas-dev.ioza.dev';
     }
 
-    shiftBoardWeek(direction: number): void {
-        if (!this.boardMode || !this.canUseDashboardDateNav || this.loading()) return;
-        this.shiftSelectedDate(direction * 7);
+    shiftBoardDay(direction: number): void {
+        if (!this.boardMode || !this.canUseDashboardDateNav) return;
+        const firstDay = new Date(this.weekDays[0].date);
+        firstDay.setDate(firstDay.getDate() + direction);
+        this.boardCalendarStart.set(firstDay);
     }
 
     private shiftSelectedDate(days: number): void {
         const nextDate = new Date(this.selectedDate());
         nextDate.setDate(nextDate.getDate() + days);
+        this.boardCalendarStart.set(null);
         this.selectedDate.set(nextDate);
         this.loadDashboard();
     }
