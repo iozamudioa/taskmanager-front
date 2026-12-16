@@ -187,6 +187,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get pendingTimeSlots(): TimeSlot[] {
+        if (this.isAdmin) return this.timeSlots;
         return this.timeSlots.map(slot => ({ ...slot, tasks: slot.tasks.filter(task => !task.completed) }))
             .filter(slot => slot.tasks.length > 0);
     }
