@@ -170,7 +170,11 @@
                 <div class="empty-icon" aria-hidden="true">✓</div>
                 <h3 class="empty-title">Todo despejado</h3>
                 <p class="empty-subtitle">No hay actividades pendientes para esta fecha.</p>
-                @if (isAdmin) {
+                @if (isHistoricalDate) {
+                @if (canUseDashboardDateNav) {
+                <button type="button" class="empty-create" (click)="openDashboardDatePicker()">Ir a fecha</button>
+                }
+                } @else if (isAdmin) {
                 <button type="button" class="empty-create" (click)="openCreateModal()">+ Nueva actividad</button>
                 }
             </div>
