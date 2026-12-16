@@ -363,11 +363,29 @@
         </section>
     </div>
     }
-    @if (taskActionTarget(); as task) {
+    <ng-template #taskDetailInfo let-task>
+    <div class="task-detail-title"><span class="task-detail-accent" [style.background]="task.color || '#ede9fe'"></span><div><h2>{{ task.title }}</h2>@if (task.assignedTo) { <small>Asignada a {{ getAssignedUserLabel(task.assignedTo) }}</small> }</div>@if (task.priority) { <span class="priority-badge" [class]="'priority-' + task.priority">P{{ task.priority }}</span> }</div>
+    @if (task.image) { <img class="task-detail-image" [src]="task.image" [alt]="task.title" /> }
+    <div class="task-detail-grid">
+        <div><small>Horario</small><strong>{{ getFormattedTaskTime(task) }}</strong></div>
+        <div><small>Duración</small><strong>{{ task.durationMinutes ?? 0 }} min</strong></div>
+        <div><small>Recompensa</small><strong>{{ task.pointsReward ?? 0 }} puntos</strong></div>
+        <div><small>Color</small><strong class="task-detail-color"><span [style.background]="task.color || '#ede9fe'"></span>{{ task.color || '#ede9fe' }}</strong></div>
+    </div>
+    <div class="task-detail-status"><strong>Estado</strong><span>{{ task.completed ? 'Completada' : (isFutureDate ? 'Programada' : 'Pendiente') }}</span></div>
+    @if (shouldShowTaskProgress(task)) {
+        <div class="task-detail-status"><strong>Tiempo transcurrido</strong><small>{{ getTaskProgressText(task) }}</small></div>
+        <div class="task-progress-track"><span class="task-progress-fill" [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'" [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'" [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'" [style.width.%]="getTaskProgressPercent(task)"></span></div>
+    }
+    @if (task.description?.trim()) { <h3>Descripción</h3><div class="member-instructions-description">{{ task.description }}</div> }
+</ng-template>
+
+@if (taskActionTarget(); as task) {
     <div class="action-dialog-backdrop" (click)="taskActionTarget.set(null)">
-        <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Opciones de actividad" (click)="$event.stopPropagation()">
-            <div class="action-dialog-heading"><h2>Opciones de actividad</h2><button type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
-            <p class="action-dialog-subtitle">{{ task.title }}</p>
+        <section class="action-dialog task-detail-dialog" role="dialog" aria-modal="true" aria-label="Detalle de actividad" (click)="$event.stopPropagation()">
+            <div class="action-dialog-heading"><h2>Detalle de actividad</h2><button type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
+            <div class="task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
+            <footer class="task-detail-actions">
             @if (!isHistoricalDate) {
             <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openEditModal(task)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8l-5-5L4 14z"/></svg>Editar</button>
             }
@@ -375,6 +393,7 @@
             @if (!isHistoricalDate) {
             <button type="button" class="action-dialog-option danger" [disabled]="isTaskDeleting(task.taskId)" (click)="taskActionTarget.set(null); deleteTask(task)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>Eliminar</button>
             }
+            </footer>
         </section>
     </div>
     }
@@ -997,11 +1016,8 @@
 @if (taskInstructions(); as task) {
 <div class="task-image-overlay member-instructions-overlay" (click)="closeTaskImagePreview()" role="dialog" aria-modal="true" aria-label="Instrucciones de actividad">
   <section class="member-instructions-dialog" (click)="$event.stopPropagation()">
-    <header><h2>{{ task.title }}</h2><button type="button" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button></header>
-    <div class="member-instructions-body">
-      @if (task.image) { <img [src]="task.image" [alt]="task.title" /> }
-      @if (task.description?.trim()) { <h3>Instrucciones</h3><div class="member-instructions-description">{{ task.description }}</div> }
-    </div>
+    <header><h2>Detalle de actividad</h2><button type="button" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button></header>
+    <div class="member-instructions-body task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
     <footer>
       <button type="button" class="instructions-dismiss" (click)="closeTaskImagePreview()">¡Entendido!</button>
       @if (!task.completed && canCompleteTask(task)) {
