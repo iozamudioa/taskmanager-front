@@ -89,6 +89,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     screenFireworks = signal<FireworkParticle[]>([]);
     showAllCompletedMessage = signal(false);
     headerHeight = signal(0);
+    compactProgressVisible = signal(false);
     hideDateNavWhileScrolling = signal(false);
     isAtScrollTop = signal(true);
 
@@ -350,6 +351,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     onWindowScroll(): void {
         this.onUserActivity();
         this.updateDateNavVisibilityByScroll();
+        const progress = document.querySelector('.daily-progress');
+        const header = document.querySelector('.dashboard-header');
+        this.compactProgressVisible.set(!!progress && !!header && progress.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom);
     }
 
     scrollToTop(): void {
@@ -2628,7 +2632,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private getStickyOffset(): number {
         const header = document.querySelector('.dashboard-header')?.getBoundingClientRect().height ?? 0;
-        return header;
+        return header + (this.compactProgressVisible() && !this.loading() && !this.error() ? 8 : 0);
     }
 
     private getAutoScrollViewportOffset(): number {
