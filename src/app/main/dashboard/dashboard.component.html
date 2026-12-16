@@ -1,6 +1,6 @@
-<div class="dashboard-wrapper" [class.board-mode]="boardMode" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()">
+<div class="dashboard-wrapper" [class.board-mode]="boardMode" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="!boardMode && compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()">
     <!-- Header -->
-    <header class="dashboard-header header-v3" [class.header-compact]="compactProgressVisible()">
+    <header class="dashboard-header header-v3" [class.header-compact]="boardMode || compactProgressVisible()">
         <div class="expanded-header-content">
         <div class="header-top">
             <div class="header-avatar" (click)="openProfileModal()" title="Editar mi perfil" role="button" tabindex="0"
@@ -59,7 +59,7 @@
         </div>
 
         </div>
-        @if (compactProgressVisible()) {
+        @if (boardMode || compactProgressVisible()) {
         <div class="compact-header-content">
             <button type="button" class="header-avatar" (click)="openProfileModal()" aria-label="Editar perfil">
                 @if (getCurrentUserImage()) { <img [src]="getCurrentUserImage()" alt="" class="header-avatar-image" /> }
@@ -80,7 +80,7 @@
             <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
         </div>
         }
-        @if (compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()) {
+        @if (!boardMode && compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()) {
         <progress class="sticky-daily-progress" aria-label="Progreso de actividades" [value]="completedCount" [max]="tasks.length || 1"></progress>
     }
         
