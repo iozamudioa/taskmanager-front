@@ -1784,12 +1784,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const durationMinutes = task.durationMinutes ?? 0;
         if (durationMinutes <= 0) {
-            return startTime;
+            return startTime.slice(0, 5);
         }
 
         const startMinutes = this.toMinutesOfDay(startTime);
         if (startMinutes === null) {
-            return startTime;
+            return startTime.slice(0, 5);
         }
 
         const minutesInDay = 24 * 60;
@@ -1798,7 +1798,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const endMinute = endMinutes % 60;
         const endTime = `${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
 
-        return `${startTime} - ${endTime}`;
+        return `${startTime.slice(0, 5)} – ${endTime}`;
     }
 
     shouldShowTaskProgress(task: DashboardTaskInstanceResponse): boolean {
