@@ -1,4 +1,4 @@
-<div class="dashboard-wrapper" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && !isFutureDate && !loading() && !error()">
+<div class="dashboard-wrapper" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()">
     <!-- Header -->
     <header class="dashboard-header header-v3" [class.header-compact]="compactProgressVisible()">
         <div class="expanded-header-content">
@@ -118,7 +118,7 @@
             }
         </div>
         }
-        @if (compactProgressVisible() && !isFutureDate && !loading() && !error()) {
+        @if (compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()) {
         <progress class="sticky-daily-progress" aria-label="Progreso de actividades" [value]="completedCount" [max]="tasks.length || 1"></progress>
     }
     </header>
@@ -155,6 +155,7 @@
             <button (click)="loadDashboard()">Intentar de nuevo</button>
         </div>
         } @else {
+        @if (showDailyProgress) {
         <section class="daily-progress" [attr.aria-label]="isFutureDate ? 'Actividades programadas' : 'Progreso de actividades'">
             @if (isFutureDate) {
             <div><strong>Actividades programadas</strong><span>{{ tasks.length }}</span></div>
@@ -165,6 +166,7 @@
             <small>{{ tasks.length - completedCount }} {{ isHistoricalDate ? "sin completar" : "pendientes" }} @if (!isHistoricalDate) { · {{ getTodayPoints() }} puntos hoy }</small>
             }
         </section>
+        }
         <div class="hourly-list">
 
             @if (pendingTimeSlots.length === 0) {
