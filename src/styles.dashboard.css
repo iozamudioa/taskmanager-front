@@ -2705,3 +2705,8 @@
 
 .dashboard-wrapper .future-task .card-actions.admin-actions { width:44px; flex:0 0 44px; justify-content:flex-end; }
 .dashboard-wrapper .future-task .card-actions:empty { display:none; }
+
+.dashboard-wrapper .header-calendar { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border:1px solid #e5dff5; border-radius:10px; background:#fff; color:#6952d5; cursor:pointer; }
+.dashboard-wrapper .header-calendar svg { width:20px; height:20px; }
+.dashboard-wrapper .date-nav-wrapper { padding-top:.5rem; padding-bottom:.5rem; }
+.dashboard-wrapper .date-nav-wrapper .week-strip { margin-top:0; }
