@@ -131,7 +131,7 @@
         </section>
         }
         <ng-template #sharedTaskCard let-task>
-                        <div class="task-card" [class.admin-card-menu]="isAdmin && !isHistoricalDate" [attr.tabindex]="(isAdmin && !isHistoricalDate) || (!isAdmin && (task.image || task.description?.trim())) ? 0 : null" [class.member-image-preview]="!isAdmin && !!(task.image || task.description?.trim())" (click)="!isAdmin && (task.image || task.description?.trim()) ? openTaskInstructions(task) : (isAdmin && !isHistoricalDate && taskActionTarget.set(task))" (keydown.enter)="$event.target === $event.currentTarget && (!isAdmin && (task.image || task.description?.trim()) ? openTaskInstructions(task) : (isAdmin && !isHistoricalDate && taskActionTarget.set(task)))" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
+                        <div class="task-card" [class.admin-card-menu]="isAdmin" [attr.tabindex]="(isAdmin) || (!isAdmin && (task.image || task.description?.trim())) ? 0 : null" [class.member-image-preview]="!isAdmin && !!(task.image || task.description?.trim())" (click)="!isAdmin && (task.image || task.description?.trim()) ? openTaskInstructions(task) : (isAdmin && taskActionTarget.set(task))" (keydown.enter)="$event.target === $event.currentTarget && (!isAdmin && (task.image || task.description?.trim()) ? openTaskInstructions(task) : (isAdmin && taskActionTarget.set(task)))" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
                             [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
@@ -171,7 +171,7 @@
 
                             <div class="card-actions" [class.admin-actions]="isAdmin">
                                 @if (isAdmin && isHistoricalDate) {
-                                <button type="button" class="card-action-btn historical-clone" (click)="openCloneModal(task)" title="Clonar tarea" aria-label="Clonar tarea">
+                                <button type="button" class="card-action-btn historical-clone" (click)="$event.stopPropagation(); openCloneModal(task)" title="Clonar tarea" aria-label="Clonar tarea">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
                                 </button>
                                 }
@@ -368,9 +368,13 @@
         <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Opciones de actividad" (click)="$event.stopPropagation()">
             <div class="action-dialog-heading"><h2>Opciones de actividad</h2><button type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
             <p class="action-dialog-subtitle">{{ task.title }}</p>
+            @if (!isHistoricalDate) {
             <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openEditModal(task)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8l-5-5L4 14z"/></svg>Editar</button>
+            }
             <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openCloneModal(task)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Clonar</button>
+            @if (!isHistoricalDate) {
             <button type="button" class="action-dialog-option danger" [disabled]="isTaskDeleting(task.taskId)" (click)="taskActionTarget.set(null); deleteTask(task)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>Eliminar</button>
+            }
         </section>
     </div>
     }
