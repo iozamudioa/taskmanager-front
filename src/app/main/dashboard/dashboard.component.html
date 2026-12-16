@@ -196,10 +196,7 @@
                             <div class="card-content">
                                 <div class="card-header">
                                     <h4 class="card-title" [class.completed-text]="task.completed">{{ task.title }}</h4>
-                                    @if (task.priority) {
-                                    <span class="priority-badge" [class]="'priority-' + task.priority">P{{ task.priority
-                                        }}</span>
-                                    }
+                                    
                                 </div>
 
                                 @if (task.description) {
@@ -214,6 +211,9 @@
                                     }
                                     @if (task.pointsReward) {
                                     <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg> {{ task.pointsReward }} pts</span>
+                                    }
+                                @if (task.priority) {
+                                    <span class="meta-item" aria-label="Prioridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></svg> P{{ task.priority }}</span>
                                     }
                                 </div>
                             </div>
