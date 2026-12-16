@@ -2639,6 +2639,30 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.toIsoDate(this.selectedDate()) === this.toIsoDate(new Date());
     }
 
+    get weekDays(): { date: Date; key: string; label: string; day: number }[] {
+        const monday = new Date(this.selectedDate());
+        monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+        return Array.from({ length: 7 }, (_, i) => {
+            const date = new Date(monday);
+            date.setDate(date.getDate() + i);
+            return { date, key: this.toIsoDate(date), label: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][i], day: date.getDate() };
+        });
+    }
+
+    selectWeekDay(date: Date): void {
+        if (!this.canUseDashboardDateNav || this.toIsoDate(date) === this.selectedDateInputValue) return;
+        this.selectedDate.set(new Date(date));
+        this.loadDashboard();
+    }
+
+    get completedCount(): number {
+        return this.tasks.filter(task => task.completed).length;
+    }
+
+    get isDevHost(): boolean {
+        return typeof location !== 'undefined' && location.hostname === 'tareas-dev.ioza.dev';
+    }
+
     private shiftSelectedDate(days: number): void {
         const nextDate = new Date(this.selectedDate());
         nextDate.setDate(nextDate.getDate() + days);
