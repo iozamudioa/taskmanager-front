@@ -2811,3 +2811,16 @@
 @media (prefers-reduced-motion:reduce) {
     .dashboard-wrapper :is(.modal-content,.action-dialog,.task-image-full) { animation:none; }
 }
+
+/* Desktop shares the floating member filters with mobile. */
+@media (min-width:769px) {
+ .dashboard-wrapper .header-v3 .user-tabs, .dashboard-wrapper .compact-filter-wrap { display:none; }
+ .dashboard-wrapper .mobile-user-tabs { position:fixed; z-index:31; bottom:calc(48px + 1.1rem + 3px + env(safe-area-inset-bottom,0px)); left:0; right:0; display:flex; align-items:center; justify-content:flex-start; gap:7px; margin:0; padding:8px 12px 5px; box-sizing:border-box; background:transparent; border:0; overflow-x:auto; scrollbar-width:none; }
+ .dashboard-wrapper .mobile-user-tabs::-webkit-scrollbar { display:none; }
+ .dashboard-wrapper .mobile-user-tabs .user-tab { flex:0 0 auto; min-height:36px; padding:.35rem .7rem; font-size:.8rem; background:#fff; border:1px solid #e5e1ef; box-shadow:0 3px 9px #24223820; }
+ .dashboard-wrapper .mobile-user-tabs .user-tab.active { background:var(--tm-accent); color:#fff; border-color:var(--tm-accent); box-shadow:0 3px 10px #6952d54d; }
+ .dashboard-wrapper .mobile-user-tabs .member-avatar { width:24px; height:24px; }
+ .dashboard-wrapper .mobile-user-tabs > .user-tab:first-child { margin-inline-start:auto; }
+ .dashboard-wrapper .mobile-user-tabs > .user-tab:last-child { margin-inline-end:auto; }
+ .dashboard-wrapper:has(.mobile-user-tabs) { padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px)); }
+}
