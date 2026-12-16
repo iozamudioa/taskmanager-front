@@ -1242,7 +1242,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.showTaskSearchPopover.set(nextState);
         if (nextState) {
             setTimeout(() => {
-                this.taskSearchInput?.nativeElement.focus();
+                this.taskSearchInput?.nativeElement.focus({ preventScroll: true });
                 this.taskSearchInput?.nativeElement.select();
             });
         }
