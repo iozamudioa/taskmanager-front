@@ -301,7 +301,7 @@
         </section>
     </div>
     }
-    @if (isAdmin && taskActionTarget(); as task) {
+    @if (taskActionTarget(); as task) {
     <div class="action-dialog-backdrop" (click)="taskActionTarget.set(null)">
         <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Opciones de actividad" (click)="$event.stopPropagation()">
             <div class="action-dialog-heading"><h2>Opciones de actividad</h2><button type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
