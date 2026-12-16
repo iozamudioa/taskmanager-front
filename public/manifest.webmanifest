@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Taskmanager",
+  "short_name": "Tareas",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f4fa",
+  "theme_color": "#6952d5",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
