@@ -2983,3 +2983,25 @@
 .dashboard-wrapper .admin-card-menu{cursor:pointer}
 .dashboard-wrapper .hourly-list .admin-card-menu .card-actions.admin-actions{width:44px;flex:0 0 44px;justify-content:flex-end}
 .dashboard-wrapper .hourly-list .admin-card-menu .card-actions:empty{display:none}
+
+.dashboard-wrapper .action-dialog.task-detail-dialog{width:min(100%,480px);max-height:calc(100dvh - 32px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:0;animation:memberInstructionsIn .24s ease-out}
+.task-detail-dialog .action-dialog-heading{flex:none;padding:16px 18px;margin:0}
+.task-detail-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px}
+.task-detail-title{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.task-detail-title>div{flex:1;min-width:0}
+.task-detail-title h2{font-size:1.2rem;margin:0;overflow-wrap:anywhere}
+.task-detail-title small,.task-detail-grid small,.task-detail-status small{color:#777386;font-size:.8rem}
+.task-detail-accent{width:5px;height:42px;border-radius:8px;flex:none}
+.task-detail-image,.member-instructions-body .task-detail-image{display:block;width:100%;max-height:45dvh;object-fit:contain;background:#f6f5fa;border-radius:14px;margin-bottom:14px}
+.task-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.task-detail-grid>div{display:flex;flex-direction:column;gap:5px;background:#f6f5fa;padding:12px;border-radius:12px;min-width:0}
+.task-detail-grid strong{font-size:.95rem;overflow-wrap:anywhere}
+.task-detail-color{display:flex;align-items:center;gap:6px}
+.task-detail-color>span{width:18px;height:18px;border:1px solid #dedbe6;border-radius:50%;flex:none}
+.task-detail-status{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;font-size:.85rem}
+.task-detail-scroll h3{font-size:1rem;margin:16px 0 8px}
+.dashboard-wrapper .task-detail-actions{flex:none;display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid #eeedf5;background:white}
+.dashboard-wrapper .task-detail-actions .action-dialog-option{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:#f0ecff;color:#6952d5;padding:10px 4px;margin:0;border-radius:12px;font-size:.85rem}
+.dashboard-wrapper .task-detail-actions .action-dialog-option.danger{background:#fff1f2;color:#dc2626}
+.member-instructions-dialog>header,.member-instructions-dialog>footer{flex:none}
+.member-instructions-dialog>footer{border-top:1px solid #eeedf5}
