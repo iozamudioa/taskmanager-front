@@ -2358,7 +2358,7 @@
 }
 
 /* ── Task image lightbox ───────────────────────────────────── */
-.task-image-overlay {
+.member-instructions-overlay {
     position: fixed;
     inset: 0;
     z-index: 1100;
@@ -2377,51 +2377,6 @@
     to {
         opacity: 1;
     }
-}
-
-.task-image-full {
-    max-width: min(92vw, 900px);
-    max-height: 88vh;
-    object-fit: contain;
-    border-radius: 12px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-    animation: scaleInImage 0.2s ease;
-}
-
-@keyframes scaleInImage {
-    from {
-        transform: scale(0.88);
-        opacity: 0;
-    }
-
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-.task-image-close-btn {
-    position: fixed;
-    top: 18px;
-    right: 22px;
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: #fff;
-    font-size: 1.4rem;
-    line-height: 1;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s ease;
-    backdrop-filter: blur(4px);
-}
-
-.task-image-close-btn:hover {
-    background: rgba(255, 255, 255, 0.28);
 }
 
 /* V2 — visual refresh, existing dashboard behavior preserved */
@@ -2805,11 +2760,9 @@
 }
 
 /* Consistent entrance for every dashboard dialog, matching the task editor. */
-.dashboard-wrapper :is(.modal-content,.action-dialog,.task-image-full) {
-    animation: slideUp .3s cubic-bezier(.16,1,.3,1);
-}
+
 @media (prefers-reduced-motion:reduce) {
-    .dashboard-wrapper :is(.modal-content,.action-dialog,.task-image-full) { animation:none; }
+
 }
 
 /* Desktop shares the floating member filters with mobile. */
