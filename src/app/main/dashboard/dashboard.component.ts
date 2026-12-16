@@ -302,6 +302,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     boardWide = signal(false);
     get boardMode(): boolean { return this.isAdmin && this.boardWide(); }
+    boardCompleted(tasks: DashboardTaskInstanceResponse[]): number { return tasks.filter(task => task.completed).length; }
     get boardColumns() {
         const columns = this.houseUsers().map(member => ({
             id: member.userId, name: member.user.username,
