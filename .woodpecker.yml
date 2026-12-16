@@ -1,0 +1,30 @@
+when:
+  - event: push
+    branch: feature/ui-redesign-v2
+
+steps:
+  - name: build
+    image: node:20-alpine
+    commands:
+      - npm ci
+      - npm run build
+
+  - name: deploy-dev
+    image: alpine:3.22
+    environment:
+      DEV_SSH_HOST:
+        from_secret: dev_ssh_host
+      DEV_SSH_USER:
+        from_secret: dev_ssh_user
+      DEV_SSH_KEY:
+        from_secret: dev_ssh_key
+      DEV_SSH_KNOWN_HOSTS:
+        from_secret: dev_ssh_known_hosts
+    commands:
+      - apk add --no-cache openssh-client
+      - mkdir -p ~/.ssh
+      - chmod 700 ~/.ssh
+      - printf '%s\n' "$DEV_SSH_KEY" > ~/.ssh/id_deploy
+      - printf '%s\n' "$DEV_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+      - ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/id_deploy "$DEV_SSH_USER@$DEV_SSH_HOST" 'cd ~/docker/tareas-front-dev && ./restart.sh'
