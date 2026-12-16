@@ -346,7 +346,7 @@
                 <button type="button" aria-label="Mes siguiente" (click)="shiftDashboardCalendarMonth(1)"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
             <div class="calendar-month-grid">
-                @for (label of ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']; track label) { <span class="calendar-weekday">{{ label }}</span> }
+                @for (label of ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; track label) { <span class="calendar-weekday">{{ label }}</span> }
                 @for (day of dashboardCalendarDays; track day.key) {
                     <button type="button" [class.outside]="day.outside" [class.today]="day.today" [class.selected]="day.key === selectedDateInputValue" [attr.aria-label]="day.key" [attr.aria-pressed]="day.key === selectedDateInputValue" (click)="chooseDashboardCalendarDate(day.date)">{{ day.day }}</button>
                 }
