@@ -2769,3 +2769,11 @@
 .dashboard-wrapper .profile-modal .modal-actions { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0 0; }
 .dashboard-wrapper .profile-modal .modal-actions button { flex:1 1 auto; cursor:pointer; }
 .dashboard-wrapper .profile-modal .input { font-size:16px; }
+
+/* Right swipe toggles task status without intercepting vertical scrolling. */
+@media (pointer:coarse) {
+ .dashboard-wrapper .task-card { touch-action:pan-y pinch-zoom; transition:translate .16s ease; }
+ .dashboard-wrapper .task-card.task-swiping { transition:none; outline:2px solid #6952d5; outline-offset:-2px; }
+ .dashboard-wrapper .task-card.task-swiping.completed { outline-color:#b7791f; }
+ .dashboard-wrapper .tasks-in-slot { overflow-x:clip; }
+}
