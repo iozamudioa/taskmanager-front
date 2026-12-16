@@ -2591,3 +2591,22 @@
 
 .dashboard-wrapper .header-install { flex:0 0 36px; height:36px; display:grid; place-items:center; border:0; border-radius:10px; background:transparent; color:#6952d5; cursor:pointer; }
 .dashboard-wrapper .header-install svg { width:21px; height:21px; }
+
+/* Final visual refinement */
+.dashboard-wrapper .time-header { background:transparent; border-bottom:0; padding:.2rem .25rem; position:static; }
+.dashboard-wrapper .time-slot .time-header { border-bottom:0; }
+.dashboard-wrapper .time-badge { background:none; color:#6952d5; padding:.15rem 0; min-width:0; box-shadow:none; }
+.dashboard-wrapper .time-badge.active { background:none; color:#b45309; box-shadow:none; }
+.dashboard-wrapper .time-badge.overdue { background:none; color:#b91c1c; box-shadow:none; }
+.dashboard-wrapper .card-content { flex:1 1 0; min-width:0; }
+.dashboard-wrapper .card-actions.admin-actions { width:92px; justify-content:flex-start; flex:0 0 92px; }
+.dashboard-wrapper .card-header { align-items:center; }
+.dashboard-wrapper .priority-badge { display:inline-flex; justify-content:center; align-items:center; width:26px; padding:2px 0; border-radius:5px; font-size:.62rem; font-weight:600; background:transparent; border:1px solid currentColor; }
+.dashboard-wrapper .priority-1 { color:#b85b63; }
+.dashboard-wrapper .priority-2 { color:#a86a32; }
+.dashboard-wrapper .priority-3 { color:#8c761f; }
+.dashboard-wrapper .meta-item { display:inline-flex; align-items:center; gap:3px; background:transparent; padding:0; color:#697080; font-size:.7rem; }
+.dashboard-wrapper .meta-item.assigned { background:transparent; color:#6952d5; }
+.dashboard-wrapper .meta-item svg { width:13px; height:13px; flex:none; }
+.dashboard-wrapper .card-meta { gap:.5rem; }
+@media (display-mode: standalone) { html, body { background-color:#fff; } }
