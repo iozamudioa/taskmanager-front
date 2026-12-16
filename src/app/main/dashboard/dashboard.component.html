@@ -136,8 +136,8 @@
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
                                 <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
-                                    (click)="$event.stopPropagation(); isAdmin ? openTaskImagePreview(task.image!) : openTaskInstructions(task)"
-                                    (keydown.enter)="isAdmin ? openTaskImagePreview(task.image!) : openTaskInstructions(task)" tabindex="0" role="button"
+                                    (click)="$event.stopPropagation(); isAdmin ? taskActionTarget.set(task) : openTaskInstructions(task)"
+                                    (keydown.enter)="$event.stopPropagation(); isAdmin ? taskActionTarget.set(task) : openTaskInstructions(task)" tabindex="0" role="button"
                                     [attr.aria-label]="'Ver imagen de ' + task.title" />
                                 } @else {
                                 <div class="card-color-indicator"></div>
@@ -1018,22 +1018,16 @@
 </div>
 
 @if (taskInstructions(); as task) {
-<div class="task-image-overlay member-instructions-overlay" (click)="closeTaskImagePreview()" role="dialog" aria-modal="true" aria-label="Instrucciones de actividad">
+<div class="member-instructions-overlay" (click)="closeTaskInstructions()" role="dialog" aria-modal="true" aria-label="Instrucciones de actividad">
   <section class="member-instructions-dialog" (click)="$event.stopPropagation()">
-    <header><h2>Detalle de actividad</h2><button type="button" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button></header>
+    <header><h2>Detalle de actividad</h2><button type="button" (click)="closeTaskInstructions()" aria-label="Cerrar">✕</button></header>
     <div class="member-instructions-body task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
     <footer>
-      <button type="button" class="instructions-dismiss" (click)="closeTaskImagePreview()">¡Entendido!</button>
+      <button type="button" class="instructions-dismiss" (click)="closeTaskInstructions()">¡Entendido!</button>
       @if (!task.completed && canCompleteTask(task)) {
         <button type="button" class="instructions-complete" [disabled]="isTaskLoading(task.id)" (click)="toggleTaskComplete(task)">{{ isTaskLoading(task.id) ? 'Guardando…' : '✓ Completada' }}</button>
       }
     </footer>
   </section>
-</div>
-} @else if (taskImagePreview()) {
-<div class="task-image-overlay" (click)="closeTaskImagePreview()" role="dialog" aria-modal="true"
-    aria-label="Vista previa de imagen">
-    <button class="task-image-close-btn" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button>
-    <img class="task-image-full" [src]="taskImagePreview()" alt="Vista previa" (click)="$event.stopPropagation()" />
 </div>
 }
