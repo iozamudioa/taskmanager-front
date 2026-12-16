@@ -1,4 +1,4 @@
-<div class="dashboard-wrapper" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()">
+<div class="dashboard-wrapper" [class.board-mode]="boardMode" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()">
     <!-- Header -->
     <header class="dashboard-header header-v3" [class.header-compact]="compactProgressVisible()">
         <div class="expanded-header-content">
@@ -122,36 +122,7 @@
             }
         </section>
         }
-        <div class="hourly-list">
-
-            @if (pendingTimeSlots.length === 0) {
-            <div class="empty-state">
-                <div class="empty-icon" aria-hidden="true">✓</div>
-                <h3 class="empty-title">Todo despejado</h3>
-                <p class="empty-subtitle">No hay actividades pendientes para esta fecha.</p>
-                @if (isHistoricalDate) {
-                @if (canUseDashboardDateNav) {
-                <button type="button" class="empty-create" (click)="openDashboardDatePicker()">Ir a fecha</button>
-                }
-                } @else if (isAdmin) {
-                <button type="button" class="empty-create" (click)="openCreateModal()">+ Nueva actividad</button>
-                }
-            </div>
-            } @else {
-            <div class="time-slots" [style.--slot-sticky-top.px]="hourHeaderStickyTop">
-
-                @for (slot of pendingTimeSlots; track trackByHour($index, slot)) {
-                <div class="time-slot" [id]="'slot-' + slot.hour" [class.current-hour]="isCurrentHour(slot.hour)"
-                    [class.overdue-hour]="isPastHourWithPendingTasks(slot)">
-                    <div class="time-header">
-                        <span class="time-badge" [class.active]="isCurrentHour(slot.hour)"
-                            [class.overdue]="isPastHourWithPendingTasks(slot)">{{ slot.time }}</span>
-                        @if (isCurrentHour(slot.hour)) { <span class="now-dot"></span> }
-                        <span class="task-count">{{ slot.tasks.length }} tarea(s)</span>
-                    </div>
-
-                    <div class="tasks-in-slot">
-                        @for (task of slot.tasks; track trackByTask($index, task)) {
+        <ng-template #sharedTaskCard let-task>
                         <div class="task-card" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
                             [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
@@ -226,6 +197,56 @@
                             }
 
                         </div>
+        </ng-template>
+        @if (boardMode) {
+        <section class="family-board" aria-label="Tablero familiar">
+            @for (column of boardColumns; track column.id) {
+            <section class="family-column">
+                <header class="family-column-header">
+                    <strong>{{ column.name }}</strong>
+                    <small>{{ boardCompleted(column.tasks) }} de {{ column.tasks.length }} actividades</small>
+                    <progress [value]="boardCompleted(column.tasks)" [max]="column.tasks.length || 1"></progress>
+                </header>
+                <div class="family-column-scroll" [id]="'board-column-' + column.id" tabindex="0" [attr.aria-label]="'Actividades de ' + column.name">
+                    @for (task of column.tasks; track task.id) {
+                        <ng-container *ngTemplateOutlet="sharedTaskCard; context: {$implicit: task}"></ng-container>
+                    } @empty { <p class="board-empty">Sin actividades</p> }
+                </div>
+            </section>
+            }
+        </section>
+        } @else {
+        <div class="hourly-list">
+
+            @if (pendingTimeSlots.length === 0) {
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">✓</div>
+                <h3 class="empty-title">Todo despejado</h3>
+                <p class="empty-subtitle">No hay actividades pendientes para esta fecha.</p>
+                @if (isHistoricalDate) {
+                @if (canUseDashboardDateNav) {
+                <button type="button" class="empty-create" (click)="openDashboardDatePicker()">Ir a fecha</button>
+                }
+                } @else if (isAdmin) {
+                <button type="button" class="empty-create" (click)="openCreateModal()">+ Nueva actividad</button>
+                }
+            </div>
+            } @else {
+            <div class="time-slots" [style.--slot-sticky-top.px]="hourHeaderStickyTop">
+
+                @for (slot of pendingTimeSlots; track trackByHour($index, slot)) {
+                <div class="time-slot" [id]="'slot-' + slot.hour" [class.current-hour]="isCurrentHour(slot.hour)"
+                    [class.overdue-hour]="isPastHourWithPendingTasks(slot)">
+                    <div class="time-header">
+                        <span class="time-badge" [class.active]="isCurrentHour(slot.hour)"
+                            [class.overdue]="isPastHourWithPendingTasks(slot)">{{ slot.time }}</span>
+                        @if (isCurrentHour(slot.hour)) { <span class="now-dot"></span> }
+                        <span class="task-count">{{ slot.tasks.length }} tarea(s)</span>
+                    </div>
+
+                    <div class="tasks-in-slot">
+                        @for (task of slot.tasks; track trackByTask($index, task)) {
+                        <ng-container *ngTemplateOutlet="sharedTaskCard; context: {$implicit: task}"></ng-container>
                         }
                     </div>
                 </div>
@@ -234,9 +255,10 @@
             }
         </div>
         }
+        }
     </main>
 
-    @if (isAdmin) {
+    @if (isAdmin && !boardMode) {
         <div class="user-tabs mobile-user-tabs">
             @if (isAdmin) {
             <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
