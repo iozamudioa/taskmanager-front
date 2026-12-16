@@ -435,7 +435,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.api.getDashboard(house.id, userId, dashboardDate).subscribe({
             next: (dashboard) => {
                 this.dashboard.set(dashboard);
-                this.updateAllCompletedStatusAndCelebrate(dashboard, userId);
+                this.updateAllCompletedStatusAndCelebrate(dashboard, userId, !forceRelevantScroll);
                 this.loading.set(false);
                 if (forceRelevantScroll) {
                     const context = `${dashboardDate}|${userId ?? 'all'}`;
@@ -1809,12 +1809,21 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         request$.subscribe({
             next: () => {
-                this.setTaskLoading(task.id, false);
+                const refreshAfterCelebration = () => {
+                    if (this.showScreenFireworks()) {
+                        setTimeout(refreshAfterCelebration, 80);
+                        return;
+                    }
+                    this.setTaskLoading(task.id, false);
+                    this.loadDashboard(true);
+                    this.loadSessionPoints();
+                };
                 if (!task.completed) {
                     this.triggerTaskFireworks();
+                    setTimeout(refreshAfterCelebration, 2500);
+                } else {
+                    refreshAfterCelebration();
                 }
-                this.loadDashboard(true);
-                this.loadSessionPoints();
             },
             error: () => {
                 this.setTaskLoading(task.id, false);
@@ -2752,7 +2761,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.scrollToRelevantSlot();
     }
 
-    private updateAllCompletedStatusAndCelebrate(dashboard: DashboardResponse, dashboardUserId?: number): void {
+    private updateAllCompletedStatusAndCelebrate(dashboard: DashboardResponse, dashboardUserId?: number, celebrate = true): void {
         const sessionUserId = this.currentUser?.id;
         const isSessionUserView = !!sessionUserId && dashboardUserId === sessionUserId;
 
@@ -2778,7 +2787,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.lastCompletionCelebrationContext = context;
-        if (!this.showScreenFireworks()) this.triggerTaskFireworks();
+        if (celebrate && !this.showScreenFireworks()) this.triggerTaskFireworks();
     }
 
     private startInactivityTimer(): void {
