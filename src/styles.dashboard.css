@@ -2727,3 +2727,6 @@
 /* Center the task editor in the visible viewport, including when the keyboard opens. */
 .dashboard-wrapper .modal-backdrop.task-editor-backdrop { box-sizing:border-box; position:fixed; inset:var(--tm-visible-top, 0px) 0 auto; height:var(--tm-visible-height, 100dvh); display:flex; align-items:center; justify-content:center; padding:16px; }
 .dashboard-wrapper .task-editor-backdrop .task-modal-content { width:100%; max-width:520px; max-height:100%; margin:0; align-self:center; border-radius:20px; }
+
+.dashboard-wrapper .compact-filter-wrap button, .dashboard-wrapper .compact-filter-wrap button svg, .dashboard-wrapper .compact-filter-wrap button svg * { cursor:pointer; }
+.dashboard-wrapper .task-range summary, .dashboard-wrapper .task-range summary * { cursor:pointer; }
