@@ -356,3 +356,15 @@
 
 
 .house-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));max-width:440px}.house-grid .house-mark{margin:0;font-size:30px}.house-selected,.members-grid:not(.house-grid){animation:profile-reveal .35s ease both}@keyframes profile-reveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.house-selected,.members-grid:not(.house-grid){animation:none}}
+
+@media (max-width:600px) and (orientation:portrait){
+.pin-modal{width:calc(100vw - 32px);max-width:460px;padding:24px;box-sizing:border-box}
+.pin-modal h2{font-size:1.35rem;margin-bottom:20px}
+.pin-input-wrapper{gap:10px}
+.pin-visual-input{flex:1;min-width:0}
+.pin-slots{gap:8px;width:100%}
+.pin-slot{width:100%;height:56px;font-size:1.5rem}
+.pin-icon-toggle{width:48px;height:56px;flex-shrink:0}
+.pin-actions{margin-top:20px}
+.pin-actions .btn-back,.pin-actions .btn-retry{min-height:48px}
+}
