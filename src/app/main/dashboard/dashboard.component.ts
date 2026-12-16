@@ -2642,48 +2642,28 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     scrollToRelevantSlot(): void {
-        if (!this.tasks.length) {
-            this.scrollWindowTo(0);
-            return;
-        }
+        if (this.isHistoricalDate || this.isFutureDate) return;
 
-        if (this.showAllCompletedMessage()) {
-            this.scrollWindowTo(0);
-            return;
-        }
+        const now = new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const pending = this.timeSlots.flatMap(slot => slot.tasks)
+            .filter(task => !task.completed)
+            .map(task => ({ task, minutes: this.toMinutesOfDay(task.startTime ?? '') }))
+            .filter(entry => entry.minutes !== null && entry.minutes <= nowMinutes)
+            .sort((a, b) => (b.minutes ?? 0) - (a.minutes ?? 0));
 
-        const firstPendingTask = this.timeSlots.flatMap((slot) => slot.tasks).find((task) => !task.completed);
-        if (firstPendingTask) {
-            const firstPendingTaskEl = document.getElementById(`task-${firstPendingTask.id}`);
-            if (firstPendingTaskEl) {
-                const top =
-                    firstPendingTaskEl.getBoundingClientRect().top +
-                    window.scrollY -
-                    this.getStickyOffset() -
-                    this.getAutoScrollViewportOffset();
+        const latest = pending[0]?.task;
+        if (latest) {
+            const el = document.getElementById(`task-${latest.id}`);
+            if (el) {
+                const top = el.getBoundingClientRect().top + window.scrollY
+                    - this.getStickyOffset() - this.getAutoScrollViewportOffset();
                 this.scrollWindowTo(top);
                 return;
             }
         }
 
-        const targetSlot =
-            this.timeSlots.find((slot) => slot.tasks.some((task) => !task.completed)) ??
-            this.timeSlots.find((slot) => slot.tasks.length > 0) ??
-            this.timeSlots[0];
-
-        if (!targetSlot) {
-            this.scrollWindowTo(0);
-            return;
-        }
-
-        const el = document.getElementById(`slot-${targetSlot.hour}`);
-        if (!el) {
-            this.scrollWindowTo(0);
-            return;
-        }
-
-        const top = el.getBoundingClientRect().top + window.scrollY - this.getStickyOffset() - this.getAutoScrollViewportOffset();
-        this.scrollWindowTo(top);
+        this.scrollToCurrentHour();
     }
 
     private getStickyOffset(): number {
@@ -2735,12 +2715,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
-        if (this.isAdmin) {
-            this.lastAutoScrollContext = context;
-            return;
-        }
-
         this.lastAutoScrollContext = context;
+        if (this.isHistoricalDate || this.isFutureDate) return;
         this.scrollToRelevantSlot();
     }
 
