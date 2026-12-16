@@ -2796,3 +2796,10 @@
  .dashboard-wrapper .mobile-user-tabs .user-tab.active { background:var(--tm-accent); color:#fff; border-color:var(--tm-accent); box-shadow:0 3px 10px #6952d54d; }
  .dashboard-wrapper:has(.mobile-user-tabs) { padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px)); }
 }
+
+/* Center the floating filters when they fit; keep overflow reachable. */
+@media (max-width:768px) {
+ .dashboard-wrapper .mobile-user-tabs { justify-content:flex-start; }
+ .dashboard-wrapper .mobile-user-tabs > .user-tab:first-child { margin-inline-start:auto; }
+ .dashboard-wrapper .mobile-user-tabs > .user-tab:last-child { margin-inline-end:auto; }
+}
