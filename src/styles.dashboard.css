@@ -2824,3 +2824,10 @@
  .dashboard-wrapper .mobile-user-tabs > .user-tab:last-child { margin-inline-end:auto; }
  .dashboard-wrapper:has(.mobile-user-tabs) { padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px)); }
 }
+
+.dashboard-wrapper .header-v3 .profile-exit{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;margin-left:auto;padding:0;border:0;border-radius:12px;background:#f0ecff;color:#6952d5;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.dashboard-wrapper .header-v3 .profile-exit svg{width:21px;height:21px;pointer-events:none}
+.dashboard-wrapper .header-v3 .profile-exit:active{transform:scale(.94);background:#e5dff8}
+.dashboard-wrapper .compact-header-content .profile-exit{width:32px;height:32px;flex-basis:32px;border-radius:9px}
+.dashboard-wrapper .compact-header-content .profile-exit svg{width:18px;height:18px}
+.dashboard-wrapper .header-v3 .house-info{min-width:0;flex:1}
