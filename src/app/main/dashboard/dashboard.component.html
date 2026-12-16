@@ -37,6 +37,11 @@
                 </div>
                 }
             </div>
+            @if (installAvailable()) {
+            <button type="button" class="header-install" (click)="installApp()" aria-label="Instalar aplicación" title="Instalar aplicación">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg>
+            </button>
+            }
         </div>
 
         <!-- User filter tabs -->
@@ -696,12 +701,12 @@
                 <button class="modal-close" (click)="closeCreateModal()">×</button>
             </div>
 
-            <form class="modal-form task-modal-form" (ngSubmit)="submitTask()">
+            <form class="modal-form task-modal-form" autocomplete="off" (ngSubmit)="submitTask()">
                 <div class="task-modal-body-scroll">
                     <div class="field">
                         <label class="label" for="title">Título *</label>
                         <input id="title" class="input" type="text" placeholder="Ej. Lavar los platos"
-                            [(ngModel)]="taskForm.title" name="title" required autocomplete="off" #titleInput />
+                            [(ngModel)]="taskForm.title" name="activityTitle" required autocomplete="off" autocapitalize="sentences" inputmode="text" #titleInput />
                     </div>
 
                     @if (isAdmin) {
