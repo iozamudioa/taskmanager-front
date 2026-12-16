@@ -2579,12 +2579,12 @@
 .dashboard-wrapper .week-heading .date-picker-input { position:absolute; right:0; bottom:0; }
 
 /* Compact daily progress */
-.dashboard-wrapper .daily-progress { background:#fff; color:var(--tm-ink); border:1px solid var(--tm-line); border-radius:12px; padding:.55rem .75rem; gap:.3rem; box-shadow:none; margin-bottom:.75rem; }
+.dashboard-wrapper .daily-progress { background:#6952d5; color:#fff; border:1px solid transparent; border-radius:12px; padding:.55rem .75rem; gap:.3rem; box-shadow:none; margin-bottom:.75rem; }
 .dashboard-wrapper .daily-progress > div { display:flex; align-items:center; justify-content:space-between; gap:.5rem; font-size:.78rem; }
 .dashboard-wrapper .daily-progress > div strong { font-size:.8rem; }
-.dashboard-wrapper .daily-progress > div span { color:var(--tm-muted); }
-.dashboard-wrapper .daily-progress progress { display:block; width:100%; height:4px; border:0; border-radius:8px; overflow:hidden; background:#eeebff; color:var(--tm-accent); }
-.dashboard-wrapper .daily-progress progress::-webkit-progress-bar { background:#eeebff; border-radius:8px; }
-.dashboard-wrapper .daily-progress progress::-webkit-progress-value { background:var(--tm-accent); border-radius:8px; }
-.dashboard-wrapper .daily-progress progress::-moz-progress-bar { background:var(--tm-accent); border-radius:8px; }
-.dashboard-wrapper .daily-progress small { color:var(--tm-muted); font-size:.68rem; }
+.dashboard-wrapper .daily-progress > div span { color:#f0edff; }
+.dashboard-wrapper .daily-progress progress { display:block; width:100%; height:4px; border:0; border-radius:8px; overflow:hidden; background:#ffffff40; color:#fff; }
+.dashboard-wrapper .daily-progress progress::-webkit-progress-bar { background:#ffffff40; border-radius:8px; }
+.dashboard-wrapper .daily-progress progress::-webkit-progress-value { background:#fff; border-radius:8px; }
+.dashboard-wrapper .daily-progress progress::-moz-progress-bar { background:#fff; border-radius:8px; }
+.dashboard-wrapper .daily-progress small { color:#f0edff; font-size:.68rem; }
