@@ -136,12 +136,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     editingTaskId = signal<number | null>(null);
     cloningTask = signal(false);
     taskColorPickerOpen = false;
-    taskImagePreview = signal<string | null>(null);
+
     taskInstructions = signal<DashboardTaskInstanceResponse | null>(null);
     openTaskInstructions(task: DashboardTaskInstanceResponse): void {
         if (this.isAdmin || (!task.image && !task.description?.trim())) return;
         this.taskInstructions.set(task);
-        this.taskImagePreview.set(task.image || '');
+
     }
     taskImageFile = signal<File | undefined>(undefined);
     taskCroppedImage = signal<string | undefined>(undefined);
@@ -1909,7 +1909,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
-                    if (this.taskInstructions()?.id === task.id) this.closeTaskImagePreview();
+                    if (this.taskInstructions()?.id === task.id) this.closeTaskInstructions();
                     this.triggerTaskFireworks();
                     setTimeout(refreshAfterCelebration, 2500);
                 } else {
@@ -2136,8 +2136,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     onEscapeKey(): void {
         if (this.dashboardCalendarOpen()) { this.dashboardCalendarOpen.set(false); return; }
         this.closeTaskMenus();
-        if (this.taskImagePreview() || this.taskInstructions()) {
-            this.closeTaskImagePreview();
+        if (this.taskInstructions()) {
+            this.closeTaskInstructions();
             return;
         }
 
@@ -2172,8 +2172,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     onNavigationGesture(_event: PopStateEvent): void {
-        if (this.taskImagePreview() || this.taskInstructions()) {
-            this.closeTaskImagePreview();
+        if (this.taskInstructions()) {
+            this.closeTaskInstructions();
             this.restoreGestureNavigationGuard();
             return;
         }
@@ -2765,12 +2765,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return ['#ede9fe', '#dbeafe', '#dcfce7', '#fef3c7', '#fed7aa', '#fee2e2', '#f3e8ff'];
     }
 
-    openTaskImagePreview(url: string): void {
-        this.taskImagePreview.set(url);
-    }
 
-    closeTaskImagePreview(): void {
-        this.taskImagePreview.set(null);
+    closeTaskInstructions(): void {
+
         this.taskInstructions.set(null);
     }
 
