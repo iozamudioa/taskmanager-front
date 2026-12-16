@@ -2695,3 +2695,10 @@
 .dashboard-wrapper .header-compact .sticky-daily-progress { top:var(--compact-header-height); height:var(--compact-progress-height); }
 .dashboard-wrapper.compact-scroll .time-header { top:var(--compact-header-height); }
 .dashboard-wrapper.compact-scroll.compact-progress-ready .time-header { top:calc(var(--compact-header-height) + var(--compact-progress-height)); }
+
+/* Historical cards only expose cloning; do not reserve two action columns. */
+.dashboard-wrapper .task-card.historical-task { padding:.55rem .65rem; gap:.55rem; }
+.dashboard-wrapper .task-card.historical-task.has-image .card-visual { width:60px; height:60px; flex:0 0 60px; }
+.dashboard-wrapper .task-card.historical-task .card-visual.no-task-image { height:40px; }
+.dashboard-wrapper .historical-task .card-actions.admin-actions { width:44px; flex:0 0 44px; justify-content:flex-end; }
+.dashboard-wrapper .historical-task .card-actions:empty { display:none; }
