@@ -498,35 +498,52 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    private userSwipeStart: { x: number; y: number } | null = null;
+    private taskSwipeStart: { id: number; x: number; y: number } | null = null;
+    taskSwipeOffset = signal(0);
+    taskSwipeId = signal<number | null>(null);
 
-    onUserSwipeStart(event: TouchEvent): void {
-        this.userSwipeStart = null;
-        if (!this.isAdmin || event.touches.length !== 1) return;
+    onTaskSwipeStart(event: TouchEvent, task: DashboardTaskInstanceResponse): void {
+        this.cancelTaskSwipe();
+        if (event.touches.length !== 1 || !this.canCompleteTask(task) || this.isTaskLoading(task.id)) return;
         const target = event.target as HTMLElement;
-        if (target.closest('button, input, select, textarea, a, [role="dialog"], details')) return;
+        if (target.closest('button, input, select, textarea, a, [role="button"], details')) return;
         const touch = event.touches[0];
         if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;
-        this.userSwipeStart = { x: touch.clientX, y: touch.clientY };
+        this.taskSwipeStart = { id: task.id, x: touch.clientX, y: touch.clientY };
     }
 
-    onUserSwipeEnd(event: TouchEvent): void {
-        const start = this.userSwipeStart;
-        this.userSwipeStart = null;
-        if (!start || !this.isAdmin || event.changedTouches.length !== 1) return;
+    onTaskSwipeMove(event: TouchEvent, task: DashboardTaskInstanceResponse): void {
+        const start = this.taskSwipeStart;
+        if (!start || start.id !== task.id || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+            this.cancelTaskSwipe();
+            return;
+        }
+        if (dx > 12 && dx > Math.abs(dy) * 1.6) {
+            this.taskSwipeId.set(task.id);
+            this.taskSwipeOffset.set(Math.min(dx, 100));
+        } else {
+            this.taskSwipeOffset.set(0);
+        }
+    }
+
+    onTaskSwipeEnd(event: TouchEvent, task: DashboardTaskInstanceResponse): void {
+        const start = this.taskSwipeStart;
+        this.cancelTaskSwipe();
+        if (!start || start.id !== task.id || event.changedTouches.length !== 1) return;
         const touch = event.changedTouches[0];
         const dx = touch.clientX - start.x;
         const dy = touch.clientY - start.y;
-        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-        const ids: (number | null)[] = [null, ...this.houseUsers().map(member => member.userId)];
-        const index = ids.indexOf(this.selectedUserId());
-        if (index < 0 || ids.length < 2) return;
-        const next = (index + (dx < 0 ? 1 : -1) + ids.length) % ids.length;
-        this.selectUser(ids[next]);
+        if (dx >= 65 && dx >= Math.abs(dy) * 1.6) this.toggleTaskComplete(task);
     }
 
-    cancelUserSwipe(): void {
-        this.userSwipeStart = null;
+    cancelTaskSwipe(): void {
+        this.taskSwipeStart = null;
+        this.taskSwipeId.set(null);
+        this.taskSwipeOffset.set(0);
     }
 
     selectUser(userId: number | null): void {
