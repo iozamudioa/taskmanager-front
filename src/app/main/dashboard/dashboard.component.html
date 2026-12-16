@@ -992,7 +992,12 @@
       @if (task.image) { <img [src]="task.image" [alt]="task.title" /> }
       @if (task.description?.trim()) { <h3>Instrucciones</h3><div class="member-instructions-description">{{ task.description }}</div> }
     </div>
-    <footer><button type="button" (click)="closeTaskImagePreview()">¡Entendido!</button></footer>
+    <footer>
+      <button type="button" class="instructions-dismiss" (click)="closeTaskImagePreview()">¡Entendido!</button>
+      @if (!task.completed && canCompleteTask(task)) {
+        <button type="button" class="instructions-complete" [disabled]="isTaskLoading(task.id)" (click)="toggleTaskComplete(task)">{{ isTaskLoading(task.id) ? 'Guardando…' : '✓ Completada' }}</button>
+      }
+    </footer>
   </section>
 </div>
 } @else if (taskImagePreview()) {
