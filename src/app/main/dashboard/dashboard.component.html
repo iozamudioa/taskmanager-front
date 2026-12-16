@@ -95,6 +95,9 @@
             }
         </div>
         }
+        @if (compactProgressVisible() && !loading() && !error()) {
+        <progress class="sticky-daily-progress" aria-label="Progreso de actividades" [value]="completedCount" [max]="tasks.length || 1"></progress>
+    }
     </header>
 
     <!-- Date nav sticky bar -->
