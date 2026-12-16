@@ -2972,3 +2972,6 @@
 .member-instructions-dialog footer button{flex:1 1 120px;width:auto}
 .member-instructions-dialog footer .instructions-dismiss{background:#f0ecfa;color:#6952d5}
 .member-instructions-dialog footer .instructions-complete:disabled{opacity:.6;cursor:wait}
+
+.dashboard-wrapper .header-v3 .dashboard-refresh + .profile-exit{margin-left:0}
+.dashboard-wrapper .header-v3 .dashboard-refresh:disabled{opacity:.5;cursor:wait}
