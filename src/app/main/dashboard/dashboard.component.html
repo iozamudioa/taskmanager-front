@@ -123,12 +123,12 @@
         </section>
         }
         <ng-template #sharedTaskCard let-task>
-                        <div class="task-card" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
+                        <div class="task-card" [attr.tabindex]="boardMode && isAdmin && !isHistoricalDate ? 0 : null" (click)="boardMode && isAdmin && !isHistoricalDate && taskActionTarget.set(task)" (keydown.enter)="$event.target === $event.currentTarget && boardMode && isAdmin && !isHistoricalDate && taskActionTarget.set(task)" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
                             [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
                                 <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
-                                    (click)="openTaskImagePreview(task.image!)"
+                                    (click)="$event.stopPropagation(); openTaskImagePreview(task.image!)"
                                     (keydown.enter)="openTaskImagePreview(task.image!)" tabindex="0" role="button"
                                     [attr.aria-label]="'Ver imagen de ' + task.title" />
                                 } @else {
@@ -166,12 +166,12 @@
                                 <button type="button" class="card-action-btn historical-clone" (click)="openCloneModal(task)" title="Clonar tarea" aria-label="Clonar tarea">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
                                 </button>
-                                } @else if (isAdmin) {
+                                } @else if (isAdmin && !boardMode) {
                                 <button type="button" class="task-action-trigger" aria-label="Opciones de actividad" (click)="taskActionTarget.set(task)">⋯</button>
                                 }
                                 @if (canCompleteTask(task)) {
                                 <button class="card-action-btn btn-complete" [class.completed]="task.completed"
-                                    (click)="toggleTaskComplete(task)" [disabled]="isTaskLoading(task.id)"
+                                    (click)="$event.stopPropagation(); toggleTaskComplete(task)" [disabled]="isTaskLoading(task.id)"
                                     title="Marcar como completada">
                                     @if (isTaskLoading(task.id)) {
                                     <span class="mini-spinner"></span>
