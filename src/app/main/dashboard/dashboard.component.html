@@ -40,6 +40,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg>
             </button>
             }
+            <button type="button" class="btn-logout profile-exit dashboard-refresh" (click)="loadDashboard()" [disabled]="loading()" title="Recargar actividades" aria-label="Recargar actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
             <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
         </div>
 
@@ -77,6 +78,7 @@
                 </button>
             </div>
             }
+            <button type="button" class="btn-logout profile-exit dashboard-refresh" (click)="loadDashboard()" [disabled]="loading()" title="Recargar actividades" aria-label="Recargar actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
             <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
         </div>
         }
