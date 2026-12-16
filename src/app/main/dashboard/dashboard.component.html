@@ -1,4 +1,4 @@
-<div class="dashboard-wrapper" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && !loading() && !error()">
+<div class="dashboard-wrapper" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="compactProgressVisible() && !isFutureDate && !loading() && !error()">
     <!-- Header -->
     <header class="dashboard-header header-v3" [class.header-compact]="compactProgressVisible()">
         <div class="expanded-header-content">
@@ -118,7 +118,7 @@
             }
         </div>
         }
-        @if (compactProgressVisible() && !loading() && !error()) {
+        @if (compactProgressVisible() && !isFutureDate && !loading() && !error()) {
         <progress class="sticky-daily-progress" aria-label="Progreso de actividades" [value]="completedCount" [max]="tasks.length || 1"></progress>
     }
     </header>
@@ -155,10 +155,15 @@
             <button (click)="loadDashboard()">Intentar de nuevo</button>
         </div>
         } @else {
-        <section class="daily-progress" aria-label="Progreso de actividades">
+        <section class="daily-progress" [attr.aria-label]="isFutureDate ? 'Actividades programadas' : 'Progreso de actividades'">
+            @if (isFutureDate) {
+            <div><strong>Actividades programadas</strong><span>{{ tasks.length }}</span></div>
+            <small>Planificación del día</small>
+            } @else {
             <div><strong>{{ isHistoricalDate ? "Resumen del día" : "Tu progreso" }}</strong><span>{{ completedCount }} de {{ tasks.length }} {{ isHistoricalDate ? "completadas" : "actividades" }}</span></div>
             <progress [value]="completedCount" [max]="tasks.length || 1"></progress>
             <small>{{ tasks.length - completedCount }} {{ isHistoricalDate ? "sin completar" : "pendientes" }} @if (!isHistoricalDate) { · {{ getTodayPoints() }} puntos hoy }</small>
+            }
         </section>
         <div class="hourly-list">
 
@@ -192,7 +197,7 @@
                     <div class="tasks-in-slot">
                         @for (task of slot.tasks; track trackByTask($index, task)) {
                         <div class="task-card" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
-                            [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate">
+                            [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
                             <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
                                 @if (task.image) {
                                 <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
