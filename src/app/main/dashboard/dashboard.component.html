@@ -99,8 +99,7 @@
 
     <!-- Date nav sticky bar -->
     @if (canUseDashboardDateNav) {
-    <div class="date-nav-wrapper" [style.top.px]="headerHeight()"
-        [class.date-nav-wrapper--hidden]="hideDateNavWhileScrolling()">
+    <div class="date-nav-wrapper">
         <div class="week-heading">
             <button class="week-date-trigger" type="button" (click)="openDashboardDatePicker()" aria-label="Elegir fecha">
                 <span>{{ selectedDateTitle }}</span>
