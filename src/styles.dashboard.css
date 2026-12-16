@@ -2702,3 +2702,6 @@
 .dashboard-wrapper .task-card.historical-task .card-visual.no-task-image { height:40px; }
 .dashboard-wrapper .historical-task .card-actions.admin-actions { width:44px; flex:0 0 44px; justify-content:flex-end; }
 .dashboard-wrapper .historical-task .card-actions:empty { display:none; }
+
+.dashboard-wrapper .future-task .card-actions.admin-actions { width:44px; flex:0 0 44px; justify-content:flex-end; }
+.dashboard-wrapper .future-task .card-actions:empty { display:none; }
