@@ -2940,3 +2940,6 @@
 .dashboard-wrapper.board-mode .family-column-scroll .task-progress-wrap{grid-column:1/-1;grid-row:2;margin:0;padding:0;gap:5px}
 .dashboard-wrapper.board-mode .family-column-scroll .task-progress-text{font-size:.65rem}
 .dashboard-wrapper.board-mode .family-column-scroll .task-card:focus-visible{outline:2px solid #6952d5;outline-offset:-2px}
+
+/* Reserve the global progress strip below the permanent board header. */
+.dashboard-wrapper.board-mode .dashboard-header.header-compact:has(.sticky-daily-progress){margin-bottom:var(--compact-progress-height)}
