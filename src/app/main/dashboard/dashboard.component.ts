@@ -1164,7 +1164,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     openEditModal(task: DashboardTaskInstanceResponse): void {
-        if (!this.isAdmin) {
+        if (!this.isAdmin || this.isHistoricalDate) {
             return;
         }
 
@@ -1701,7 +1701,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.animatedMonthPoints();
     }
 
+    get isHistoricalDate(): boolean {
+        return this.formatDashboardRequestDate(this.selectedDate()) < this.formatDashboardRequestDate(new Date());
+    }
+
     canCompleteTask(task: DashboardTaskInstanceResponse): boolean {
+        if (this.isHistoricalDate) return false;
         const currentUserId = this.currentUser?.id;
         return !!currentUserId && ((this.isAdmin && task.completed) || (!!task.assignedTo && task.assignedTo === currentUserId));
     }
@@ -1743,7 +1748,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     deleteTask(task: DashboardTaskInstanceResponse): void {
         const taskId = task.taskId ?? task.id;
-        if (!this.isAdmin || !taskId || this.isTaskDeleting(taskId)) {
+        if (!this.isAdmin || this.isHistoricalDate || !taskId || this.isTaskDeleting(taskId)) {
             return;
         }
 
