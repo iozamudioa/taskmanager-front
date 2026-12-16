@@ -1705,8 +1705,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.formatDashboardRequestDate(this.selectedDate()) < this.formatDashboardRequestDate(new Date());
     }
 
+    get isFutureDate(): boolean {
+        return this.formatDashboardRequestDate(this.selectedDate()) > this.formatDashboardRequestDate(new Date());
+    }
+
     canCompleteTask(task: DashboardTaskInstanceResponse): boolean {
-        if (this.isHistoricalDate) return false;
+        if (this.isHistoricalDate || this.isFutureDate) return false;
         const currentUserId = this.currentUser?.id;
         return !!currentUserId && ((this.isAdmin && task.completed) || (!!task.assignedTo && task.assignedTo === currentUserId));
     }
@@ -2646,7 +2650,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const compact = document.querySelector('.compact-header-content');
         const progress = document.querySelector('.sticky-daily-progress');
         return (compact?.getBoundingClientRect().height ?? 52)
-            + (!this.loading() && !this.error() ? (progress?.getBoundingClientRect().height ?? 5) : 0);
+            + (!this.isFutureDate && !this.loading() && !this.error() ? (progress?.getBoundingClientRect().height ?? 5) : 0);
     }
 
     private getAutoScrollViewportOffset(): number {
