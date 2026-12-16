@@ -2911,3 +2911,18 @@
 .dashboard-wrapper.board-mode .family-column-label{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px;width:100%}
 .dashboard-wrapper.board-mode .family-column-label strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dashboard-wrapper.board-mode .family-column-label small{flex-shrink:0;margin-left:auto;text-align:right;white-space:nowrap}
+
+/* Task artwork is decorative background, never a layout row or column. */
+.dashboard-wrapper .task-card.has-image{position:relative;isolation:isolate;overflow:hidden}
+.dashboard-wrapper .task-card.has-image .card-visual,
+.dashboard-wrapper .task-card.historical-task.has-image .card-visual,
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-visual{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;flex:none;margin:0;padding:0;border:0;border-radius:inherit;background:transparent!important;z-index:-1;overflow:hidden;opacity:.13;box-shadow:none}
+.dashboard-wrapper .task-card.has-image .card-visual .card-image,
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-image{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:right center;border-radius:0;box-shadow:none;transform:none}
+.dashboard-wrapper .task-card.has-image .card-content{min-width:0}
+.dashboard-wrapper .family-column-scroll .task-card.has-image{grid-template-columns:minmax(0,1fr) auto}
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-content{grid-column:1/-1;padding-left:5px}
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-actions{grid-column:2}
+@container (min-width:340px){
+ .dashboard-wrapper .family-column-scroll .task-card.has-image .card-content{grid-column:1}
+}
