@@ -2670,3 +2670,7 @@
 .dashboard-wrapper .task-overflow[open] { z-index:25; }
 .dashboard-wrapper .dashboard-header.header-compact { top:0; }
 .dashboard-wrapper .compact-header-content { margin:0; }
+
+.dashboard-wrapper .historical-clone { display:grid; place-items:center; width:44px; height:44px; border:0; background:transparent; color:#6952d5; border-radius:12px; }
+.dashboard-wrapper .historical-clone svg { width:21px; height:21px; }
+.dashboard-wrapper .historical-clone:hover { background:#f0ecff; }
