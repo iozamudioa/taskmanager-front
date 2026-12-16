@@ -19,15 +19,31 @@
         <i style="--x:17%;--y:91%;--delay:-21.92s;--duration:8s;--color:#6952d5"></i>
         <i style="--x:54%;--y:48%;--delay:-23.29s;--duration:9s;--color:#e6a23c"></i>
     </div>
-    <div class="header">
+    <div class="header" [class.house-selected]="currentHouse">
         <div class="house-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg></div>
-        <h1>¿Quién va a entrar?</h1>
+        <h1>{{ currentHouse ? "¿Quién va a entrar?" : "Selecciona tu casa" }}</h1>
         @if (currentHouse) {
-        <p class="house-name"><strong>{{ currentHouse.name }}</strong></p>
+        <button type="button" class="btn-back house-name" (click)="goBack()">{{ currentHouse.name }} · Cambiar casa</button>
         }
-        <p class="header-hint">Selecciona tu perfil para ver tus actividades.</p>
+        <p class="header-hint">{{ currentHouse ? "Selecciona tu perfil para ver tus actividades." : "Elige la casa que deseas abrir." }}</p>
     </div>
 
+    @if (!currentHouse) {
+        @if (houses$ | async; as hv) {
+            @if (hv.loading) { <div class="loading"><div class="spinner"></div>Cargando casas...</div> }
+            @else if (hv.error) { <div class="error">{{ hv.error }} <button class="btn-retry" (click)="loadHouses()">Reintentar</button></div> }
+            @else {
+                <div class="members-grid house-grid">
+                    @for (house of hv.houses; track house.id) {
+                        <button type="button" class="user-card" (click)="selectHouse(house)">
+                            <span class="house-mark" aria-hidden="true">⌂</span>
+                            <h3>{{ house.name }}</h3>
+                        </button>
+                    } @empty { <p>No hay casas disponibles.</p> }
+                </div>
+            }
+        }
+    } @else {
     @if (vm$ | async; as vm) {
     @if (vm.loading) {
     <div class="loading">
@@ -168,6 +184,7 @@
             }
         </div>
     </div>
+    }
     }
     }
 </div>
