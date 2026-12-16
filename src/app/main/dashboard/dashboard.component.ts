@@ -266,7 +266,21 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadDashboardSession();
     }
 
+    private readonly syncVisibleViewport = (): void => {
+        if (typeof window === 'undefined') return;
+        const viewport = window.visualViewport;
+        const wrapper = document.querySelector<HTMLElement>('.dashboard-wrapper');
+        wrapper?.style.setProperty('--tm-visible-height', (viewport?.height ?? window.innerHeight) + 'px');
+        wrapper?.style.setProperty('--tm-visible-top', (viewport?.offsetTop ?? 0) + 'px');
+    };
+
     ngAfterViewInit(): void {
+        if (typeof window !== 'undefined') {
+            this.syncVisibleViewport();
+            window.visualViewport?.addEventListener('resize', this.syncVisibleViewport);
+            window.visualViewport?.addEventListener('scroll', this.syncVisibleViewport);
+            window.addEventListener('resize', this.syncVisibleViewport);
+        }
         const headerEl = document.querySelector('.dashboard-header');
         if (headerEl) {
             this.headerHeight.set(headerEl.getBoundingClientRect().height);
@@ -276,6 +290,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        if (typeof window !== 'undefined') {
+            window.visualViewport?.removeEventListener('resize', this.syncVisibleViewport);
+            window.visualViewport?.removeEventListener('scroll', this.syncVisibleViewport);
+            window.removeEventListener('resize', this.syncVisibleViewport);
+        }
         if (this.clockInterval) {
             clearInterval(this.clockInterval);
         }
