@@ -2660,11 +2660,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             .filter(task => !task.completed)
             .map(task => ({ task, minutes: this.toMinutesOfDay(task.startTime ?? '') }))
             .filter(entry => entry.minutes !== null && entry.minutes <= nowMinutes)
-            .sort((a, b) => (b.minutes ?? 0) - (a.minutes ?? 0));
+            .sort((a, b) => (a.minutes ?? 0) - (b.minutes ?? 0));
 
-        const latest = pending[0]?.task;
-        if (latest) {
-            const el = document.getElementById(`task-${latest.id}`);
+        const earliest = pending[0]?.task;
+        if (earliest) {
+            const el = document.getElementById(`task-${earliest.id}`);
             if (el) {
                 const top = el.getBoundingClientRect().top + window.scrollY
                     - this.getStickyOffset() - this.getAutoScrollViewportOffset();
