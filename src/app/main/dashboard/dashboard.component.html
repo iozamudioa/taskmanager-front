@@ -110,7 +110,7 @@
             <button (click)="loadDashboard()">Intentar de nuevo</button>
         </div>
         } @else {
-        @if (showDailyProgress) {
+        @if (showDailyProgress && !boardMode) {
         <section class="daily-progress" [attr.aria-label]="isFutureDate ? 'Actividades programadas' : 'Progreso de actividades'">
             @if (isFutureDate) {
             <div><strong>Actividades programadas</strong><span>{{ tasks.length }}</span></div>
