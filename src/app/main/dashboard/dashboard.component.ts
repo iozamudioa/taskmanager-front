@@ -648,6 +648,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
+        this.cancelCalendarTouch();
         this.boardCalendarStart.set(null);
         this.selectedDate.set(today);
         this.loadDashboard();
@@ -2935,28 +2936,67 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return typeof location !== 'undefined' && location.hostname === 'tareas-dev.ioza.dev';
     }
 
-    private calendarTouchStart: { x: number; y: number } | null = null;
+    private calendarTouchStart: { x: number; y: number; lastX: number; lastAt: number; velocity: number; horizontal: boolean } | null = null;
     private calendarSwipeAt = 0;
-
+    private calendarFrame = 0;
+    calendarOffset = signal(0);
+    get calendarRenderDays() {
+        if (this.boardMode) return this.weekDays;
+        const first = this.weekDays[0].date;
+        return Array.from({length: 9}, (_, i) => {
+            const date = new Date(first);
+            date.setDate(date.getDate() + i - 1);
+            return {date, key: this.toIsoDate(date), label: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()], day: date.getDate()};
+        });
+    }
+    private moveCalendarPixels(delta: number, width: number): void {
+        let offset = this.calendarOffset() + delta;
+        while (offset <= -width) { this.shiftBoardDay(1); offset += width; }
+        while (offset >= width) { this.shiftBoardDay(-1); offset -= width; }
+        this.calendarOffset.set(offset);
+    }
     onCalendarTouchStart(event: TouchEvent): void {
-        if (this.boardMode || event.touches.length !== 1) { this.calendarTouchStart = null; return; }
-        this.calendarTouchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        if (this.boardMode || event.touches.length !== 1) return;
+        cancelAnimationFrame(this.calendarFrame);
+        const t = event.touches[0];
+        this.calendarTouchStart = {x:t.clientX,y:t.clientY,lastX:t.clientX,lastAt:performance.now(),velocity:0,horizontal:false};
     }
-
+    onCalendarTouchMove(event: TouchEvent): void {
+        const s = this.calendarTouchStart;
+        if (!s || !event.touches.length) return;
+        const t = event.touches[0], now = performance.now();
+        if (!s.horizontal) {
+            if (Math.abs(t.clientY-s.y)>10 && Math.abs(t.clientY-s.y)>Math.abs(t.clientX-s.x)) { this.cancelCalendarTouch(); return; }
+            if (Math.abs(t.clientX-s.x)<8) return;
+            s.horizontal = true;
+        }
+        const dx = t.clientX-s.lastX;
+        s.velocity = .35*s.velocity + .65*dx/Math.max(1,now-s.lastAt);
+        s.lastX=t.clientX; s.lastAt=now;
+        this.moveCalendarPixels(dx,(event.currentTarget as HTMLElement).clientWidth/7);
+    }
     onCalendarTouchEnd(event: TouchEvent): void {
-        const start = this.calendarTouchStart;
-        this.calendarTouchStart = null;
-        if (!start || this.boardMode || !event.changedTouches.length) return;
-        const dx = event.changedTouches[0].clientX - start.x;
-        const dy = event.changedTouches[0].clientY - start.y;
-        if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-        this.calendarSwipeAt = Date.now();
-        if (event.cancelable) event.preventDefault();
-        const width = (event.currentTarget as HTMLElement).clientWidth / 7;
-        this.shiftBoardDay((dx < 0 ? 1 : -1) * Math.max(1, Math.round(Math.abs(dx) / Math.max(width, 1))));
+        const s=this.calendarTouchStart;
+        this.calendarTouchStart=null;
+        if (!s?.horizontal) return;
+        this.calendarSwipeAt=Date.now();
+        if(event.cancelable) event.preventDefault();
+        const width=(event.currentTarget as HTMLElement).clientWidth/7;
+        if (!width) return;
+        const velocity=performance.now()-s.lastAt>100?0:Math.max(-3,Math.min(3,s.velocity));
+        const distance=Math.round((this.calendarOffset()+velocity*220)/width)*width-this.calendarOffset();
+        const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.min(850,250+Math.abs(distance)*.6);
+        let previous=0; const start=performance.now();
+        const animate=(now:number)=>{
+            const p=duration?Math.min(1,(now-start)/duration):1;
+            const position=distance*(1-Math.pow(1-p,3));
+            this.moveCalendarPixels(position-previous,width); previous=position;
+            if(p<1) this.calendarFrame=requestAnimationFrame(animate);
+            else { if(Math.abs(this.calendarOffset())>width/2) this.shiftBoardDay(this.calendarOffset()<0?1:-1); this.calendarOffset.set(0); this.calendarSwipeAt=Date.now(); }
+        };
+        this.calendarFrame=requestAnimationFrame(animate);
     }
-
-    cancelCalendarTouch(): void { this.calendarTouchStart = null; }
+    cancelCalendarTouch(): void { this.calendarTouchStart=null; cancelAnimationFrame(this.calendarFrame); this.calendarOffset.set(0); }
 
     selectCalendarStripDay(date: Date): void {
         if (Date.now() - this.calendarSwipeAt < 350) return;
