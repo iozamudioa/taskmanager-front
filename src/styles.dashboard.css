@@ -2859,3 +2859,34 @@
 .dashboard-wrapper.board-mode .expanded-header-content{display:none}
 .dashboard-wrapper.board-mode .compact-header-content{animation:none}
 .dashboard-wrapper.board-mode .compact-filter-wrap{display:none}
+
+/* Compact board cards adapt to lane width, not viewport width. */
+.dashboard-wrapper .family-column-header{padding:9px 10px;gap:7px}
+.dashboard-wrapper .family-column-label{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;line-height:1.25}
+.dashboard-wrapper .family-column-label strong{font-size:.82rem;overflow-wrap:anywhere}
+.dashboard-wrapper .family-column-label small{font-size:.72rem;white-space:nowrap}
+.dashboard-wrapper .family-column-scroll .task-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 8px;padding:10px;position:relative}
+.dashboard-wrapper .family-column-scroll .card-visual.no-task-image{position:absolute;left:5px;top:10px;width:4px;height:32px}
+.dashboard-wrapper .family-column-scroll .card-content{grid-column:1/-1;min-width:0;padding-left:5px}
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-visual{grid-column:1/-1;width:44px;height:44px;justify-self:start}
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-content{padding-left:0}
+.dashboard-wrapper .family-column-scroll .card-header{display:flex;align-items:flex-start;gap:6px;justify-content:space-between}
+.dashboard-wrapper .family-column-scroll .card-title{font-size:.86rem;line-height:1.3;min-width:0;word-break:normal;overflow-wrap:anywhere}
+.dashboard-wrapper .family-column-scroll .priority-badge{flex-shrink:0}
+.dashboard-wrapper .family-column-scroll .card-meta{font-size:.72rem;gap:4px 8px;flex-wrap:wrap}
+.dashboard-wrapper .family-column-scroll .meta-item{white-space:nowrap}
+.dashboard-wrapper .family-column-scroll .card-actions.admin-actions{grid-column:2;width:auto;min-width:0;justify-content:flex-end;gap:4px}
+.dashboard-wrapper .family-column-scroll .card-actions button{width:32px;height:32px;min-width:0;flex:0 0 32px}
+.dashboard-wrapper .family-column-scroll .task-progress-wrap{grid-column:1/-1;width:100%;min-width:0;display:flex;gap:5px;flex-wrap:wrap}
+.dashboard-wrapper .family-column-scroll .task-progress-track{min-width:40px;flex:1}
+.dashboard-wrapper .family-column-scroll .task-progress-text{font-size:.65rem;white-space:normal}
+.dashboard-wrapper .family-column-scroll .task-card.has-image .card-image{width:44px;height:44px;object-fit:cover}
+.dashboard-wrapper .family-column-scroll{container-type:inline-size}
+@container (min-width: 340px){
+ .dashboard-wrapper .family-column-scroll .task-card{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .dashboard-wrapper .family-column-scroll .card-content{grid-column:1}
+ .dashboard-wrapper .family-column-scroll .task-card.has-image{grid-template-columns:44px minmax(0,1fr) auto}
+ .dashboard-wrapper .family-column-scroll .task-card.has-image .card-visual{grid-column:1}
+ .dashboard-wrapper .family-column-scroll .task-card.has-image .card-content{grid-column:2}
+ .dashboard-wrapper .family-column-scroll .task-card.has-image .card-actions{grid-column:3}
+}
