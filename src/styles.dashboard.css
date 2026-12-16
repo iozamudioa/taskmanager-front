@@ -3002,3 +3002,6 @@
 .dashboard-wrapper.editor-keyboard-compact .action-dialog-backdrop:has(> .task-search-dialog){padding:6px 12px}
 .dashboard-wrapper.editor-keyboard-compact .task-search-dialog{padding:8px 12px;border-radius:14px}
 .dashboard-wrapper.editor-keyboard-compact .task-search-dialog .action-dialog-heading{padding:0 0 6px}
+
+/* Compact, centered action group on wide screens. */
+@media (min-width:768px){.dashboard-wrapper .bottom-nav{gap:8px}.dashboard-wrapper .bottom-nav button{flex:0 0 76px;max-width:76px}.dashboard-wrapper .bottom-nav .nav-create{flex-basis:104px;max-width:104px}}
