@@ -46,17 +46,17 @@
             <div class="field">
                 <label class="label">Nombre</label>
                 <input class="input" type="text" placeholder="Nombre completo" [(ngModel)]="newMemberForm.name"
-                    name="mName" />
+                    name="mName" autocomplete="off" autocorrect="off" spellcheck="false" />
             </div>
             <div class="field">
                 <label class="label">Usuario</label>
                 <input class="input" type="text" placeholder="username" [(ngModel)]="newMemberForm.username"
-                    name="mUsername" />
+                    name="mUsername" autocomplete="off" autocorrect="off" spellcheck="false" />
             </div>
             <div class="field">
                 <label class="label">Email</label>
                 <input class="input" type="email" placeholder="correo@email.com" [(ngModel)]="newMemberForm.email"
-                    name="mEmail" />
+                    name="mEmail" autocomplete="off" autocorrect="off" spellcheck="false" />
             </div>
 
             @if (formError()) {
