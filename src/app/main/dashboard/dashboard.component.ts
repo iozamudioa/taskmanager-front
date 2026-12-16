@@ -90,6 +90,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     showAllCompletedMessage = signal(false);
     headerHeight = signal(0);
     compactProgressVisible = signal(false);
+    compactFilterOpen = signal(false);
+    get compactFilterLabel(): string { return this.houseUsers().find(m => m.userId === this.selectedUserId())?.user.username ?? 'Todos'; }
+    get compactDateLabel(): string { return new Intl.DateTimeFormat('es-MX', { weekday:'short', day:'numeric', month:'short' }).format(this.selectedDate()); }
     hideDateNavWhileScrolling = signal(false);
     isAtScrollTop = signal(true);
 
@@ -354,6 +357,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const progress = document.querySelector('.daily-progress');
         const header = document.querySelector('.dashboard-header');
         this.compactProgressVisible.set(!!progress && !!header && progress.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom);
+        if (!this.compactProgressVisible()) this.compactFilterOpen.set(false);
     }
 
     scrollToTop(): void {
@@ -1941,6 +1945,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     closeTaskMenus(event?: Event): void {
         const target = event?.target;
+        if (!(target instanceof Element) || !target.closest('.compact-filter-wrap')) this.compactFilterOpen.set(false);
         document.querySelectorAll<HTMLDetailsElement>('.task-overflow[open]').forEach(menu => {
             if (!(target instanceof Node) || !menu.contains(target)) menu.open = false;
         });
@@ -2632,7 +2637,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private getStickyOffset(): number {
         const header = document.querySelector('.dashboard-header')?.getBoundingClientRect().height ?? 0;
-        return this.compactProgressVisible() ? 52 + (!this.loading() && !this.error() ? 4 : 0) : header;
+        return this.compactProgressVisible() ? 52 + (!this.loading() && !this.error() ? 5 : 0) : header;
     }
 
     private getAutoScrollViewportOffset(): number {
