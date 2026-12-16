@@ -2423,3 +2423,60 @@
 .task-image-close-btn:hover {
     background: rgba(255, 255, 255, 0.28);
 }
+
+/* V2 — visual refresh, existing dashboard behavior preserved */
+.dashboard-wrapper {
+    --tm-accent: #6952d5;
+    --tm-ink: #242238;
+    --tm-muted: #656278;
+    --tm-line: #e7e4ef;
+    background: #f6f5fa;
+    color: var(--tm-ink);
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+.dashboard-wrapper .dashboard-header {
+    background: #fff;
+    border-bottom: 1px solid var(--tm-line);
+    box-shadow: none;
+    padding: 1rem clamp(1rem, 4vw, 2rem) .65rem;
+}
+.dashboard-wrapper .header-top { gap: .75rem; margin-bottom: .85rem; }
+.dashboard-wrapper .header-avatar { width: 48px; height: 48px; border: 2px solid #e9e3fb; }
+.dashboard-wrapper .house-name { font-size: 1.1rem; color: var(--tm-ink); }
+.dashboard-wrapper .header-date { color: var(--tm-muted); font-size: .78rem; }
+.dashboard-wrapper .session-indicator { background: transparent; border: 0; padding: 0; flex-wrap: wrap; gap: .35rem; }
+.dashboard-wrapper .session-points { background: #f0ecff; border: 0; color: #5140aa; padding: .3rem .55rem; }
+.dashboard-wrapper .session-points.month { background: #edf6f1; color: #286449; }
+.dashboard-wrapper .btn-logout { width: 44px; height: 44px; border-color: var(--tm-line); }
+.dashboard-wrapper .user-tabs { margin: 0; padding: 0 0 .3rem; gap: .5rem; }
+.dashboard-wrapper .user-tab { min-height: 44px; padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--tm-line); color: var(--tm-muted); font-size: .82rem; }
+.dashboard-wrapper .user-tab.active { background: var(--tm-accent); border-color: var(--tm-accent); color: white; }
+.dashboard-wrapper .date-nav-wrapper { background: #f6f5fa; }
+.dashboard-wrapper .dashboard-date-nav { max-width: 900px; margin: auto; border: 1px solid var(--tm-line); border-radius: 18px; box-shadow: none; gap: .45rem; padding: .65rem; }
+.dashboard-wrapper .date-nav-btn { min-width: 44px; min-height: 44px; background: #f5f2fc; border: 0; color: var(--tm-accent); }
+.dashboard-wrapper .date-nav-value { min-height: 44px; font-size: clamp(.8rem, 2.6vw, 1rem); color: var(--tm-ink); }
+.dashboard-wrapper .date-nav-today-btn { min-height: 44px; background: #f0ecff; color: #5140aa; border: 0; }
+.dashboard-wrapper .date-nav-today-btn.active { background: var(--tm-accent); color: white; }
+.dashboard-wrapper .dashboard-main { box-sizing: border-box; padding: 1rem; }
+.dashboard-wrapper .empty-state { background: white; border: 1px solid var(--tm-line); border-radius: 24px; padding: 2.5rem 1rem; margin: 1rem auto; width: 100%; max-width: 480px; box-sizing: border-box; min-height: 0; }
+.dashboard-wrapper .empty-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 22px; background: #eee9fc; color: var(--tm-accent); font-size: 2rem; }
+.dashboard-wrapper .empty-title { color: var(--tm-ink); font-size: 1.25rem; }
+.dashboard-wrapper .empty-subtitle { color: var(--tm-muted); }
+.dashboard-wrapper .empty-create { margin-top: 1rem; min-height: 44px; border: 0; border-radius: 12px; padding: .65rem 1rem; background: var(--tm-accent); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.dashboard-wrapper .task-card { border: 1px solid var(--tm-line); border-radius: 18px; box-shadow: 0 2px 8px #24223808; }
+.dashboard-wrapper .card-title { color: var(--tm-ink); }
+.dashboard-wrapper .card-description, .dashboard-wrapper .card-meta { color: var(--tm-muted); }
+.dashboard-wrapper .card-action-btn { min-width: 44px; min-height: 44px; border-radius: 12px; }
+.dashboard-wrapper .time-badge { border-radius: 10px; }
+.dashboard-wrapper .fab-create-task { background: var(--tm-accent); border-radius: 18px; box-shadow: 0 5px 16px #6952d54d; }
+.dashboard-wrapper .fab-scroll-top { background: #fff; color: var(--tm-accent); border: 1px solid var(--tm-line); box-shadow: 0 3px 12px #24223814; }
+.dashboard-wrapper button:focus-visible { outline: 2px solid var(--tm-accent); outline-offset: 3px; }
+@media (max-width: 480px) {
+    .dashboard-wrapper .header-top { gap: .45rem; }
+    .dashboard-wrapper .header-avatar { width: 42px; height: 42px; }
+    .dashboard-wrapper .house-name { font-size: .95rem; }
+    .dashboard-wrapper .card-actions { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-wrapper *, .dashboard-wrapper *::before, .dashboard-wrapper *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
