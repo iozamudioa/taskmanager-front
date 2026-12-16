@@ -2967,3 +2967,8 @@
 .dashboard-wrapper .member-image-preview{cursor:pointer}
 @keyframes memberInstructionsIn{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.member-instructions-dialog{animation:none}}
+
+.member-instructions-dialog footer{display:flex;gap:10px;flex-wrap:wrap}
+.member-instructions-dialog footer button{flex:1 1 120px;width:auto}
+.member-instructions-dialog footer .instructions-dismiss{background:#f0ecfa;color:#6952d5}
+.member-instructions-dialog footer .instructions-complete:disabled{opacity:.6;cursor:wait}
