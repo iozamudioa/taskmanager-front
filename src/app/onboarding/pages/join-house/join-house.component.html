@@ -11,11 +11,11 @@
         }
     </div>
 
-    <form class="form" (ngSubmit)="submit()">
+    <form class="form" (ngSubmit)="submit()" autocomplete="off" >
         <div class="field">
             <label class="label" for="code">Código de la casa</label>
             <input id="code" class="input input-code" type="text" placeholder="Ej. ABC123" [(ngModel)]="code"
-                name="code" required autocomplete="off" maxlength="12" />
+                name="code" required maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" />
             <span class="hint">El código lo comparte el propietario de la casa.</span>
         </div>
 
