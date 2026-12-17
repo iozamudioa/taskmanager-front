@@ -110,11 +110,46 @@ export class App {
         active.set(particle, animation);
         animation.onfinish = () => { active.delete(particle); particle.remove(); };
       };
+      // Only explicitly recognized background surfaces can launch a burst.
+      const backgroundSelector = '.select-user-container, .dashboard-wrapper, .dashboard-main, .members-grid, .family-board';
+      let lastBurst = -Infinity;
+      const onBackgroundClick = (event: MouseEvent) => {
+        if (reducedMotion.matches || event.button !== 0 || event.detail === 0) return;
+        if (!(event.target instanceof HTMLElement) || !event.target.matches(backgroundSelector)) return;
+        if (document.querySelector('[aria-modal="true"], .pin-modal-overlay')) return;
+        const now = performance.now();
+        if (now - lastBurst < 180 || active.size > 32) return;
+        lastBurst = now;
+        for (let i = 0; i < 16; i++) {
+          const particle = document.createElement('i');
+          const rectangle = i % 3 === 0;
+          Object.assign(particle.style, {
+            position: 'absolute', left: event.clientX + 'px', top: event.clientY + 'px',
+            width: rectangle ? '5px' : '6px', height: rectangle ? '9px' : '6px',
+            borderRadius: rectangle ? '1px' : '50%', background: colors[i % colors.length],
+            pointerEvents: 'none',
+          });
+          layer.appendChild(particle);
+          const angle = i * Math.PI * 2 / 16;
+          const distance = 32 + Math.random() * 48;
+          const dx = Math.cos(angle) * distance;
+          const dy = Math.sin(angle) * distance;
+          const animation = particle.animate([
+            { opacity: .95, transform: 'translate(-50%, -50%) scale(.7)' },
+            { opacity: .8, offset: .35, transform: 'translate(' + dx * .55 + 'px, ' + dy * .55 + 'px) scale(1)' },
+            { opacity: 0, transform: 'translate(' + dx + 'px, ' + (dy + 14) + 'px) rotate(90deg) scale(.3)' },
+          ], { duration: 550 + Math.random() * 250, easing: 'ease-out' });
+          active.set(particle, animation);
+          animation.onfinish = () => { active.delete(particle); particle.remove(); };
+        }
+      };
       const onMotionChange = () => { if (reducedMotion.matches) clear(); };
       window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('click', onBackgroundClick, { passive: true });
       reducedMotion.addEventListener('change', onMotionChange);
       destroy.onDestroy(() => {
         window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('click', onBackgroundClick);
         reducedMotion.removeEventListener('change', onMotionChange);
         clear();
       });
