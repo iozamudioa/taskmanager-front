@@ -1,10 +1,9 @@
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper" [class.board-mode]="boardMode" [class.compact-scroll]="compactProgressVisible()" [class.compact-progress-ready]="!boardMode && compactProgressVisible() && showDailyProgress && !isFutureDate && !loading() && !error()">
+    
     <!-- Header -->
-    <header class="dashboard-header">
+    <header class="dashboard-header header-v3" [class.header-compact]="boardMode || compactProgressVisible()">
+        <div class="expanded-header-content">
         <div class="header-top">
-            <div class="header-actions">
-                <button class="btn-logout" (click)="logout()" title="Regresar" aria-label="Regresar">‹</button>
-            </div>
             <div class="header-avatar" (click)="openProfileModal()" title="Editar mi perfil" role="button" tabindex="0"
                 (keydown.enter)="openProfileModal()" (keydown.space)="openProfileModal()">
                 @if (getCurrentUserImage()) {
@@ -14,8 +13,8 @@
                 }
             </div>
             <div class="house-info">
-                <h1 class="house-name">{{ getCurrentHeaderIdentity() }}</h1>
-                <p class="header-date">{{ formatDate(selectedDate()) }} · {{ getCurrentTimeAmPm() }}</p>
+                <h1 class="house-name">{{ currentHouse?.name }} @if (isDevHost) { <small class="dev-label">DEV</small> }</h1>
+                <p class="header-date">{{ getCurrentSessionLabel() }} · {{ getCurrentTimeAmPm() }}</p>
                 @if (isAdmin) {
                 <div class="session-indicator" title="Usuario con sesión activa en esta pantalla">
                     <span class="session-role">{{ getCurrentUserRoleLabel() }}</span>
@@ -37,41 +36,277 @@
                 </div>
                 }
             </div>
+            @if (installAvailable()) {
+            <button type="button" class="header-install" (click)="installApp()" aria-label="Instalar aplicación" title="Instalar aplicación">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg>
+            </button>
+            }
+            @if (isAdmin) {
+            <button type="button" class="btn-logout profile-exit dashboard-focus" [class.focus-active]="membersOnly()" [attr.aria-pressed]="membersOnly()" [disabled]="loading()" (click)="toggleMembersOnly()" [title]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'" [attr.aria-label]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></button>
+            }
+            <button type="button" class="btn-logout profile-exit dashboard-refresh" (click)="loadDashboard()" [disabled]="loading()" title="Recargar actividades" aria-label="Recargar actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+            <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
         </div>
 
         <!-- User filter tabs -->
         <div class="user-tabs">
-            @if (isOwner) {
-            <button class="user-tab" [class.active]="false" (click)="openMembersModal()"
-                title="Gestionar usuarios de la casa">
-                👥
-            </button>
-            }
-            @if (isAdmin) {
-            <button class="user-tab" [class.active]="showTaskSearchPopover()" (click)="toggleTaskSearchPopover()"
-                title="Buscar tarea para clonar">
-                🔎 Buscar tarea
-            </button>
-            }
             @if (isAdmin) {
             <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
-                Todas las tareas
+                Todos
             </button>
-            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+            @for (member of visibleHouseUsers; track trackByHouseUser($index, member)) {
             <button class="user-tab" [class.active]="selectedUserId() === member.userId"
                 (click)="selectUser(member.userId)">
-                @{{ member.user.username }}
+                <span class="member-avatar">{{ member.user.username.slice(0, 1).toUpperCase() }}</span><span>{{ member.user.username }}</span>
             </button>
             }
             }
         </div>
 
+        </div>
+        @if (boardMode || compactProgressVisible()) {
+        <div class="compact-header-content">
+            <button type="button" class="header-avatar" (click)="openProfileModal()" aria-label="Editar perfil">
+                @if (getCurrentUserImage()) { <img [src]="getCurrentUserImage()" alt="" class="header-avatar-image" /> }
+                @else { <span class="header-avatar-fallback">{{ getCurrentUserInitial() }}</span> }
+            </button>
+            <div class="house-info">
+                <h1 class="house-name">{{ currentHouse?.name }} @if (isDevHost) { <small class="dev-label">DEV</small> }</h1>
+                <span class="compact-header-date">{{ compactDateLabel }}</span>
+            </div>
+            @if (isAdmin) {
+            <div class="compact-filter-wrap">
+                <button type="button" class="compact-user-filter" (click)="compactFilterOpen.set(!compactFilterOpen())" [attr.aria-expanded]="compactFilterOpen()" aria-label="Filtrar por integrante">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></svg>
+                    <span>{{ compactFilterLabel }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;flex:0 0 14px"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+            </div>
+            }
+            @if (isAdmin) {
+            <button type="button" class="btn-logout profile-exit dashboard-focus" [class.focus-active]="membersOnly()" [attr.aria-pressed]="membersOnly()" [disabled]="loading()" (click)="toggleMembersOnly()" [title]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'" [attr.aria-label]="membersOnly() ? 'Ver todos los usuarios' : 'Ver solo miembros'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></button>
+            }
+            <button type="button" class="btn-logout profile-exit dashboard-refresh" (click)="loadDashboard()" [disabled]="loading()" title="Recargar actividades" aria-label="Recargar actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+            <button type="button" class="btn-logout profile-exit" (click)="logout()" title="Salir del perfil" aria-label="Salir del perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a2 2 0 0 0-2 2v2m0 10v2a2 2 0 0 0 2 2h7"/></svg></button>
+        </div>
+        }
+        @if ((boardMode || compactProgressVisible()) && showDailyProgress && !isFutureDate && !loading() && !error()) {
+        <progress class="sticky-daily-progress" aria-label="Progreso de actividades" [value]="completedCount" [max]="tasks.length || 1"></progress>
+    }
+        
+    </header>
+
+    <!-- Date nav sticky bar -->
+    @if (canUseDashboardDateNav) {
+    <div class="date-nav-wrapper">
+        <button type="button" class="calendar-month-label" (click)="openDashboardDatePicker()" aria-label="Ir a día"><span>{{ calendarMonthLabel }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+        <div class="week-strip" aria-label="Semana">
+            @if (boardMode) { <button type="button" class="board-week-arrow" aria-label="Ver día anterior" (click)="cancelCalendarTouch(); shiftBoardDay(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button> }
+            <div class="calendar-day-viewport" (touchstart)="onCalendarTouchStart($event)" (touchmove)="onCalendarTouchMove($event)" (touchend)="onCalendarTouchEnd($event)" (touchcancel)="cancelCalendarTouch()">
+            @for (day of calendarRenderDays; track day.key) {
+            <button type="button" [class.active]="day.key === selectedDateInputValue" [attr.aria-pressed]="day.key === selectedDateInputValue" [style.transform]="'translateX(' + calendarOffset() + 'px)'" (click)="selectCalendarStripDay(day.date)"><span>{{ day.label }}</span><strong>{{ day.day }}</strong></button>
+            }
+            </div>
+            @if (boardMode) { <button type="button" class="board-week-arrow" aria-label="Ver día siguiente" (click)="cancelCalendarTouch(); shiftBoardDay(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button> }
+        </div>
+    </div>
+    }
+
+    <!-- Main content -->
+    <main class="dashboard-main">
+        @if (loading()) {
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Cargando tareas...</p>
+        </div>
+        } @else if (error()) {
+        <div class="error">
+            <p>{{ error() }}</p>
+            <button (click)="loadDashboard()">Intentar de nuevo</button>
+        </div>
+        } @else {
+        @if (showDailyProgress && !boardMode) {
+        <section class="daily-progress" [attr.aria-label]="isFutureDate ? 'Actividades programadas' : 'Progreso de actividades'">
+            @if (isFutureDate) {
+            <div><strong>Actividades programadas</strong><span>{{ tasks.length }}</span></div>
+            <small>Planificación del día</small>
+            } @else {
+            <div><strong>{{ isHistoricalDate ? "Resumen del día" : (isAdmin && !selectedUserId() ? "Progreso de hoy" : "Tu progreso") }}</strong><span>{{ completedCount }} de {{ tasks.length }} {{ isHistoricalDate ? "completadas" : "actividades" }}</span></div>
+            <progress [value]="completedCount" [max]="tasks.length || 1"></progress>
+            <small>{{ tasks.length - completedCount }} {{ isHistoricalDate ? "sin completar" : "pendientes" }} @if (!isHistoricalDate) { · {{ getTodayPoints() }} puntos hoy }</small>
+            }
+        </section>
+        }
+        <ng-template #sharedTaskCard let-task>
+                        <div class="task-card" [class.admin-card-menu]="isAdmin" tabindex="0" [class.member-image-preview]="!isAdmin" (click)="isAdmin ? taskActionTarget.set(task) : openTaskInstructions(task)" (keydown.enter)="$event.target === $event.currentTarget && (isAdmin ? taskActionTarget.set(task) : openTaskInstructions(task))" (touchstart)="onTaskSwipeStart($event, task)" (touchmove)="onTaskSwipeMove($event, task)" (touchend)="onTaskSwipeEnd($event, task)" (touchcancel)="cancelTaskSwipe()" [class.task-swiping]="taskSwipeId() === task.id" [style.translate]="taskSwipeId() === task.id ? taskSwipeOffset() + 'px 0' : null" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
+                            [class.has-image]="!!task.image" [class.historical-task]="isHistoricalDate" [class.future-task]="isFutureDate">
+                            <div class="card-visual" [class.no-task-image]="!task.image" [ngStyle]="getTaskBackgroundColor(task)">
+                                @if (task.image) {
+                                <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
+                                    (click)="$event.stopPropagation(); isAdmin ? taskActionTarget.set(task) : openTaskInstructions(task)"
+                                    (keydown.enter)="$event.stopPropagation(); isAdmin ? taskActionTarget.set(task) : openTaskInstructions(task)" tabindex="0" role="button"
+                                    [attr.aria-label]="'Ver imagen de ' + task.title" />
+                                } @else {
+                                <div class="card-color-indicator"></div>
+                                }
+                            </div>
+
+                            <div class="card-content">
+                                <div class="card-header">
+                                    <h4 class="card-title" [class.completed-text]="task.completed">{{ task.title }}</h4>
+                                    
+                                </div>
+
+                                @if (task.description) {
+                                <p class="card-description">{{ task.description }}</p>
+                                }
+
+                                <div class="card-meta">
+                                    <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{ getFormattedTaskTime(task) }}</span>
+                                    @if (!boardMode && shouldShowAssignedUser() && task.assignedTo && task.assignedTo > 0) {
+                                    <span class="meta-item assigned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg> @{{ getAssignedUserLabel(task.assignedTo)
+                                        }}</span>
+                                    }
+                                    @if (task.pointsReward) {
+                                    <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg> {{ task.pointsReward }} pts</span>
+                                    }
+                                @if (task.priority) {
+                                    <span class="meta-item" aria-label="Prioridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></svg> P{{ task.priority }}</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="card-actions" [class.admin-actions]="isAdmin">
+                                @if (isAdmin && isHistoricalDate) {
+                                <button type="button" class="card-action-btn historical-clone" (click)="$event.stopPropagation(); openCloneModal(task)" title="Clonar tarea" aria-label="Clonar tarea">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                                </button>
+                                }
+                                @if (canCompleteTask(task)) {
+                                <button class="card-action-btn btn-complete" [class.completed]="task.completed"
+                                    (click)="$event.stopPropagation(); toggleTaskComplete(task)" [disabled]="isTaskLoading(task.id)"
+                                    title="Marcar como completada">
+                                    @if (isTaskLoading(task.id)) {
+                                    <span class="mini-spinner"></span>
+                                    } @else {
+                                    {{ task.completed ? '✓' : '○' }}
+                                    }
+                                </button>
+                                }
+                            </div>
+
+                            @if (shouldShowTaskProgress(task)) {
+                            <div class="task-progress-wrap" aria-label="Progreso de tiempo de la tarea actual">
+                                <div class="task-progress-track" role="progressbar" aria-valuemin="0"
+                                    aria-valuemax="100" [attr.aria-valuenow]="getTaskProgressPercent(task)">
+                                    <span class="task-progress-fill"
+                                        [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'"
+                                        [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'"
+                                        [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'"
+                                        [style.width.%]="getTaskProgressPercent(task)"></span>
+                                </div>
+                                <span class="task-progress-text">{{ getTaskProgressText(task) }}</span>
+                            </div>
+                            }
+
+                        </div>
+        </ng-template>
+        @if (boardMode) {
+        <section class="family-board" aria-label="Tablero familiar">
+            @for (column of boardColumns; track column.id) {
+            <section class="family-column">
+                <header class="family-column-header">
+                    <div class="family-column-label"><strong>{{ column.name }}</strong><small>{{ boardCompleted(column.tasks) }} de {{ column.tasks.length }} actividades</small></div>
+                    <progress [value]="boardCompleted(column.tasks)" [max]="column.tasks.length || 1"></progress>
+                </header>
+                <div class="family-column-scroll" [id]="'board-column-' + column.id" tabindex="0" [attr.aria-label]="'Actividades de ' + column.name">
+                    @for (task of column.tasks; track task.id) {
+                        <ng-container *ngTemplateOutlet="sharedTaskCard; context: {$implicit: task}"></ng-container>
+                    } @empty { <p class="board-empty">Sin actividades</p> }
+                </div>
+            </section>
+            }
+        </section>
+        } @else {
+        <div class="hourly-list">
+
+            @if (pendingTimeSlots.length === 0) {
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">✓</div>
+                <h3 class="empty-title">Todo despejado</h3>
+                <p class="empty-subtitle">No hay actividades pendientes para esta fecha.</p>
+                @if (isHistoricalDate) {
+                @if (canUseDashboardDateNav) {
+                <button type="button" class="empty-create" (click)="openDashboardDatePicker()">Ir a fecha</button>
+                }
+                } @else if (isAdmin) {
+                <button type="button" class="empty-create" (click)="openCreateModal()">+ Nueva actividad</button>
+                }
+            </div>
+            } @else {
+            <div class="time-slots" [style.--slot-sticky-top.px]="hourHeaderStickyTop">
+
+                @for (slot of pendingTimeSlots; track trackByHour($index, slot)) {
+                <div class="time-slot" [id]="'slot-' + slot.hour" [class.current-hour]="isCurrentHour(slot.hour)"
+                    [class.overdue-hour]="isPastHourWithPendingTasks(slot)">
+                    <div class="time-header">
+                        <span class="time-badge" [class.active]="isCurrentHour(slot.hour)"
+                            [class.overdue]="isPastHourWithPendingTasks(slot)">{{ slot.time }}</span>
+                        @if (isCurrentHour(slot.hour)) { <span class="now-dot"></span> }
+                        <span class="task-count">{{ slot.tasks.length }} tarea(s)</span>
+                    </div>
+
+                    <div class="tasks-in-slot">
+                        @for (task of slot.tasks; track trackByTask($index, task)) {
+                        <ng-container *ngTemplateOutlet="sharedTaskCard; context: {$implicit: task}"></ng-container>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+        }
+        }
+    </main>
+
+    @if (isAdmin && !boardMode) {
+        <div class="user-tabs mobile-user-tabs">
+            @if (isAdmin) {
+            <button class="user-tab" [class.active]="!selectedUserId()" (click)="selectUser(null)">
+                Todos
+            </button>
+            @for (member of visibleHouseUsers; track trackByHouseUser($index, member)) {
+            <button class="user-tab" [class.active]="selectedUserId() === member.userId"
+                (click)="selectUser(member.userId)">
+                <span>{{ member.user.username }}</span>
+            </button>
+            }
+            }
+        </div>
+    }
+    <nav class="bottom-nav" aria-label="Acciones principales">
+        @if (isOwner) {
+        <button type="button" (click)="openMembersModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a7 7 0 0 1 14 0v3 M17 4a4 4 0 0 1 0 8 M18 15a5 5 0 0 1 4 5"/></svg><span>Familia</span></button>
+        }
+        @if (canUseDashboardDateNav) {
+        <button type="button" (click)="goToToday(); scrollToTop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>Hoy</span></button>
+        }
+        @if (isAdmin) {
+        <button type="button" (click)="toggleTaskSearchPopover()" [attr.aria-expanded]="showTaskSearchPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar</span></button>
+        }
+        @if (isAdmin) {
+        <button type="button" class="nav-create" (click)="openCreateModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg><span>Crear</span></button>
+        }
+    </nav>
+
         @if (isAdmin && showTaskSearchPopover()) {
-        <div class="task-search-popover" (click)="$event.stopPropagation()">
+        <div class="action-dialog-backdrop" (click)="toggleTaskSearchPopover()">
+        <section class="action-dialog task-search-dialog" role="dialog" aria-modal="true" aria-label="Buscar actividad" (click)="$event.stopPropagation()">
+            <div class="action-dialog-heading"><h2>Buscar actividad</h2><button type="button" aria-label="Cerrar" (click)="toggleTaskSearchPopover()">×</button></div>
             <div class="task-search-popover-header">
                 <input #taskSearchInput class="task-search-input" type="text" placeholder="Buscar tarea por título..."
-                    [(ngModel)]="taskSearchQuery" (ngModelChange)="onTaskSearchInput()" autocomplete="off" />
-                <button type="button" class="task-search-close" (click)="toggleTaskSearchPopover()">×</button>
+                    [(ngModel)]="taskSearchQuery" (ngModelChange)="onTaskSearchInput()" autocomplete="off" autocorrect="off" spellcheck="false" />
+                
             </div>
 
             @if (!hasTaskSearchMinLength()) {
@@ -100,194 +335,80 @@
                 }
             </div>
             }
+        </section>
         </div>
         }
-    </header>
-
-    <!-- Date nav sticky bar -->
-    @if (canUseDashboardDateNav) {
-    <div class="date-nav-wrapper" [style.top.px]="headerHeight()"
-        [class.date-nav-wrapper--hidden]="hideDateNavWhileScrolling()">
-        <section class="dashboard-date-nav" aria-label="Navegación por fecha">
-            <button class="date-nav-btn" type="button" (click)="goToPreviousDate()" aria-label="Ver día anterior">
-                ‹
-            </button>
-
-            <div class="date-nav-center">
-                <button class="date-nav-value" type="button" (click)="openDashboardDatePicker()"
-                    aria-label="Elegir una fecha específica">
-                    {{ selectedDateTitle }}
-                </button>
-                <input #dashboardDateInput class="date-picker-input" type="date" [value]="selectedDateInputValue"
-                    (change)="onDashboardDateSelected($event)" aria-label="Seleccionar fecha del dashboard" />
+    @if (dashboardCalendarOpen()) {
+    <div class="action-dialog-backdrop" (click)="dashboardCalendarOpen.set(false)">
+        <section class="action-dialog dashboard-calendar-dialog" role="dialog" aria-modal="true" aria-label="Elegir fecha" (click)="$event.stopPropagation()">
+            <div class="action-dialog-heading"><h2>Elegir fecha</h2><button type="button" aria-label="Cerrar" (click)="dashboardCalendarOpen.set(false)">×</button></div>
+            <div class="calendar-month-nav">
+                <button type="button" aria-label="Mes anterior" (click)="shiftDashboardCalendarMonth(-1)"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+                <strong>{{ dashboardCalendarTitle }}</strong>
+                <button type="button" aria-label="Mes siguiente" (click)="shiftDashboardCalendarMonth(1)"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
-
-            <button class="date-nav-today-btn" type="button" (click)="goToToday()"
-                [class.active]="selectedDateInputValue === todayInputValue"
-                [disabled]="selectedDateInputValue === todayInputValue" aria-label="Ir a hoy">
-                Hoy
-            </button>
-
-            <button class="date-nav-btn" type="button" (click)="goToNextDate()" aria-label="Ver día siguiente">
-                ›
-            </button>
+            <div class="calendar-month-grid">
+                @for (label of ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; track label) { <span class="calendar-weekday">{{ label }}</span> }
+                @for (day of dashboardCalendarDays; track day.key) {
+                    <button type="button" [class.outside]="day.outside" [class.today]="day.today" [class.selected]="day.key === selectedDateInputValue" [attr.aria-label]="day.key" [attr.aria-pressed]="day.key === selectedDateInputValue" (click)="chooseDashboardCalendarDate(day.date)">{{ day.day }}</button>
+                }
+            </div>
+            <button type="button" class="calendar-today-button" (click)="dashboardCalendarOpen.set(false); goToToday()">Ir a hoy</button>
         </section>
     </div>
     }
-
-    <!-- Main content -->
-    <main class="dashboard-main">
-        @if (loading()) {
-        <div class="loading">
-            <div class="spinner"></div>
-            <p>Cargando tareas...</p>
-        </div>
-        } @else if (error()) {
-        <div class="error">
-            <p>{{ error() }}</p>
-            <button (click)="loadDashboard()">Intentar de nuevo</button>
-        </div>
-        } @else {
-        <div class="hourly-list">
-
-            @if (tasks.length === 0) {
-            <div class="empty-state">
-                <div class="empty-icon">📅</div>
-                <h3 class="empty-title">Sin tareas</h3>
-                <p class="empty-subtitle">No hay tareas programadas para esta fecha.</p>
-            </div>
-            } @else {
-            <div class="time-slots" [style.--slot-sticky-top.px]="hourHeaderStickyTop">
-                @if (showAllCompletedMessage()) {
-                <div class="all-completed-banner" role="status" aria-live="polite">
-                    <span class="all-completed-icon">🎉</span>
-                    <span class="all-completed-text">{{ getAllCompletedMessage() }}</span>
-                </div>
-                }
-                @for (slot of timeSlots; track trackByHour($index, slot)) {
-                <div class="time-slot" [id]="'slot-' + slot.hour" [class.current-hour]="isCurrentHour(slot.hour)"
-                    [class.overdue-hour]="isPastHourWithPendingTasks(slot)">
-                    <div class="time-header">
-                        <span class="time-badge" [class.active]="isCurrentHour(slot.hour)"
-                            [class.overdue]="isPastHourWithPendingTasks(slot)">{{ slot.time }}</span>
-                        @if (isCurrentHour(slot.hour)) { <span class="now-dot"></span> }
-                        <span class="task-count">{{ slot.tasks.length }} tarea(s)</span>
-                    </div>
-
-                    <div class="tasks-in-slot">
-                        @for (task of slot.tasks; track trackByTask($index, task)) {
-                        <div class="task-card" [attr.id]="'task-' + task.id" [class.completed]="task.completed"
-                            [class.has-image]="!!task.image">
-                            <div class="card-visual" [ngStyle]="getTaskBackgroundColor(task)">
-                                @if (task.image) {
-                                <img [src]="task.image" [alt]="task.title" class="card-image card-image-clickable"
-                                    (click)="openTaskImagePreview(task.image!)"
-                                    (keydown.enter)="openTaskImagePreview(task.image!)" tabindex="0" role="button"
-                                    [attr.aria-label]="'Ver imagen de ' + task.title" />
-                                } @else {
-                                <div class="card-color-indicator"></div>
-                                }
-                            </div>
-
-                            <div class="card-content">
-                                <div class="card-header">
-                                    <h4 class="card-title" [class.completed-text]="task.completed">{{ task.title }}</h4>
-                                    @if (task.priority) {
-                                    <span class="priority-badge" [class]="'priority-' + task.priority">P{{ task.priority
-                                        }}</span>
-                                    }
-                                </div>
-
-                                @if (task.description) {
-                                <p class="card-description">{{ task.description }}</p>
-                                }
-
-                                <div class="card-meta">
-                                    <span class="meta-item">⏰ {{ getFormattedTaskTime(task) }}</span>
-                                    @if (shouldShowAssignedUser() && task.assignedTo && task.assignedTo > 0) {
-                                    <span class="meta-item assigned">👤 @{{ getAssignedUserLabel(task.assignedTo)
-                                        }}</span>
-                                    }
-                                    @if (task.pointsReward) {
-                                    <span class="meta-item">⭐ {{ task.pointsReward }}pts</span>
-                                    }
-                                </div>
-                            </div>
-
-                            <div class="card-actions">
-                                @if (isAdmin) {
-                                <button class="card-action-btn btn-edit" (click)="openEditModal(task)"
-                                    title="Editar tarea">
-                                    ✏️
-                                </button>
-                                <button class="card-action-btn btn-clone" (click)="openCloneModal(task)"
-                                    title="Clonar tarea">
-                                    ⧉
-                                </button>
-                                <button class="card-action-btn btn-delete" (click)="deleteTask(task)"
-                                    [disabled]="isTaskDeleting(task.taskId)" title="Eliminar tarea">
-                                    @if (isTaskDeleting(task.taskId)) {
-                                    <span class="mini-spinner"></span>
-                                    } @else {
-                                    🗑
-                                    }
-                                </button>
-                                }
-                                @if (canCompleteTask(task)) {
-                                <button class="card-action-btn btn-complete" [class.completed]="task.completed"
-                                    (click)="toggleTaskComplete(task)" [disabled]="isTaskLoading(task.id)"
-                                    title="Marcar como completada">
-                                    @if (isTaskLoading(task.id)) {
-                                    <span class="mini-spinner"></span>
-                                    } @else {
-                                    {{ task.completed ? '✓' : '○' }}
-                                    }
-                                </button>
-                                }
-                            </div>
-
-                            @if (shouldShowTaskProgress(task)) {
-                            <div class="task-progress-wrap" aria-label="Progreso de tiempo de la tarea actual">
-                                <div class="task-progress-track" role="progressbar" aria-valuemin="0"
-                                    aria-valuemax="100" [attr.aria-valuenow]="getTaskProgressPercent(task)">
-                                    <span class="task-progress-fill"
-                                        [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'"
-                                        [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'"
-                                        [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'"
-                                        [style.width.%]="getTaskProgressPercent(task)"></span>
-                                </div>
-                                <span class="task-progress-text">{{ getTaskProgressText(task) }}</span>
-                            </div>
-                            }
-
-                        </div>
-                        }
-                    </div>
-                </div>
-                }
-            </div>
+    @if (isAdmin && compactFilterOpen()) {
+    <div class="action-dialog-backdrop" (click)="compactFilterOpen.set(false)">
+        <section class="action-dialog" role="dialog" aria-modal="true" aria-label="Filtrar actividades" (click)="$event.stopPropagation()">
+            <div class="action-dialog-heading"><h2>Filtrar actividades</h2><button type="button" aria-label="Cerrar" (click)="compactFilterOpen.set(false)">×</button></div>
+            <button type="button" class="action-dialog-option" [class.active]="selectedUserId() === null" (click)="compactFilterOpen.set(false); selectUser(null)"><span class="member-avatar">T</span>Todos @if (selectedUserId() === null) { <b>✓</b> }</button>
+            @for (member of visibleHouseUsers; track trackByHouseUser($index, member)) {
+            <button type="button" class="action-dialog-option" [class.active]="selectedUserId() === member.userId" (click)="compactFilterOpen.set(false); selectUser(member.userId)"><span class="member-avatar">{{ member.user.username.slice(0,1).toUpperCase() }}</span>{{ member.user.username }} @if (selectedUserId() === member.userId) { <b>✓</b> }</button>
             }
-        </div>
-        }
-    </main>
-
-    @if (isAtScrollTop()) {
-    <button class="fab-scroll-top" [class.fab-scroll-top--single]="!isAdmin" (click)="scrollToCurrentHour()"
-        title="Ir a la hora actual">
-        🕒
-    </button>
-    } @else {
-    <button class="fab-scroll-top" [class.fab-scroll-top--single]="!isAdmin" (click)="scrollToTop()"
-        title="Ir hacia arriba">
-        ↑
-    </button>
+        </section>
+    </div>
     }
+    <ng-template #taskDetailHeader let-task>
+<div class="task-detail-title"><span class="task-detail-accent" [style.background]="task.color || '#ede9fe'"></span><div><h2 [class.title-completed]="task.completed" [class.title-overdue]="!task.completed && (isHistoricalDate || (shouldShowTaskProgress(task) && getTaskProgressPercent(task) >= 100))" [class.title-scheduled]="!task.completed && isFutureDate">{{ task.title }}</h2>@if (isAdmin && task.assignedTo) { <small class="task-detail-assignee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg> @{{ getAssignedUserLabel(task.assignedTo) }}</small> }</div></div>
+    <div class="task-detail-state" [class.state-completed]="task.completed" [class.state-overdue]="!task.completed && (isHistoricalDate || (shouldShowTaskProgress(task) && getTaskProgressPercent(task) >= 100))" [class.state-scheduled]="!task.completed && isFutureDate">
+        @if (task.completed) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg> Completada }
+        @else if (isFutureDate) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg> Programada }
+        @else if (isHistoricalDate || (shouldShowTaskProgress(task) && getTaskProgressPercent(task) >= 100)) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg> {{ isHistoricalDate ? 'Sin completar' : 'Vencida' }} }
+        @else { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pendiente }
+    </div>
+    <div class="task-detail-meta">
+        <div aria-label="Horario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong>{{ getFormattedTaskTime(task) }}</strong></div>
+        <div aria-label="Duración"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4M9 2h6M12 2v4M18 6l2-2"/></svg><strong>{{ task.durationMinutes ?? 0 }} min</strong></div>
+        <div aria-label="Recompensa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg><strong>{{ task.pointsReward ?? 0 }} pts</strong></div>
+        @if (task.priority) { <div aria-label="Prioridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></svg><strong>P{{ task.priority }}</strong></div> }
+    </div>
 
-    <!-- Floating action button to create task -->
-    @if (isAdmin) {
-    <button class="fab-create-task" (click)="openCreateModal()" title="Crear nueva tarea">
-        ➕
-    </button>
+    @if (shouldShowTaskProgress(task)) {
+        
+        <div class="task-progress-track detail-header-progress"><span class="task-progress-fill" [class.task-progress-fill--green]="getTaskProgressColorClass(task) === 'task-progress-fill--green'" [class.task-progress-fill--yellow]="getTaskProgressColorClass(task) === 'task-progress-fill--yellow'" [class.task-progress-fill--red]="getTaskProgressColorClass(task) === 'task-progress-fill--red'" [style.width.%]="getTaskProgressPercent(task)"></span></div>
+    }
+</ng-template>
+<ng-template #taskDetailInfo let-task>
+    @if (task.image) { <img class="task-detail-image" [src]="task.image" [alt]="task.title" /> }
+    @if (task.description?.trim()) { <h3>Descripción</h3><div class="member-instructions-description">{{ task.description }}</div> }
+</ng-template>
+
+@if (taskActionTarget(); as task) {
+    <div class="action-dialog-backdrop" (click)="taskActionTarget.set(null)">
+        <section class="action-dialog task-detail-dialog" role="dialog" aria-modal="true" [attr.aria-label]="task.title" (click)="$event.stopPropagation()">
+            <div class="task-detail-fixed-header"><ng-container *ngTemplateOutlet="taskDetailHeader; context: {$implicit: task}"></ng-container><button class="task-detail-close" type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
+            <div class="task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
+            <footer class="task-detail-actions">
+            @if (!isHistoricalDate) {
+            <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openEditModal(task)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8l-5-5L4 14z"/></svg>Editar</button>
+            }
+            <button type="button" class="action-dialog-option" (click)="taskActionTarget.set(null); openCloneModal(task)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Clonar</button>
+            @if (!isHistoricalDate) {
+            <button type="button" class="action-dialog-option danger" [disabled]="isTaskDeleting(task.taskId)" (click)="taskActionTarget.set(null); deleteTask(task)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>Eliminar</button>
+            }
+            </footer>
+        </section>
+    </div>
     }
 
     @if (showScreenFireworks()) {
@@ -334,7 +455,7 @@
                 <button class="modal-close" (click)="closeProfileModal()">×</button>
             </div>
 
-            <form class="modal-form" (ngSubmit)="saveProfile()">
+            <form class="modal-form" (ngSubmit)="saveProfile()" autocomplete="off" >
                 <div class="field profile-image-block">
                     <label class="label">Foto de perfil</label>
 
@@ -375,7 +496,7 @@
                 <div class="field">
                     <label class="label" for="profileName">Nombre *</label>
                     <input id="profileName" class="input" type="text" [(ngModel)]="profileForm.name" name="profileName"
-                        required autocomplete="off" />
+                        required autocomplete="off" autocorrect="off" spellcheck="false" />
                 </div>
 
                 @if (profileError()) {
@@ -419,9 +540,9 @@
                                 [type]="showProfilePinCurrent ? 'tel' : 'password'" [value]="profilePinCurrent"
                                 (input)="updateProfilePinCurrent(($any($event.target)).value)"
                                 (keydown.enter)="onProfilePinEnter()" inputmode="numeric" pattern="[0-9]*"
-                                autocomplete="one-time-code" [attr.maxlength]="pinSlotCount"
+                                [attr.maxlength]="pinSlotCount"
                                 [disabled]="profilePinSubmitting() || profilePinMode() !== 'validate'"
-                                [attr.enterkeyhint]="profilePinMode() === 'validate' ? 'next' : 'done'" />
+                                [attr.enterkeyhint]="profilePinMode() === 'validate' ? 'next' : 'done'" autocomplete="new-password" autocorrect="off" spellcheck="false" />
 
                             <div class="profile-pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                                 @for (slot of getProfilePinSlots(profilePinCurrent); track $index) {
@@ -460,8 +581,8 @@
                                 [type]="showProfilePinNew ? 'tel' : 'password'" [value]="profilePinNew"
                                 (input)="updateProfilePinNew(($any($event.target)).value)"
                                 (keydown.enter)="onProfilePinEnter()" inputmode="numeric" pattern="[0-9]*"
-                                autocomplete="one-time-code" [attr.maxlength]="pinSlotCount"
-                                [disabled]="profilePinSubmitting()" enterkeyhint="next" />
+                                [attr.maxlength]="pinSlotCount"
+                                [disabled]="profilePinSubmitting()" enterkeyhint="next" autocomplete="new-password" autocorrect="off" spellcheck="false" />
 
                             <div class="profile-pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                                 @for (slot of getProfilePinSlots(profilePinNew); track $index) {
@@ -498,8 +619,8 @@
                                 [type]="showProfilePinConfirm ? 'tel' : 'password'" [value]="profilePinConfirm"
                                 (input)="updateProfilePinConfirm(($any($event.target)).value)"
                                 (keydown.enter)="onProfilePinEnter()" inputmode="numeric" pattern="[0-9]*"
-                                autocomplete="one-time-code" [attr.maxlength]="pinSlotCount"
-                                [disabled]="profilePinSubmitting()" enterkeyhint="done" />
+                                [attr.maxlength]="pinSlotCount"
+                                [disabled]="profilePinSubmitting()" enterkeyhint="done" autocomplete="new-password" autocorrect="off" spellcheck="false" />
 
                             <div class="profile-pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                                 @for (slot of getProfilePinSlots(profilePinConfirm); track $index) {
@@ -547,7 +668,7 @@
     <div class="modal-backdrop" (click)="closeMembersModal()">
         <div class="modal-content members-modal" (click)="$event.stopPropagation()">
             <div class="modal-header">
-                <h2 class="modal-title">Gestionar Usuarios</h2>
+                <h2 class="modal-title">Administrar Familia</h2>
                 <button class="modal-close" (click)="closeMembersModal()">×</button>
             </div>
 
@@ -601,8 +722,7 @@
                     <h3 class="section-title">Agregar Usuario Existente</h3>
                     <div class="search-box">
                         <input type="text" class="search-input" placeholder="Buscar por nombre o email..."
-                            [(ngModel)]="searchQuery" (ngModelChange)="searchUsersToAdd()" name="searchQuery"
-                            autocomplete="off" />
+                            [(ngModel)]="searchQuery" (ngModelChange)="searchUsersToAdd()" name="searchQuery" autocomplete="off" autocorrect="off" spellcheck="false" />
                         @if (searching()) {
                         <span class="search-spinner">🔍</span>
                         }
@@ -654,19 +774,19 @@
                     <div class="form-group">
                         <label class="form-label" for="new-user-name">Nombre Completo *</label>
                         <input id="new-user-name" class="form-input" type="text" placeholder="Ej. Juan Pérez"
-                            [(ngModel)]="newUserForm().name" name="newUserName" />
+                            [(ngModel)]="newUserForm().name" name="newUserName" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="new-user-email">Email *</label>
                         <input id="new-user-email" class="form-input" type="email" placeholder="ejemplo@correo.com"
-                            [(ngModel)]="newUserForm().email" name="newUserEmail" />
+                            [(ngModel)]="newUserForm().email" name="newUserEmail" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="new-user-username">Nombre de Usuario *</label>
                         <input id="new-user-username" class="form-input" type="text" placeholder="usuario123"
-                            [(ngModel)]="newUserForm().username" name="newUserUsername" />
+                            [(ngModel)]="newUserForm().username" name="newUserUsername" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
                     <div class="form-group">
@@ -705,39 +825,84 @@
 
     <!-- Create task modal -->
     @if (showCreateModal()) {
-    <div class="modal-backdrop" (click)="closeCreateModal()">
-        <div class="modal-content task-modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-backdrop task-editor-backdrop" (click)="closeCreateModal()">
+        <div class="modal-content task-modal-content" role="dialog" aria-modal="true" aria-label="Editor de actividad" (click)="$event.stopPropagation()">
             <div class="modal-header">
                 <h2 class="modal-title">{{ isEditingTask() ? 'Editar tarea' : (cloningTask() ? 'Clonar tarea' : 'Nueva
                     tarea') }}</h2>
                 <button class="modal-close" (click)="closeCreateModal()">×</button>
             </div>
 
-            <form class="modal-form task-modal-form" (ngSubmit)="submitTask()">
+            <form class="modal-form task-modal-form" (ngSubmit)="submitTask()" autocomplete="off" >
                 <div class="task-modal-body-scroll">
                     <div class="field">
                         <label class="label" for="title">Título *</label>
                         <input id="title" class="input" type="text" placeholder="Ej. Lavar los platos"
-                            [(ngModel)]="taskForm.title" name="title" required autocomplete="off" #titleInput />
+                            [(ngModel)]="taskForm.title" name="activityTitle" required autocapitalize="sentences" inputmode="text" #titleInput autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
+                    @if (isAdmin) {
                     <div class="field">
-                        <label class="label" for="description">Descripción</label>
-                        <textarea id="description" class="input textarea" placeholder="Detalles adicionales..."
-                            [(ngModel)]="taskForm.description" name="description" rows="3"></textarea>
+                        <label class="label" for="userId">Asignar a</label>
+                        <select class="input" id="userId" [(ngModel)]="taskForm.userId" name="userId">
+                            <option [value]="0">Sin asignar</option>
+                            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
+                            <option [value]="member.userId">@{{ member.user.username }}</option>
+                            }
+                        </select>
+                    </div>
+                    }
+
+                    <div class="field">
+                        <label class="label">Fechas de actividad</label>
+                        <details #rangePanel class="task-range" (toggle)="rangePanel.open && openRangeCalendar()">
+                            <summary>
+                                <span><small>Inicio</small><strong>{{ taskForm.startDate | date:'dd/MM/yyyy':'UTC' }}</strong></span>
+                                <span class="range-arrow" aria-hidden="true">→</span>
+                                <span><small>Fin</small><strong>{{ taskForm.endDate | date:'dd/MM/yyyy':'UTC' }}</strong></span>
+                                <span aria-hidden="true">▾</span>
+                            </summary>
+                            <div class="range-calendar">
+                                <div class="range-month">
+                                    <button type="button" aria-label="Mes anterior" [disabled]="!canMoveRangeMonthBack" (click)="moveRangeMonth(-1)">‹</button>
+                                    <strong>{{ rangeMonthLabel }}</strong>
+                                    <button type="button" aria-label="Mes siguiente" (click)="moveRangeMonth(1)">›</button>
+                                </div>
+                                <p>{{ rangePickingEnd ? 'Selecciona la fecha de fin' : 'Selecciona la fecha de inicio' }}</p>
+                                <div class="range-grid">
+                                    @for (weekday of ['D','L','M','M','J','V','S']; track $index) { <small>{{ weekday }}</small> }
+                                    @for (day of rangeCalendarDays; track $index) {
+                                        @if (day) {
+                                            <button type="button" [disabled]="day < getMinTaskStartDate()"
+                                                [class.range-edge]="day === taskForm.startDate || day === taskForm.endDate"
+                                                [class.range-between]="day > (taskForm.startDate || '') && day < (taskForm.endDate || '')"
+                                                [attr.aria-label]="day" (click)="selectRangeDay(day, rangePanel)">{{ +day.slice(-2) }}</button>
+                                        } @else { <span></span> }
+                                    }
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <div class="field-row">
                         <div class="field">
-                            <label class="label" for="startDate">Fecha inicio</label>
-                            <input id="startDate" class="input" type="date" [(ngModel)]="taskForm.startDate"
-                                name="startDate" [min]="getMinTaskStartDate()" (ngModelChange)="onDateRangeChanged()" />
+                            <label class="label" for="startTime">Hora de inicio</label>
+                            <input id="startTime" class="input" type="time" [(ngModel)]="taskForm.startTime"
+                                name="startTime" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
                         <div class="field">
-                            <label class="label" for="endDate">Fecha fin</label>
-                            <input id="endDate" class="input" type="date" [(ngModel)]="taskForm.endDate" name="endDate"
-                                [min]="getMinTaskEndDate()" (ngModelChange)="onDateRangeChanged()" />
+                            <label class="label" for="durationMinutes">Duración (min)</label>
+                            <input id="durationMinutes" class="input" type="number" min="1" max="480"
+                                [(ngModel)]="taskForm.durationMinutes" name="durationMinutes" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
+                    </div>
+
+                    <details class="task-advanced">
+                        <summary>Más opciones <span>Recurrencia, puntos, imagen y color</span></summary>
+                    <div class="field">
+                        <label class="label" for="description">Descripción</label>
+                        <textarea id="description" class="input textarea" placeholder="Detalles adicionales..."
+                            [(ngModel)]="taskForm.description" name="description" rows="3" autocomplete="off" autocorrect="off" spellcheck="false" ></textarea>
                     </div>
 
                     <div class="field">
@@ -756,19 +921,6 @@
 
                     <div class="field-row">
                         <div class="field">
-                            <label class="label" for="startTime">Hora de inicio</label>
-                            <input id="startTime" class="input" type="time" [(ngModel)]="taskForm.startTime"
-                                name="startTime" />
-                        </div>
-                        <div class="field">
-                            <label class="label" for="durationMinutes">Duración (min)</label>
-                            <input id="durationMinutes" class="input" type="number" min="1" max="480"
-                                [(ngModel)]="taskForm.durationMinutes" name="durationMinutes" />
-                        </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
                             <label class="label" for="priority">Prioridad</label>
                             <select class="input" id="priority" [(ngModel)]="taskForm.priority" name="priority">
                                 <option [value]="1">Alta (1)</option>
@@ -779,7 +931,7 @@
                         <div class="field">
                             <label class="label" for="pointsReward">Puntos</label>
                             <input id="pointsReward" class="input" type="number" min="0"
-                                [(ngModel)]="taskForm.pointsReward" name="pointsReward" />
+                                [(ngModel)]="taskForm.pointsReward" name="pointsReward" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
                     </div>
 
@@ -793,7 +945,7 @@
                             }
                             <button type="button" class="color-custom-btn"
                                 [class.selected]="!colors.includes(taskForm.color || '')"
-                                [style.borderColor]="taskForm.color" [style.color]="taskForm.color"
+                                [style.borderColor]="taskForm.color" 
                                 [colorPicker]="taskForm.color || '#ede9fe'"
                                 (colorPickerChange)="onCustomTaskColorChanged($event)"
                                 (colorPickerSelect)="onCustomTaskColorAccepted($event)"
@@ -804,7 +956,7 @@
                                 [cpCancelButtonText]="'Cancelar'" [cpOKButtonClass]="'tm-color-ok-btn'"
                                 [cpCancelButtonClass]="'tm-color-cancel-btn'" [cpCloseClickOutside]="true"
                                 [cpUseRootViewContainer]="true">
-                                🎨 Custom color
+                                Color personalizado
                             </button>
                         </div>
                         <div class="selected-color-preview">
@@ -847,17 +999,7 @@
                         }
                     </div>
 
-                    @if (isAdmin) {
-                    <div class="field">
-                        <label class="label" for="userId">Asignar a</label>
-                        <select class="input" id="userId" [(ngModel)]="taskForm.userId" name="userId">
-                            <option [value]="0">Sin asignar</option>
-                            @for (member of houseUsers(); track trackByHouseUser($index, member)) {
-                            <option [value]="member.userId">@{{ member.user.username }}</option>
-                            }
-                        </select>
-                    </div>
-                    }
+</details>
 
                     @if (createTaskError()) {
                     <p class="error-msg">{{ createTaskError() }}</p>
@@ -872,7 +1014,7 @@
                         <span class="spinner"></span> {{ isEditingTask() ? 'Guardando...' : (cloningTask() ?
                         'Clonando...' : 'Creando...') }}
                         } @else {
-                        {{ isEditingTask() ? 'Guardar cambios ✏️' : (cloningTask() ? 'Crear copia 📄' : 'Crear tarea ➕')
+                        {{ isEditingTask() ? 'Guardar cambios' : (cloningTask() ? 'Crear copia' : 'Crear actividad')
                         }}
                         }
                     </button>
@@ -883,10 +1025,17 @@
     }
 </div>
 
-@if (taskImagePreview()) {
-<div class="task-image-overlay" (click)="closeTaskImagePreview()" role="dialog" aria-modal="true"
-    aria-label="Vista previa de imagen">
-    <button class="task-image-close-btn" (click)="closeTaskImagePreview()" aria-label="Cerrar">✕</button>
-    <img class="task-image-full" [src]="taskImagePreview()" alt="Vista previa" (click)="$event.stopPropagation()" />
+@if (taskInstructions(); as task) {
+<div class="member-instructions-overlay" (click)="closeTaskInstructions()" role="dialog" aria-modal="true" [attr.aria-label]="task.title">
+  <section class="member-instructions-dialog" (click)="$event.stopPropagation()">
+    <div class="task-detail-fixed-header"><ng-container *ngTemplateOutlet="taskDetailHeader; context: {$implicit: task}"></ng-container><button class="task-detail-close" type="button" (click)="closeTaskInstructions()" aria-label="Cerrar">×</button></div>
+    <div class="member-instructions-body task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
+    <footer>
+      <button type="button" class="instructions-dismiss" (click)="closeTaskInstructions()">¡Entendido!</button>
+      @if (!task.completed && canCompleteTask(task)) {
+        <button type="button" class="instructions-complete" [disabled]="isTaskLoading(task.id)" (click)="toggleTaskComplete(task)">{{ isTaskLoading(task.id) ? 'Guardando…' : '✓ Completada' }}</button>
+      }
+    </footer>
+  </section>
 </div>
 }

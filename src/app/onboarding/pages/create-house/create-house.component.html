@@ -9,11 +9,11 @@
         }
     </div>
 
-    <form class="form" (ngSubmit)="submit()">
+    <form class="form" (ngSubmit)="submit()" autocomplete="off" >
         <div class="field">
             <label class="label" for="houseName">Nombre de la casa</label>
             <input id="houseName" class="input" type="text" placeholder="Ej. Casa Familia García"
-                [(ngModel)]="houseName" name="houseName" required autocomplete="off" />
+                [(ngModel)]="houseName" name="houseName" required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
 
         @if (error()) {

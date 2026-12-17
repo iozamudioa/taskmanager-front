@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
 import { catchError, firstValueFrom, of } from 'rxjs';
-import { HouseMemberResponse, ROLE_ADMIN, ROLE_OWNER, roleName } from '../../core/models/house.model';
+import { HouseMemberResponse, ROLE_ADMIN, ROLE_OWNER, ROLE_MEMBER, roleName } from '../../core/models/house.model';
 import { DashboardResponse, DashboardTaskInstanceResponse } from '../../core/models/task-instance.model';
 import { CreateTaskRequest, RECURRENCE_DAYS, RecurrenceDay, TaskResponse, UpdateTaskRequest } from '../../core/models/task.model';
 import { CreateUserRequest, UpdateUserRequest } from '../../core/models/user.model';
@@ -37,16 +37,40 @@ type ProfilePinContext = 'change' | 'reauth';
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
+        '(window:beforeinstallprompt)': 'onInstallPrompt($event)',
+        '(window:appinstalled)': 'onAppInstalled()',
         '(window:keydown.escape)': 'onEscapeKey()',
         '(window:popstate)': 'onNavigationGesture($event)',
         '(window:mousemove)': 'onUserActivity()',
         '(window:keydown)': 'onUserActivity()',
-        '(window:click)': 'onUserActivity()',
+        '(window:click)': 'onUserActivity(); closeTaskMenus($event)',
         '(window:scroll)': 'onWindowScroll()',
         '(window:touchstart)': 'onUserActivity()',
     },
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+    installAvailable = signal(false);
+    private installPrompt: (Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
+
+    onInstallPrompt(event: Event): void {
+        event.preventDefault();
+        this.installPrompt = event as typeof this.installPrompt;
+        this.installAvailable.set(!window.matchMedia('(display-mode: standalone)').matches);
+    }
+
+    async installApp(): Promise<void> {
+        if (!this.installPrompt) return;
+        const prompt = this.installPrompt;
+        await prompt.prompt();
+        await prompt.userChoice;
+        this.onAppInstalled();
+    }
+
+    onAppInstalled(): void {
+        this.installPrompt = null;
+        this.installAvailable.set(false);
+    }
+
     private state = inject(AppStateService);
     private router = inject(Router);
     private api = inject(ApiService);
@@ -54,6 +78,34 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     dashboard = signal<DashboardResponse | null>(null);
     members = signal<HouseMemberResponse[]>(this.state.houseMembers());
     houseUsers = signal<HouseUserResponse[]>([]);
+    membersOnly = signal(false);
+    private get membersOnlyStorageKey(): string | null {
+        const houseId = this.currentHouse?.id;
+        const userId = this.currentUser?.id;
+        return houseId != null && userId != null ? `taskmanager:members-only:${houseId}:${userId}` : null;
+    }
+    private restoreMembersOnly(): void {
+        const key = this.membersOnlyStorageKey;
+        this.membersOnly.set(false);
+        if (!this.isAdmin || !key || typeof window === 'undefined') return;
+        try { this.membersOnly.set(window.localStorage.getItem(key) === 'true'); } catch { /* Storage unavailable. */ }
+    }
+    private persistMembersOnly(): void {
+        const key = this.membersOnlyStorageKey;
+        if (!key || typeof window === 'undefined') return;
+        try { window.localStorage.setItem(key, String(this.membersOnly())); } catch { /* Keep the in-memory preference. */ }
+    }
+    get visibleHouseUsers(): HouseUserResponse[] {
+        return this.isAdmin && this.membersOnly() ? this.houseUsers().filter(member => member.roleId === ROLE_MEMBER) : this.houseUsers();
+    }
+    toggleMembersOnly(): void {
+        if (!this.isAdmin || this.loading()) return;
+        this.membersOnly.update(value => !value);
+        this.persistMembersOnly();
+        const selected = this.selectedUserId();
+        if (selected !== null && !this.visibleHouseUsers.some(member => member.userId === selected)) this.selectedUserId.set(null);
+        this.loadDashboard(true);
+    }
     loading = signal(false);
     error = signal('');
     sessionPoints = signal<DashboardPointsResponse | null>(null);
@@ -65,6 +117,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     screenFireworks = signal<FireworkParticle[]>([]);
     showAllCompletedMessage = signal(false);
     headerHeight = signal(0);
+    compactProgressVisible = signal(false);
+    compactFilterOpen = signal(false);
+    taskActionTarget = signal<DashboardTaskInstanceResponse | null>(null);
+    get compactFilterLabel(): string { return this.houseUsers().find(m => m.userId === this.selectedUserId())?.user.username ?? 'Todos'; }
+    get compactDateLabel(): string { return new Intl.DateTimeFormat('es-MX', { weekday:'short', day:'numeric', month:'short' }).format(this.selectedDate()); }
     hideDateNavWhileScrolling = signal(false);
     isAtScrollTop = signal(true);
 
@@ -79,7 +136,13 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     editingTaskId = signal<number | null>(null);
     cloningTask = signal(false);
     taskColorPickerOpen = false;
-    taskImagePreview = signal<string | null>(null);
+
+    taskInstructions = signal<DashboardTaskInstanceResponse | null>(null);
+    openTaskInstructions(task: DashboardTaskInstanceResponse): void {
+        if (this.isAdmin) return;
+        this.taskInstructions.set(task);
+
+    }
     taskImageFile = signal<File | undefined>(undefined);
     taskCroppedImage = signal<string | undefined>(undefined);
 
@@ -136,7 +199,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     recurrenceDays = RECURRENCE_DAYS;
     @ViewChild('titleInput') titleInput?: ElementRef<HTMLInputElement>;
-    @ViewChild('dashboardDateInput') dashboardDateInput?: ElementRef<HTMLInputElement>;
     @ViewChild('taskSearchInput') taskSearchInput?: ElementRef<HTMLInputElement>;
     @ViewChild('profilePinCurrentInput') profilePinCurrentInput?: ElementRef<HTMLInputElement>;
     @ViewChild('profilePinNewInput') profilePinNewInput?: ElementRef<HTMLInputElement>;
@@ -168,7 +230,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get tasks(): DashboardTaskInstanceResponse[] {
-        return this.dashboard()?.todayInstances ?? [];
+        const tasks = this.dashboard()?.todayInstances ?? [];
+        return this.isAdmin && this.membersOnly() ? tasks.filter(task => this.visibleHouseUsers.some(member => member.userId === task.assignedTo)) : tasks;
     }
 
     get selectedDateTitle(): string {
@@ -184,6 +247,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     get todayInputValue(): string {
         return this.toIsoDate(new Date());
+    }
+
+    get pendingTimeSlots(): TimeSlot[] {
+        if (this.isAdmin) return this.timeSlots.filter(slot => slot.tasks.length > 0);
+        return this.timeSlots.map(slot => ({ ...slot, tasks: slot.tasks.filter(task => !task.completed) }))
+            .filter(slot => slot.tasks.length > 0);
     }
 
     get timeSlots(): TimeSlot[] {
@@ -236,7 +305,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get hourHeaderStickyTop(): number {
-        return Math.max(0, this.getStickyOffset() - 4);
+        return Math.max(0, this.getStickyOffset());
     }
 
     ngOnInit(): void {
@@ -266,7 +335,57 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadDashboardSession();
     }
 
+    boardWide = signal(false);
+    get boardMode(): boolean { return this.isAdmin && this.boardWide(); }
+    boardCompleted(tasks: DashboardTaskInstanceResponse[]): number { return tasks.filter(task => task.completed).length; }
+    get boardColumns() {
+        const columns = this.visibleHouseUsers.map(member => ({
+            id: member.userId, name: member.user.username,
+            tasks: this.tasks.filter(task => task.assignedTo === member.userId)
+                .sort((a,b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00'))
+        }));
+        const other = this.tasks.filter(task => !columns.some(column => column.id === task.assignedTo));
+        if (other.length) columns.push({id: 0, name: 'Sin asignar', tasks: other});
+        return columns;
+    }
+    private scrollBoardColumns(userId?: number): void {
+        if (typeof document === 'undefined' || this.isHistoricalDate || this.isFutureDate) return;
+        const now = new Date();
+        const minutes = now.getHours()*60 + now.getMinutes();
+        for (const column of this.boardColumns) {
+            if (userId !== undefined && column.id !== userId) continue;
+            const pane = document.getElementById('board-column-' + column.id);
+            if (!pane) continue;
+            const target = column.tasks.find(t => !t.completed && (this.toMinutesOfDay(t.startTime ?? '') ?? 0) <= minutes)
+                ?? column.tasks.find(t => (this.toMinutesOfDay(t.startTime ?? '') ?? 0) >= now.getHours()*60)
+                ?? column.tasks[column.tasks.length-1];
+            const card = target ? document.getElementById('task-' + target.id) : null;
+            pane.scrollTo({top: card ? pane.scrollTop + card.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12 : 0, behavior: 'smooth'});
+        }
+    }
+
+    private readonly syncVisibleViewport = (): void => {
+        if (typeof window === 'undefined') return;
+        const wide = window.innerWidth >= 768;
+        if (wide !== this.boardWide()) {
+            this.boardWide.set(wide);
+            if (this.boardMode && this.selectedUserId() !== null) this.selectUser(null);
+            else if (this.boardMode) setTimeout(() => this.scrollBoardColumns(), 100);
+        }
+        const viewport = window.visualViewport;
+        const wrapper = document.querySelector<HTMLElement>('.dashboard-wrapper');
+        wrapper?.classList.toggle('editor-keyboard-compact', !!viewport && window.innerHeight - viewport.height > 120 && viewport.height < 500);
+        wrapper?.style.setProperty('--tm-visible-height', (viewport?.height ?? window.innerHeight) + 'px');
+        wrapper?.style.setProperty('--tm-visible-top', (viewport?.offsetTop ?? 0) + 'px');
+    };
+
     ngAfterViewInit(): void {
+        if (typeof window !== 'undefined') {
+            this.syncVisibleViewport();
+            window.visualViewport?.addEventListener('resize', this.syncVisibleViewport);
+            window.visualViewport?.addEventListener('scroll', this.syncVisibleViewport);
+            window.addEventListener('resize', this.syncVisibleViewport);
+        }
         const headerEl = document.querySelector('.dashboard-header');
         if (headerEl) {
             this.headerHeight.set(headerEl.getBoundingClientRect().height);
@@ -276,6 +395,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        if (typeof window !== 'undefined') {
+            window.visualViewport?.removeEventListener('resize', this.syncVisibleViewport);
+            window.visualViewport?.removeEventListener('scroll', this.syncVisibleViewport);
+            window.removeEventListener('resize', this.syncVisibleViewport);
+        }
         if (this.clockInterval) {
             clearInterval(this.clockInterval);
         }
@@ -301,9 +425,14 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     onWindowScroll(): void {
         this.onUserActivity();
         this.updateDateNavVisibilityByScroll();
+        const progress = document.querySelector('.daily-progress');
+        const header = document.querySelector('.dashboard-header');
+        this.compactProgressVisible.set(!!progress && !!header && progress.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom);
+
     }
 
     scrollToTop(): void {
+        if (this.boardMode) { this.scrollBoardColumns(); return; }
         this.scrollWindowTo(0);
     }
 
@@ -360,16 +489,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 const members = houseUsers.map(({ user, ...member }) => member);
                 this.state.setHouseMembers(members);
                 this.members.set(members);
+                if (this.boardMode) setTimeout(() => this.scrollBoardColumns(), 100);
             },
         });
     }
 
-    loadDashboard(): void {
+    loadDashboard(forceRelevantScroll = false, boardUserId?: number): void {
         const house = this.currentHouse;
         const user = this.currentUser;
         if (!house || !user) return;
 
-        this.loading.set(true);
+        if (!forceRelevantScroll) this.loading.set(true);
         this.error.set('');
 
         const userId = this.isAdmin ? (this.selectedUserId() ?? undefined) : user.id;
@@ -378,8 +508,24 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.api.getDashboard(house.id, userId, dashboardDate).subscribe({
             next: (dashboard) => {
                 this.dashboard.set(dashboard);
-                this.updateAllCompletedStatusAndCelebrate(dashboard, userId);
+                this.updateAllCompletedStatusAndCelebrate(dashboard, userId, !forceRelevantScroll);
                 this.loading.set(false);
+                if (forceRelevantScroll) {
+                    const context = `${dashboardDate}|${userId ?? 'all'}`;
+                    const scrollWhenReady = () => {
+                        const activeContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.isAdmin ? (this.selectedUserId() ?? 'all') : this.currentUser?.id}`;
+                        if (context !== activeContext || this.loading() || this.error()) return;
+                        if (this.showScreenFireworks()) {
+                            setTimeout(scrollWhenReady, 100);
+                            return;
+                        }
+                        this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
+                        if (this.boardMode) this.scrollBoardColumns(boardUserId);
+                        else this.scrollToRelevantSlot();
+                    };
+                    setTimeout(scrollWhenReady, 80);
+                    return;
+                }
                 if (this.suppressAutoScrollLoadsRemaining > 0) {
                     this.suppressAutoScrollLoadsRemaining -= 1;
                     this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
@@ -431,6 +577,54 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
+    private taskSwipeStart: { id: number; x: number; y: number } | null = null;
+    taskSwipeOffset = signal(0);
+    taskSwipeId = signal<number | null>(null);
+
+    onTaskSwipeStart(event: TouchEvent, task: DashboardTaskInstanceResponse): void {
+        this.cancelTaskSwipe();
+        if (event.touches.length !== 1 || !this.canCompleteTask(task) || this.isTaskLoading(task.id)) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('button, input, select, textarea, a, [role="button"], details')) return;
+        const touch = event.touches[0];
+        if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;
+        this.taskSwipeStart = { id: task.id, x: touch.clientX, y: touch.clientY };
+    }
+
+    onTaskSwipeMove(event: TouchEvent, task: DashboardTaskInstanceResponse): void {
+        const start = this.taskSwipeStart;
+        if (!start || start.id !== task.id || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+            this.cancelTaskSwipe();
+            return;
+        }
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            this.taskSwipeId.set(task.id);
+            this.taskSwipeOffset.set(Math.max(-100, Math.min(dx, 100)));
+        } else {
+            this.taskSwipeOffset.set(0);
+        }
+    }
+
+    onTaskSwipeEnd(event: TouchEvent, task: DashboardTaskInstanceResponse): void {
+        const start = this.taskSwipeStart;
+        this.cancelTaskSwipe();
+        if (!start || start.id !== task.id || event.changedTouches.length !== 1) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) >= 65 && Math.abs(dx) >= Math.abs(dy) * 1.6) this.toggleTaskComplete(task);
+    }
+
+    cancelTaskSwipe(): void {
+        this.taskSwipeStart = null;
+        this.taskSwipeId.set(null);
+        this.taskSwipeOffset.set(0);
+    }
+
     selectUser(userId: number | null): void {
         if (!this.isAdmin) {
             return;
@@ -450,6 +644,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     goToToday(): void {
         const today = new Date();
+        this.cancelCalendarTouch();
+        this.boardCalendarStart.set(null);
         if (this.toIsoDate(this.selectedDate()) === this.toIsoDate(today)) {
             return;
         }
@@ -458,33 +654,40 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadDashboard();
     }
 
+    dashboardCalendarOpen = signal(false);
+    dashboardCalendarMonth = signal(new Date());
+
     openDashboardDatePicker(): void {
-        const input = this.dashboardDateInput?.nativeElement;
-        if (!input) {
-            return;
-        }
-
-        if (typeof input.showPicker === 'function') {
-            input.showPicker();
-            return;
-        }
-
-        input.click();
+        if (!this.canUseDashboardDateNav) return;
+        const date = this.weekDays[0].date;
+        this.dashboardCalendarMonth.set(new Date(date.getFullYear(), date.getMonth(), 1, 12));
+        this.dashboardCalendarOpen.set(true);
     }
 
-    onDashboardDateSelected(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        if (!input.value) {
-            return;
-        }
+    get dashboardCalendarTitle(): string {
+        return new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(this.dashboardCalendarMonth());
+    }
 
-        const nextDate = new Date(`${input.value}T12:00:00`);
-        if (Number.isNaN(nextDate.getTime())) {
-            return;
-        }
+    get dashboardCalendarDays() {
+        const month = this.dashboardCalendarMonth();
+        const start = new Date(month.getFullYear(), month.getMonth(), 1, 12);
+        start.setDate(start.getDate() - start.getDay());
+        return Array.from({ length: 42 }, (_, i) => {
+            const date = new Date(start);
+            date.setDate(date.getDate() + i);
+            const key = this.toIsoDate(date);
+            return { date, key, day: date.getDate(), outside: date.getMonth() !== month.getMonth(), today: key === this.toIsoDate(new Date()) };
+        });
+    }
 
-        this.selectedDate.set(nextDate);
-        this.loadDashboard();
+    shiftDashboardCalendarMonth(delta: number): void {
+        const month = this.dashboardCalendarMonth();
+        this.dashboardCalendarMonth.set(new Date(month.getFullYear(), month.getMonth() + delta, 1, 12));
+    }
+
+    chooseDashboardCalendarDate(date: Date): void {
+        this.dashboardCalendarOpen.set(false);
+        this.selectWeekDay(date);
     }
 
     openCreateModal(): void {
@@ -499,6 +702,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.normalizeRecurrenceByDateRange();
         this.createTaskError.set('');
         this.editingTaskId.set(null);
+        this.taskFormSnapshot = JSON.stringify(this.taskForm);
         this.showCreateModal.set(true);
         this.focusTitleInput();
     }
@@ -1032,6 +1236,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     private loadDashboardSession(): void {
+        this.restoreMembersOnly();
         this.loadMembers();
         this.loadDashboard();
         this.loadSessionPoints();
@@ -1106,7 +1311,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     openEditModal(task: DashboardTaskInstanceResponse): void {
-        if (!this.isAdmin) {
+        if (!this.isAdmin || this.isHistoricalDate) {
             return;
         }
 
@@ -1118,6 +1323,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.editingTaskId.set(task.taskId);
         this.normalizeRecurrenceByDateRange();
         this.createTaskError.set('');
+        this.taskFormSnapshot = JSON.stringify(this.taskForm);
         this.showCreateModal.set(true);
         this.focusTitleInput();
     }
@@ -1129,12 +1335,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const preferredUserId = this.selectedUserId() ?? task.assignedTo ?? 0;
         this.taskForm = this.buildTaskFormFromTask(task, preferredUserId);
+                this.taskForm.startDate = this.todayIsoDate();
+                this.taskForm.endDate = this.taskForm.startDate;
+                this.taskForm.recurrenceDays = [this.toRecurrenceDay(new Date(this.taskForm.startDate + 'T12:00:00').getDay())];
         this.taskImageFile.set(undefined);
         this.taskCroppedImage.set(undefined);
         this.cloningTask.set(true);
         this.editingTaskId.set(null);
         this.normalizeRecurrenceByDateRange();
         this.createTaskError.set('');
+        this.taskFormSnapshot = JSON.stringify(this.taskForm);
         this.showCreateModal.set(true);
         this.focusTitleInput();
     }
@@ -1148,7 +1358,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.showTaskSearchPopover.set(nextState);
         if (nextState) {
             setTimeout(() => {
-                this.taskSearchInput?.nativeElement.focus();
+                this.taskSearchInput?.nativeElement.focus({ preventScroll: true });
                 this.taskSearchInput?.nativeElement.select();
             });
         }
@@ -1201,13 +1411,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             next: (task) => {
                 const preferredUserId = this.selectedUserId() ?? task.assignedTo ?? 0;
                 this.taskForm = this.buildTaskFormFromTaskResponse(task, preferredUserId);
+                this.taskForm.startDate = this.todayIsoDate();
+                this.taskForm.endDate = this.taskForm.startDate;
+                this.taskForm.recurrenceDays = [this.toRecurrenceDay(new Date(this.taskForm.startDate + 'T12:00:00').getDay())];
                 this.taskImageFile.set(undefined);
                 this.taskCroppedImage.set(undefined);
                 this.cloningTask.set(true);
                 this.editingTaskId.set(null);
                 this.normalizeRecurrenceByDateRange();
                 this.createTaskError.set('');
-                this.showCreateModal.set(true);
+                this.taskFormSnapshot = JSON.stringify(this.taskForm);
+        this.showCreateModal.set(true);
                 this.showTaskSearchPopover.set(false);
                 this.clearTaskSearch();
                 this.taskSearching.set(false);
@@ -1308,7 +1522,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             .replace(/'/g, '&#39;');
     }
 
+    private taskFormSnapshot = '';
     closeCreateModal(): void {
+        if (this.creatingTask() || this.showAlertModal()) return;
+        if (JSON.stringify(this.taskForm) !== this.taskFormSnapshot || this.taskImageFile() || this.taskCroppedImage()) {
+            if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            this.openConfirmModal({title: '¿Descartar actividad?', message: 'Tienes cambios sin guardar. Si sales ahora, perderás el avance de esta actividad.', confirmText: 'Descartar cambios', cancelText: 'Seguir editando', onConfirm: () => this.discardTaskEditor()});
+            return;
+        }
+        this.discardTaskEditor();
+    }
+
+    private discardTaskEditor(): void {
         this.showCreateModal.set(false);
         this.creatingTask.set(false);
         this.createTaskError.set('');
@@ -1327,6 +1552,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (!this.taskForm.title.trim()) {
             this.createTaskError.set('El título de la tarea es obligatorio.');
+            return;
+        }
+
+        if (!this.editingTaskId() && (!this.taskForm.startDate || !this.taskForm.endDate || this.taskForm.startDate < this.todayIsoDate() || this.taskForm.endDate < this.todayIsoDate())) {
+            this.createTaskError.set('Las fechas de actividad deben ser de hoy en adelante.');
             return;
         }
 
@@ -1498,6 +1728,54 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return !!this.taskForm.recurrenceDays?.includes(day);
     }
 
+    rangeMonth = new Date();
+    rangePickingEnd = false;
+
+    openRangeCalendar(): void {
+        this.rangeMonth = new Date((this.taskForm.startDate || this.todayIsoDate()) + 'T12:00:00');
+        this.rangePickingEnd = false;
+    }
+
+    get canMoveRangeMonthBack(): boolean {
+        const today = new Date(this.todayIsoDate() + 'T12:00:00');
+        return this.rangeMonth.getFullYear() * 12 + this.rangeMonth.getMonth() > today.getFullYear() * 12 + today.getMonth();
+    }
+
+    moveRangeMonth(delta: number): void {
+        if (delta < 0 && !this.canMoveRangeMonthBack) return;
+        this.rangeMonth = new Date(this.rangeMonth.getFullYear(), this.rangeMonth.getMonth() + delta, 1, 12);
+    }
+
+    get rangeMonthLabel(): string {
+        return this.rangeMonth.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+    }
+
+    get rangeCalendarDays(): (string | null)[] {
+        const y = this.rangeMonth.getFullYear(), m = this.rangeMonth.getMonth();
+        const offset = new Date(y, m, 1).getDay();
+        const days: (string | null)[] = Array(offset).fill(null);
+        for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+            days.push(`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        return days;
+    }
+
+    selectRangeDay(day: string, panel: HTMLDetailsElement): void {
+        if (day < this.getMinTaskStartDate()) return;
+        if (!this.rangePickingEnd) {
+            this.taskForm.startDate = day;
+            this.taskForm.endDate = day;
+            this.rangePickingEnd = true;
+        } else {
+            const start = this.taskForm.startDate || day;
+            this.taskForm.startDate = day < start ? day : start;
+            this.taskForm.endDate = day < start ? start : day;
+            this.rangePickingEnd = false;
+            panel.open = false;
+        }
+        this.onDateRangeChanged();
+    }
+
     onDateRangeChanged(): void {
         this.createTaskError.set('');
 
@@ -1601,9 +1879,22 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.animatedMonthPoints();
     }
 
+    get isHistoricalDate(): boolean {
+        return this.formatDashboardRequestDate(this.selectedDate()) < this.formatDashboardRequestDate(new Date());
+    }
+
+    get showDailyProgress(): boolean {
+        return (!this.isHistoricalDate && !this.isFutureDate) || this.tasks.length > 0;
+    }
+
+    get isFutureDate(): boolean {
+        return this.formatDashboardRequestDate(this.selectedDate()) > this.formatDashboardRequestDate(new Date());
+    }
+
     canCompleteTask(task: DashboardTaskInstanceResponse): boolean {
+        if (this.isHistoricalDate || this.isFutureDate) return false;
         const currentUserId = this.currentUser?.id;
-        return !!currentUserId && !!task.assignedTo && task.assignedTo === currentUserId;
+        return !!currentUserId && ((this.isAdmin && task.completed) || (!!task.assignedTo && task.assignedTo === currentUserId));
     }
 
     isEditingTask(): boolean {
@@ -1627,22 +1918,33 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         request$.subscribe({
             next: () => {
-                this.setTaskLoading(task.id, false);
+                const refreshAfterCelebration = () => {
+                    if (this.showScreenFireworks()) {
+                        setTimeout(refreshAfterCelebration, 80);
+                        return;
+                    }
+                    this.setTaskLoading(task.id, false);
+                    this.loadDashboard(true, task.assignedTo ?? 0);
+                    this.loadSessionPoints();
+                };
                 if (!task.completed) {
+                    if (this.taskInstructions()?.id === task.id) this.closeTaskInstructions();
                     this.triggerTaskFireworks();
+                    setTimeout(refreshAfterCelebration, 2500);
+                } else {
+                    refreshAfterCelebration();
                 }
-                this.loadDashboard();
-                this.loadSessionPoints();
             },
             error: () => {
                 this.setTaskLoading(task.id, false);
+                this.openInfoModal('Error', 'No se pudo actualizar el estado de la actividad.');
             },
         });
     }
 
     deleteTask(task: DashboardTaskInstanceResponse): void {
         const taskId = task.taskId ?? task.id;
-        if (!this.isAdmin || !taskId || this.isTaskDeleting(taskId)) {
+        if (!this.isAdmin || this.isHistoricalDate || !taskId || this.isTaskDeleting(taskId)) {
             return;
         }
 
@@ -1692,12 +1994,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const durationMinutes = task.durationMinutes ?? 0;
         if (durationMinutes <= 0) {
-            return startTime;
+            return startTime.slice(0, 5);
         }
 
         const startMinutes = this.toMinutesOfDay(startTime);
         if (startMinutes === null) {
-            return startTime;
+            return startTime.slice(0, 5);
         }
 
         const minutesInDay = 24 * 60;
@@ -1706,7 +2008,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const endMinute = endMinutes % 60;
         const endTime = `${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
 
-        return `${startTime} - ${endTime}`;
+        return `${startTime.slice(0, 5)} – ${endTime}`;
     }
 
     shouldShowTaskProgress(task: DashboardTaskInstanceResponse): boolean {
@@ -1843,9 +2145,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.alertModalAction = null;
     }
 
+    closeTaskMenus(event?: Event): void {
+        if (!event) {
+            this.compactFilterOpen.set(false);
+            this.taskActionTarget.set(null);
+        }
+    }
+
     onEscapeKey(): void {
-        if (this.taskImagePreview()) {
-            this.closeTaskImagePreview();
+        if (this.dashboardCalendarOpen()) { this.dashboardCalendarOpen.set(false); return; }
+        this.closeTaskMenus();
+        if (this.taskInstructions()) {
+            this.closeTaskInstructions();
             return;
         }
 
@@ -1880,8 +2191,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     onNavigationGesture(_event: PopStateEvent): void {
-        if (this.taskImagePreview()) {
-            this.closeTaskImagePreview();
+        if (this.taskInstructions()) {
+            this.closeTaskInstructions();
             this.restoreGestureNavigationGuard();
             return;
         }
@@ -2473,63 +2784,45 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return ['#ede9fe', '#dbeafe', '#dcfce7', '#fef3c7', '#fed7aa', '#fee2e2', '#f3e8ff'];
     }
 
-    openTaskImagePreview(url: string): void {
-        this.taskImagePreview.set(url);
-    }
 
-    closeTaskImagePreview(): void {
-        this.taskImagePreview.set(null);
+    closeTaskInstructions(): void {
+
+        this.taskInstructions.set(null);
     }
 
     scrollToRelevantSlot(): void {
-        if (!this.tasks.length) {
-            this.scrollWindowTo(0);
-            return;
-        }
+        if (this.boardMode) { this.scrollBoardColumns(); return; }
+        if (this.isHistoricalDate || this.isFutureDate) return;
 
-        if (this.showAllCompletedMessage()) {
-            this.scrollWindowTo(0);
-            return;
-        }
+        const now = new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const pending = this.timeSlots.flatMap(slot => slot.tasks)
+            .filter(task => !task.completed)
+            .map(task => ({ task, minutes: this.toMinutesOfDay(task.startTime ?? '') }))
+            .filter(entry => entry.minutes !== null && entry.minutes <= nowMinutes)
+            .sort((a, b) => (a.minutes ?? 0) - (b.minutes ?? 0));
 
-        const firstPendingTask = this.timeSlots.flatMap((slot) => slot.tasks).find((task) => !task.completed);
-        if (firstPendingTask) {
-            const firstPendingTaskEl = document.getElementById(`task-${firstPendingTask.id}`);
-            if (firstPendingTaskEl) {
-                const top =
-                    firstPendingTaskEl.getBoundingClientRect().top +
-                    window.scrollY -
-                    this.getStickyOffset() -
-                    this.getAutoScrollViewportOffset();
+        const earliest = pending[0]?.task;
+        if (earliest) {
+            const el = document.getElementById(`task-${earliest.id}`);
+            if (el) {
+                const top = el.getBoundingClientRect().top + window.scrollY
+                    - this.getStickyOffset() - this.getAutoScrollViewportOffset();
                 this.scrollWindowTo(top);
                 return;
             }
         }
 
-        const targetSlot =
-            this.timeSlots.find((slot) => slot.tasks.some((task) => !task.completed)) ??
-            this.timeSlots.find((slot) => slot.tasks.length > 0) ??
-            this.timeSlots[0];
-
-        if (!targetSlot) {
-            this.scrollWindowTo(0);
-            return;
-        }
-
-        const el = document.getElementById(`slot-${targetSlot.hour}`);
-        if (!el) {
-            this.scrollWindowTo(0);
-            return;
-        }
-
-        const top = el.getBoundingClientRect().top + window.scrollY - this.getStickyOffset() - this.getAutoScrollViewportOffset();
-        this.scrollWindowTo(top);
+        this.scrollToCurrentHour();
     }
 
     private getStickyOffset(): number {
         const header = document.querySelector('.dashboard-header')?.getBoundingClientRect().height ?? 0;
-        const dateNav = document.querySelector('.date-nav-wrapper')?.getBoundingClientRect().height ?? 0;
-        return header + dateNav;
+        if (!this.compactProgressVisible()) return header;
+        const compact = document.querySelector('.compact-header-content');
+        const progress = document.querySelector('.sticky-daily-progress');
+        return (compact?.getBoundingClientRect().height ?? 52)
+            + (this.showDailyProgress && !this.isFutureDate && !this.loading() && !this.error() ? (progress?.getBoundingClientRect().height ?? 5) : 0);
     }
 
     private getAutoScrollViewportOffset(): number {
@@ -2572,25 +2865,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
-        if (this.isAdmin) {
-            this.lastAutoScrollContext = context;
-            return;
-        }
-
         this.lastAutoScrollContext = context;
+        if (this.isHistoricalDate || this.isFutureDate) return;
         this.scrollToRelevantSlot();
     }
 
-    private updateAllCompletedStatusAndCelebrate(dashboard: DashboardResponse, dashboardUserId?: number): void {
+    private updateAllCompletedStatusAndCelebrate(dashboard: DashboardResponse, dashboardUserId?: number, celebrate = true): void {
         const sessionUserId = this.currentUser?.id;
         const isSessionUserView = !!sessionUserId && dashboardUserId === sessionUserId;
 
         if (!isSessionUserView) {
             this.showAllCompletedMessage.set(false);
-            if (this.showScreenFireworks()) {
-                this.showScreenFireworks.set(false);
-                this.screenFireworks.set([]);
-            }
             return;
         }
 
@@ -2611,7 +2896,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.lastCompletionCelebrationContext = context;
-        this.triggerTaskFireworks();
+        if (celebrate && !this.showScreenFireworks()) this.triggerTaskFireworks();
     }
 
     private startInactivityTimer(): void {
@@ -2639,9 +2924,124 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.toIsoDate(this.selectedDate()) === this.toIsoDate(new Date());
     }
 
+    boardCalendarStart = signal<Date | null>(null);
+
+    get calendarMonthLabel(): string {
+        const days = this.weekDays;
+        const first = days[0].date;
+        const last = days[days.length - 1].date;
+        const format = (date: Date) => {
+            const label = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(date).replace(' de ', ' ');
+            return label.charAt(0).toUpperCase() + label.slice(1);
+        };
+        return first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()
+            ? format(first) : format(first) + ' — ' + format(last);
+    }
+
+    get weekDays(): { date: Date; key: string; label: string; day: number }[] {
+        const firstDay = new Date(this.selectedDate());
+        firstDay.setDate(firstDay.getDate() - firstDay.getDay());
+        const boardStart = this.boardCalendarStart();
+        if (boardStart) firstDay.setTime(boardStart.getTime());
+        return Array.from({ length: 7 }, (_, i) => {
+            const date = new Date(firstDay);
+            date.setDate(date.getDate() + i);
+            return { date, key: this.toIsoDate(date), label: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()], day: date.getDate() };
+        });
+    }
+
+    selectWeekDay(date: Date): void {
+        if (!this.canUseDashboardDateNav || this.toIsoDate(date) === this.selectedDateInputValue) return;
+        if (!this.weekDays.some(day => day.key === this.toIsoDate(date))) this.boardCalendarStart.set(null);
+        this.selectedDate.set(new Date(date));
+        this.loadDashboard();
+    }
+
+    get completedCount(): number {
+        return this.tasks.filter(task => task.completed).length;
+    }
+
+    get isDevHost(): boolean {
+        return typeof location !== 'undefined' && location.hostname === 'tareas-dev.ioza.dev';
+    }
+
+    private calendarTouchStart: { x: number; y: number; lastX: number; lastAt: number; velocity: number; horizontal: boolean } | null = null;
+    private calendarSwipeAt = 0;
+    private calendarFrame = 0;
+    calendarOffset = signal(0);
+    get calendarRenderDays() {
+        const first = this.weekDays[0].date;
+        return Array.from({length: 9}, (_, i) => {
+            const date = new Date(first);
+            date.setDate(date.getDate() + i - 1);
+            return {date, key: this.toIsoDate(date), label: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()], day: date.getDate()};
+        });
+    }
+    private moveCalendarPixels(delta: number, width: number): void {
+        let offset = this.calendarOffset() + delta;
+        while (offset <= -width) { this.shiftBoardDay(1); offset += width; }
+        while (offset >= width) { this.shiftBoardDay(-1); offset -= width; }
+        this.calendarOffset.set(offset);
+    }
+    onCalendarTouchStart(event: TouchEvent): void {
+        if (event.touches.length !== 1) return;
+        cancelAnimationFrame(this.calendarFrame);
+        const t = event.touches[0];
+        this.calendarTouchStart = {x:t.clientX,y:t.clientY,lastX:t.clientX,lastAt:performance.now(),velocity:0,horizontal:false};
+    }
+    onCalendarTouchMove(event: TouchEvent): void {
+        const s = this.calendarTouchStart;
+        if (!s || !event.touches.length) return;
+        const t = event.touches[0], now = performance.now();
+        if (!s.horizontal) {
+            if (Math.abs(t.clientY-s.y)>10 && Math.abs(t.clientY-s.y)>Math.abs(t.clientX-s.x)) { this.cancelCalendarTouch(); return; }
+            if (Math.abs(t.clientX-s.x)<8) return;
+            s.horizontal = true;
+        }
+        const dx = t.clientX-s.lastX;
+        s.velocity = .35*s.velocity + .65*dx/Math.max(1,now-s.lastAt);
+        s.lastX=t.clientX; s.lastAt=now;
+        this.moveCalendarPixels(dx,(event.currentTarget as HTMLElement).clientWidth/7);
+    }
+    onCalendarTouchEnd(event: TouchEvent): void {
+        const s=this.calendarTouchStart;
+        this.calendarTouchStart=null;
+        if (!s?.horizontal) return;
+        this.calendarSwipeAt=Date.now();
+        if(event.cancelable) event.preventDefault();
+        const width=(event.currentTarget as HTMLElement).clientWidth/7;
+        if (!width) return;
+        const velocity=performance.now()-s.lastAt>100?0:Math.max(-3,Math.min(3,s.velocity));
+        const distance=Math.round((this.calendarOffset()+velocity*220)/width)*width-this.calendarOffset();
+        const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.min(850,250+Math.abs(distance)*.6);
+        let previous=0; const start=performance.now();
+        const animate=(now:number)=>{
+            const p=duration?Math.min(1,(now-start)/duration):1;
+            const position=distance*(1-Math.pow(1-p,3));
+            this.moveCalendarPixels(position-previous,width); previous=position;
+            if(p<1) this.calendarFrame=requestAnimationFrame(animate);
+            else { if(Math.abs(this.calendarOffset())>width/2) this.shiftBoardDay(this.calendarOffset()<0?1:-1); this.calendarOffset.set(0); this.calendarSwipeAt=Date.now(); }
+        };
+        this.calendarFrame=requestAnimationFrame(animate);
+    }
+    cancelCalendarTouch(): void { this.calendarTouchStart=null; cancelAnimationFrame(this.calendarFrame); this.calendarOffset.set(0); }
+
+    selectCalendarStripDay(date: Date): void {
+        if (Date.now() - this.calendarSwipeAt < 350) return;
+        this.selectWeekDay(date);
+    }
+
+    shiftBoardDay(direction: number): void {
+        if (!this.canUseDashboardDateNav) return;
+        const firstDay = new Date(this.weekDays[0].date);
+        firstDay.setDate(firstDay.getDate() + direction);
+        this.boardCalendarStart.set(firstDay);
+    }
+
     private shiftSelectedDate(days: number): void {
         const nextDate = new Date(this.selectedDate());
         nextDate.setDate(nextDate.getDate() + days);
+        this.boardCalendarStart.set(null);
         this.selectedDate.set(nextDate);
         this.loadDashboard();
     }

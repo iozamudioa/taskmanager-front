@@ -1,11 +1,30 @@
 <div class="select-user-container">
-    <div class="header">
-        <h1>Selecciona un Usuario</h1>
+    
+    <div class="header" [class.house-selected]="currentHouse">
+        <div class="house-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg></div>
+        <h1>{{ currentHouse ? "¿Quién va a entrar?" : "Selecciona tu casa" }}</h1>
         @if (currentHouse) {
-        <p class="house-name">Casa: <strong>{{ currentHouse.name }}</strong></p>
+        <button type="button" class="btn-back house-name" (click)="goBack()">{{ currentHouse.name }} · Cambiar casa</button>
         }
+        <p class="header-hint">{{ currentHouse ? "Selecciona tu perfil para ver tus actividades." : "Elige la casa que deseas abrir." }}</p>
     </div>
 
+    @if (!currentHouse) {
+        @if (houses$ | async; as hv) {
+            @if (hv.loading) { <div class="loading"><div class="spinner"></div>Cargando casas...</div> }
+            @else if (hv.error) { <div class="error">{{ hv.error }} <button class="btn-retry" (click)="loadHouses()">Reintentar</button></div> }
+            @else {
+                <div class="members-grid house-grid">
+                    @for (house of hv.houses; track house.id) {
+                        <button type="button" class="user-card" (click)="selectHouse(house)">
+                            <span class="house-mark" aria-hidden="true">⌂</span>
+                            <h3>{{ house.name }}</h3>
+                        </button>
+                    } @empty { <p>No hay casas disponibles.</p> }
+                </div>
+            }
+        }
+    } @else {
     @if (vm$ | async; as vm) {
     @if (vm.loading) {
     <div class="loading">
@@ -34,7 +53,7 @@
     @if (!vm.loading && !vm.error && vm.users.length > 0) {
     <div class="members-grid">
         @for (member of vm.users; track member.id) {
-        <div class="user-card" (click)="selectUser(member)">
+        <button type="button" class="user-card" (click)="selectUser(member)">
             <div class="user-avatar">
                 @if (member.user.image) {
                 <img class="user-avatar-image" [src]="member.user.image" [alt]="getUserDisplayName(member)" />
@@ -47,7 +66,7 @@
             <span [class]="'role-badge role-' + member.roleId">
                 {{ getRoleName(member.roleId) }}
             </span>
-        </div>
+        </button>
         }
     </div>
     }
@@ -71,9 +90,9 @@
                     <div class="pin-visual-input" (click)="focusPinInput()">
                         <input #pinInput id="pin-input" class="pin-hidden-input" [type]="showPin ? 'tel' : 'password'"
                             [value]="pinValue" (input)="updatePin(($any($event.target)).value)" inputmode="numeric"
-                            (keydown.enter)="onPinEnter()" pattern="[0-9]*" autocomplete="one-time-code"
+                            (keydown.enter)="onPinEnter()" pattern="[0-9]*"
                             [attr.maxlength]="pinSlotCount" [disabled]="pinSubmitting()"
-                            [attr.enterkeyhint]="pinMode() === 'setup' ? 'next' : 'done'" />
+                            [attr.enterkeyhint]="pinMode() === 'setup' ? 'next' : 'done'" autocomplete="new-password" autocorrect="off" spellcheck="false" />
                         <div class="pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                             @for (slot of getPinSlots(pinValue); track $index) {
                             <span class="pin-slot" [class.pin-slot-filled]="!!slot">
@@ -106,8 +125,8 @@
                         <input #pinConfirmInput id="pin-confirm-input" class="pin-hidden-input"
                             [type]="showPinConfirm ? 'tel' : 'password'" [value]="pinConfirmValue"
                             (input)="updatePinConfirm(($any($event.target)).value)" (keydown.enter)="onPinEnter()"
-                            inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code"
-                            [attr.maxlength]="pinSlotCount" [disabled]="pinSubmitting()" enterkeyhint="done" />
+                            inputmode="numeric" pattern="[0-9]*"
+                            [attr.maxlength]="pinSlotCount" [disabled]="pinSubmitting()" enterkeyhint="done" autocomplete="new-password" autocorrect="off" spellcheck="false" />
                         <div class="pin-slots" [style.--pin-slot-count]="pinSlotCount" aria-hidden="true">
                             @for (slot of getPinSlots(pinConfirmValue); track $index) {
                             <span class="pin-slot" [class.pin-slot-filled]="!!slot">
@@ -146,6 +165,7 @@
             }
         </div>
     </div>
+    }
     }
     }
 </div>

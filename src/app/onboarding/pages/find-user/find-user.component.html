@@ -9,11 +9,11 @@
 
     @if (!foundUser()) {
     <!-- Search form -->
-    <form class="form" (ngSubmit)="search()">
+    <form class="form" (ngSubmit)="search()" autocomplete="off" >
         <div class="field">
             <label class="label" for="userId">ID de usuario</label>
             <input id="userId" class="input input-id" type="number" min="1" placeholder="Ej. 42" [(ngModel)]="userId"
-                name="userId" required autocomplete="off" />
+                name="userId" required autocomplete="off" autocorrect="off" spellcheck="false" />
             <span class="hint">El ID te lo dio el creador de la casa o está en tu perfil.</span>
         </div>
 

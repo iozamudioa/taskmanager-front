@@ -1,0 +1,24 @@
+# Taskmanager DEV continuous integration and deployment
+when:
+  - event: push
+    branch: feature/ui-redesign-v2
+
+steps:
+  - name: build
+    image: node:20-alpine
+    commands:
+      - npm ci
+      - npm run build
+
+  - name: deploy-dev
+    image: docker:cli
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/iozamudioa/docker/tareas-front-dev:/deployment
+    commands:
+      - test -f dist/taskmanager-front/browser/index.csr.html
+      - rm -rf /deployment/dist
+      - cp -r dist /deployment/dist
+      - cd /deployment
+      - docker compose -p tareas-front-dev up -d --build --no-deps taskmanager-front-dev
+      - docker logs --tail 30 taskmanager-front-dev

@@ -7,24 +7,24 @@
         <p class="page-subtitle">Cuéntanos un poco sobre ti para empezar.</p>
     </div>
 
-    <form class="form" (ngSubmit)="submit()" #f="ngForm">
+    <form class="form" (ngSubmit)="submit()" #f="ngForm" autocomplete="off" >
 
         <div class="field">
             <label class="label" for="name">Nombre completo</label>
             <input id="name" class="input" type="text" placeholder="Ej. Juan Pérez" [(ngModel)]="form.name" name="name"
-                required autocomplete="name" />
+                required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
 
         <div class="field">
             <label class="label" for="username">Nombre de usuario</label>
             <input id="username" class="input" type="text" placeholder="Ej. juan123" [(ngModel)]="form.username"
-                name="username" required autocomplete="username" />
+                name="username" required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
 
         <div class="field">
             <label class="label" for="email">Correo electrónico</label>
             <input id="email" class="input" type="email" placeholder="Ej. juan@email.com" [(ngModel)]="form.email"
-                name="email" required autocomplete="email" />
+                name="email" required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
 
         @if (error()) {

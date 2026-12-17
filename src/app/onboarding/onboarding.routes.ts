@@ -36,7 +36,7 @@ export const onboardingRoutes: Routes = [
     {
         path: 'select-house',
         loadComponent: () =>
-            import('./pages/select-house/select-house.component').then((m) => m.SelectHouseComponent),
+            import('./pages/select-user/select-user.component').then((m) => m.SelectUserComponent),
     },
     {
         path: 'select-user',
