@@ -26,6 +26,22 @@ type PinMode = 'validate' | 'setup';
     },
 })
 export class SelectUserComponent implements OnDestroy {
+    private readonly hostElement = inject(ElementRef<HTMLElement>);
+    private readonly viewport = typeof window !== 'undefined' ? window.visualViewport : null;
+
+    private readonly syncPinViewport = (): void => {
+        const style = this.hostElement.nativeElement.style;
+        if (!this.viewport) return;
+        style.setProperty('--pin-viewport-height', `${this.viewport.height}px`);
+        style.setProperty('--pin-viewport-top', `${this.viewport.offsetTop}px`);
+    };
+
+    constructor() {
+        this.viewport?.addEventListener('resize', this.syncPinViewport);
+        this.viewport?.addEventListener('scroll', this.syncPinViewport);
+        this.syncPinViewport();
+    }
+
     private router = inject(Router);
     private api = inject(ApiService);
     private state = inject(AppStateService);
@@ -532,6 +548,8 @@ export class SelectUserComponent implements OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.viewport?.removeEventListener('resize', this.syncPinViewport);
+        this.viewport?.removeEventListener('scroll', this.syncPinViewport);
         if (this.toastTimer) {
             clearTimeout(this.toastTimer);
         }
