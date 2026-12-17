@@ -368,3 +368,16 @@
 .pin-actions{margin-top:20px}
 .pin-actions .btn-back,.pin-actions .btn-retry{min-height:48px}
 }
+
+/* Center the PIN dialog in the visible viewport, including when the keyboard opens. */
+.pin-modal-overlay {
+    box-sizing: border-box;
+    top: var(--pin-viewport-top, 0px);
+    bottom: auto;
+    height: var(--pin-viewport-height, 100dvh);
+}
+.pin-modal {
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+}
