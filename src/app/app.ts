@@ -64,7 +64,7 @@ export class App {
   title = 'taskmanager-front';
 
   constructor() {
-    const host = inject(ElementRef<HTMLElement>);
+    const host: ElementRef<HTMLElement> = inject(ElementRef);
     const zone = inject(NgZone);
     const destroy = inject(DestroyRef);
     afterNextRender(() => zone.runOutsideAngular(() => {
