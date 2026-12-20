@@ -3038,3 +3038,34 @@
 .task-detail-fixed-header .task-progress-track{position:absolute;bottom:0;left:0;right:0;width:100%;height:4px;margin:0;border-radius:0;overflow:hidden}
 .task-detail-fixed-header .task-progress-fill{border-radius:0}
 .task-detail-fixed-header + .task-detail-scroll{padding-top:12px}
+
+
+/* Floating navigation — agenda only; board layout remains unchanged. */
+.dashboard-wrapper:not(.board-mode) .bottom-nav {
+  left: 12px; right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: 480px; margin-inline: auto;
+  padding: 5px 8px; gap: 4px;
+  border: 1px solid var(--tm-line); border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 28px #24223820;
+}
+.dashboard-wrapper:not(.board-mode) .bottom-nav button {
+  flex: 1; max-width: none; min-width: 0; min-height: 44px;
+  border-radius: 999px;
+}
+/* Keep labels accessible while presenting an icon-only navigation. */
+.dashboard-wrapper:not(.board-mode) .bottom-nav button span {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.dashboard-wrapper:not(.board-mode) .mobile-user-tabs {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+}
+.dashboard-wrapper:not(.board-mode) {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+.dashboard-wrapper:not(.board-mode):has(.mobile-user-tabs) {
+  padding-bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
+}
