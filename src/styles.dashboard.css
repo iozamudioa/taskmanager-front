@@ -3147,3 +3147,13 @@
 .dashboard-wrapper .glass-profile-modal .modal-form{padding:0;background:transparent;max-height:none;overflow:visible}
 .dashboard-wrapper .glass-profile-modal .profile-build-commit{padding-bottom:0!important}
 .dashboard-wrapper .task-search-dialog{width:100%;padding:0;overflow:visible;gap:8px}
+
+/* Search results grow and collapse in normal layout, so the glass shell follows naturally. */
+.dashboard-wrapper .task-search-dialog .task-search-results{gap:0;margin-top:0;overflow:visible}
+.search-result-row{display:grid;grid-template-rows:1fr;min-height:0;opacity:1}
+.search-result-inner{min-height:0;overflow:hidden;padding:0 2px}
+.search-result-inner .task-search-item{margin-top:6px;margin-bottom:2px}
+.search-row-enter{animation:search-row-expand 240ms cubic-bezier(.2,.75,.25,1) var(--search-delay,0ms) both}
+.search-row-leave{animation:search-row-expand 180ms ease-in reverse both;pointer-events:none}
+@keyframes search-row-expand{from{grid-template-rows:0fr;opacity:0;transform:translateY(-4px)}to{grid-template-rows:1fr;opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.search-row-enter,.search-row-leave{animation:none}}

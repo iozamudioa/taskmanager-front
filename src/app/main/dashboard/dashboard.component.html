@@ -343,16 +343,17 @@
             <p class="task-search-hint">Sin resultados.</p>
             }
 
-            @if (taskSearchResults().length) {
             <div class="task-search-results">
-                @for (task of taskSearchResults(); track task.taskId) {
+                @for (task of taskSearchResults(); track task.taskId; let i = $index) {
+                <div class="search-result-row" animate.enter="search-row-enter" animate.leave="search-row-leave" [style.--search-delay.ms]="i < 6 ? i * 24 : 144">
+                <div class="search-result-inner">
                 <button type="button" class="task-search-item" (click)="selectSearchedTaskForClone(task)">
                     <span
                         [innerHTML]="getTaskSearchHighlightedTitle(task.taskTitle || ('Tarea #' + task.taskId))"></span>
                 </button>
+                </div></div>
                 }
             </div>
-            }
         </div>
         </app-glass-modal>
         }
