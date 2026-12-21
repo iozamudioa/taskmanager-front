@@ -1,6 +1,6 @@
 <div class="pin-row">
  <div class="visual" [style.--count]="length">
-  <input #field [type]="visible ? 'tel' : 'password'" [value]="value" (input)="change($event)" (keydown.enter)="enter.emit(); $event.preventDefault()" inputmode="numeric" pattern="[0-9]*" [attr.maxlength]="length" [disabled]="disabled" [attr.aria-label]="label" [attr.enterkeyhint]="hint" autocomplete="new-password" autocorrect="off" spellcheck="false"/>
+  <input #field [type]="visible ? 'tel' : 'password'" [value]="value" (input)="change($event)" (keydown.enter)="enter.emit(); $event.preventDefault()" inputmode="numeric" pattern="[0-9]*" [attr.maxlength]="length" [disabled]="disabled" [attr.aria-label]="label" [attr.enterkeyhint]="hint" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autocorrect="off" spellcheck="false"/>
   <div class="slots" aria-hidden="true">@for(slot of slots; track $index){<span [class.filled]="!!slot">{{slot ? (visible ? slot : '•') : '–'}}</span>}</div>
  </div>
  <button type="button" [disabled]="disabled" [attr.aria-label]="visible ? 'Ocultar '+label : 'Mostrar '+label" [attr.aria-pressed]="visible" (click)="visibleChange.emit(!visible)">
