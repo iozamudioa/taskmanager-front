@@ -2718,7 +2718,7 @@
 .dashboard-wrapper .modal-content:is(.profile-modal,.profile-pin-modal) { box-sizing:border-box; width:100%; max-width:460px; max-height:100%; margin:0; border-radius:20px; display:flex; flex-direction:column; overflow:hidden; }
 .dashboard-wrapper .profile-modal .modal-header,.dashboard-wrapper .profile-pin-modal .modal-header { flex-shrink:0; padding:14px 16px; }
 .dashboard-wrapper .profile-modal .modal-form,.dashboard-wrapper .profile-pin-modal .modal-form { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:16px; }
-.dashboard-wrapper .profile-modal .profile-preview-wrap { align-self:center; margin-inline:auto; }
+.dashboard-wrapper :is(.profile-modal, .glass-profile-modal) .profile-preview-wrap { align-self:center; margin-inline:auto; }
 .dashboard-wrapper .profile-modal .image-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .dashboard-wrapper .profile-modal .btn-image { border:1px solid #e5dff5; border-radius:10px; color:#6952d5; background:#faf9fc; cursor:pointer; }
 .dashboard-wrapper .profile-modal .modal-actions { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0 0; }
