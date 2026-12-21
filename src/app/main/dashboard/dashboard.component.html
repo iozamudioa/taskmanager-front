@@ -468,7 +468,8 @@
 
     @if (showProfileModal()) {
     <div class="modal-backdrop" (click)="closeProfileModal()">
-        <div class="modal-content profile-modal" (click)="$event.stopPropagation()">
+        <div class="modal-content profile-modal glass-profile-modal" (click)="$event.stopPropagation()">
+            <angular-liquid-glass-card width="100%" height="auto" borderRadius="24px" blur="14px" saturation="155%" [scale]="85" background="rgba(255,255,255,0.64)" textColor="#302b42">
             <div class="modal-header">
                 <h2 class="modal-title">Editar mi perfil</h2>
                 <button class="modal-close" (click)="closeProfileModal()">×</button>
@@ -538,6 +539,7 @@
                 </div>
             </form>
             <div class="profile-build-commit" style="text-align:center;font-size:11px;opacity:.65;padding:8px 12px 12px">Commit · {{ buildCommit }}</div>
+            </angular-liquid-glass-card>
         </div>
     </div>
     }
