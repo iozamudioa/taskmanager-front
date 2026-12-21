@@ -1,3 +1,5 @@
+import { PinInputComponent } from '../../../shared/components/pin-input/pin-input.component';
+import { PinModalComponent } from '../../../shared/components/pin-modal/pin-modal.component';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, NgZone, OnDestroy, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,7 +19,7 @@ type PinMode = 'validate' | 'setup';
 @Component({
     selector: 'app-select-user',
     standalone: true,
-    imports: [CommonModule],
+    imports: [PinInputComponent, PinModalComponent, CommonModule],
     templateUrl: './select-user.component.html',
     styleUrl: './select-user.component.css',
     host: {
@@ -46,8 +48,8 @@ export class SelectUserComponent implements OnDestroy {
     private api = inject(ApiService);
     private state = inject(AppStateService);
     private zone = inject(NgZone);
-    private pinInputRef = viewChild<ElementRef<HTMLInputElement>>('pinInput');
-    private pinConfirmInputRef = viewChild<ElementRef<HTMLInputElement>>('pinConfirmInput');
+    private pinInputRef = viewChild<PinInputComponent>('pinInput');
+    private pinConfirmInputRef = viewChild<PinInputComponent>('pinConfirmInput');
     readonly pinSlotCount = 4;
 
     private route = inject(ActivatedRoute);
@@ -231,11 +233,11 @@ export class SelectUserComponent implements OnDestroy {
     }
 
     focusPinInput(): void {
-        this.pinInputRef()?.nativeElement.focus();
+        this.pinInputRef()?.focus();
     }
 
     focusPinConfirmInput(): void {
-        this.pinConfirmInputRef()?.nativeElement.focus();
+        this.pinConfirmInputRef()?.focus();
     }
 
     getPinSlots(value: string): string[] {

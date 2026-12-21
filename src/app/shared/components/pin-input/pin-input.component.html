@@ -1,0 +1,9 @@
+<div class="pin-row">
+ <div class="visual" [style.--count]="length">
+  <input #field [type]="visible ? 'tel' : 'password'" [value]="value" (input)="change($event)" (keydown.enter)="enter.emit(); $event.preventDefault()" inputmode="numeric" pattern="[0-9]*" [attr.maxlength]="length" [disabled]="disabled" [attr.aria-label]="label" [attr.enterkeyhint]="hint" autocomplete="new-password" autocorrect="off" spellcheck="false"/>
+  <div class="slots" aria-hidden="true">@for(slot of slots; track $index){<span [class.filled]="!!slot">{{slot ? (visible ? slot : '•') : '–'}}</span>}</div>
+ </div>
+ <button type="button" [disabled]="disabled" [attr.aria-label]="visible ? 'Ocultar '+label : 'Mostrar '+label" [attr.aria-pressed]="visible" (click)="visibleChange.emit(!visible)">
+ <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>@if(visible){<path d="m3 3 18 18"/>}</svg>
+ </button>
+</div>

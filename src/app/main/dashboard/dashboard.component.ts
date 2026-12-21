@@ -1,3 +1,5 @@
+import { PinInputComponent } from '../../shared/components/pin-input/pin-input.component';
+import { PinModalComponent } from '../../shared/components/pin-modal/pin-modal.component';
 import { BUILD_COMMIT } from './build-commit';
 import { LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent } from 'angular-liquid-glass';
 import { CommonModule } from '@angular/common';
@@ -35,7 +37,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
@@ -204,9 +206,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     recurrenceDays = RECURRENCE_DAYS;
     @ViewChild('titleInput') titleInput?: ElementRef<HTMLInputElement>;
     @ViewChild('taskSearchInput') taskSearchInput?: ElementRef<HTMLInputElement>;
-    @ViewChild('profilePinCurrentInput') profilePinCurrentInput?: ElementRef<HTMLInputElement>;
-    @ViewChild('profilePinNewInput') profilePinNewInput?: ElementRef<HTMLInputElement>;
-    @ViewChild('profilePinConfirmInput') profilePinConfirmInput?: ElementRef<HTMLInputElement>;
+    @ViewChild('profilePinCurrentInput') profilePinCurrentInput?: PinInputComponent;
+    @ViewChild('profilePinNewInput') profilePinNewInput?: PinInputComponent;
+    @ViewChild('profilePinConfirmInput') profilePinConfirmInput?: PinInputComponent;
 
     taskForm: CreateTaskRequest = this.getDefaultTaskForm();
 
@@ -824,15 +826,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     focusProfilePinCurrentInput(): void {
-        this.profilePinCurrentInput?.nativeElement.focus();
+        this.profilePinCurrentInput?.focus();
     }
 
     focusProfilePinNewInput(): void {
-        this.profilePinNewInput?.nativeElement.focus();
+        this.profilePinNewInput?.focus();
     }
 
     focusProfilePinConfirmInput(): void {
-        this.profilePinConfirmInput?.nativeElement.focus();
+        this.profilePinConfirmInput?.focus();
     }
 
     toggleProfilePinCurrentVisibility(): void {
