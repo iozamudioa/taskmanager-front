@@ -9,7 +9,7 @@ steps:
     commands:
       - npm ci
       - |
-        node -e "const fs = require('fs'); const sha = process.env.CI_COMMIT_SHA; if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) throw Error('Missing commit SHA'); fs.writeFileSync('src/app/main/dashboard/build-commit.ts', 'export const BUILD_COMMIT = ' + JSON.stringify(sha.slice(0,7)) + ';\\n')"
+        node -e "const fs = require('fs'); const sha = process.env.CI_COMMIT_SHA; if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) throw Error('Missing commit SHA'); fs.writeFileSync('src/app/main/dashboard/build-commit.ts', 'export const BUILD_COMMIT = ' + JSON.stringify(sha.slice(0,10)) + ';\\n')"
       - npm run build
       - test -f dist/taskmanager-front/browser/index.csr.html
 

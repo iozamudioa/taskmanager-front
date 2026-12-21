@@ -3115,3 +3115,10 @@
 .dashboard-wrapper .glass-profile-modal button:focus-visible { outline:2px solid #6952d5; outline-offset:2px; }
 .glass-profile-modal .profile-build-commit { flex-shrink:0; }
 @media(prefers-reduced-motion:reduce){.glass-profile-modal .glass-distortion-overlay{animation:none;}}
+
+/* Brighter profile glass; keep the rest of the modal system unchanged. */
+.dashboard-wrapper .modal-backdrop:has(> .glass-profile-modal) { background:rgba(0,0,0,.10); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+.dashboard-wrapper .glass-profile-modal .glass-overlay { background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(247,242,255,.68) 55%,rgba(255,255,255,.76)); }
+.dashboard-wrapper .glass-profile-modal .glass-filter { backdrop-filter:blur(20px) saturate(155%); -webkit-backdrop-filter:blur(20px) saturate(155%); }
+.dashboard-wrapper .glass-profile-modal .glass-specular { box-shadow:inset 1px 2px 3px #fff,inset -1px -2px 5px #6952d52b; }
+.dashboard-wrapper .glass-profile-modal .glass-content { padding:0; }
