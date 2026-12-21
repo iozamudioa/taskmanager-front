@@ -319,10 +319,9 @@
     }
 
         @if (isAdmin && showTaskSearchPopover()) {
-        <div class="action-dialog-backdrop" (click)="toggleTaskSearchPopover()">
-        <section class="action-dialog task-search-dialog" role="dialog" aria-modal="true" aria-label="Buscar actividad" (click)="$event.stopPropagation()">
-            <div class="action-dialog-heading"><h2>Buscar actividad</h2><button type="button" aria-label="Cerrar" (click)="toggleTaskSearchPopover()">×</button></div>
-            <div class="task-search-popover-header">
+        <app-glass-modal title="Buscar actividad" size="md" (closed)="toggleTaskSearchPopover()">
+        <div class="task-search-dialog">
+        <div class="task-search-popover-header">
                 <input #taskSearchInput class="task-search-input" type="text" placeholder="Buscar tarea por título..."
                     [(ngModel)]="taskSearchQuery" (ngModelChange)="onTaskSearchInput()" autocomplete="off" autocorrect="off" spellcheck="false" />
                 
@@ -354,8 +353,8 @@
                 }
             </div>
             }
-        </section>
         </div>
+        </app-glass-modal>
         }
     @if (dashboardCalendarOpen()) {
     <div class="action-dialog-backdrop" (click)="dashboardCalendarOpen.set(false)">
@@ -467,14 +466,8 @@
     }
 
     @if (showProfileModal()) {
-    <div class="modal-backdrop" (click)="closeProfileModal()">
-        <div class="modal-content profile-modal glass-profile-modal" (click)="$event.stopPropagation()">
-            <angular-liquid-glass-card width="100%" height="auto" borderRadius="24px" blur="20px" saturation="155%" [scale]="120" background="rgba(255,255,255,0.78)" textColor="#302b42">
-            <div class="modal-header">
-                <h2 class="modal-title">Editar mi perfil</h2>
-                <button class="modal-close" (click)="closeProfileModal()">×</button>
-            </div>
-
+    <app-glass-modal title="Editar mi perfil" size="lg" [disabled]="savingProfile()" (closed)="closeProfileModal()">
+        <div class="glass-profile-modal">
             <form class="modal-form" (ngSubmit)="saveProfile()" autocomplete="off" >
                 <div class="field profile-image-block">
                     <label class="label">Foto de perfil</label>
@@ -542,9 +535,8 @@
                 </div>
             </form>
             <div class="profile-build-commit" style="text-align:center;font-size:11px;opacity:.65;padding:8px 12px 12px">{{ buildCommit }}</div>
-            </angular-liquid-glass-card>
-        </div>
-    </div>
+            </div>
+    </app-glass-modal>
     }
 
     @if (showProfilePinModal()) {

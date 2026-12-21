@@ -1,3 +1,4 @@
+import { GlassModalComponent } from '../../shared/components/glass-modal/glass-modal.component';
 import { PinInputComponent } from '../../shared/components/pin-input/pin-input.component';
 import { PinModalComponent } from '../../shared/components/pin-modal/pin-modal.component';
 import { BUILD_COMMIT } from './build-commit';
@@ -37,7 +38,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
