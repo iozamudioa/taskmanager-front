@@ -1,3 +1,4 @@
+import { BUILD_COMMIT } from './build-commit';
 import { LiquidGlassNavComponent, LiquidGlassNavItemComponent } from 'angular-liquid-glass';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
@@ -50,6 +51,7 @@ type ProfilePinContext = 'change' | 'reauth';
     },
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+    readonly buildCommit = BUILD_COMMIT;
     installAvailable = signal(false);
     private installPrompt: (Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
 
