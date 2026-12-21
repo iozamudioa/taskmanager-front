@@ -3142,3 +3142,16 @@
 @keyframes profile-popover-in { from { opacity:0; transform:translateX(-50%) scale(.96); } to { opacity:1; transform:translateX(-50%) scale(1); } }
 @media(prefers-reduced-motion:reduce){.glass-profile-modal .profile-photo-menu{animation:none;}}
 @media(max-height:480px){.glass-profile-modal .profile-photo-menu{top:auto;bottom:calc(100% + 8px);}}
+
+/* Profile PIN: luminous glass and the same subtle entrance as the photo popover. */
+.dashboard-wrapper .modal-backdrop.profile-pin-backdrop { background:rgba(0,0,0,.10); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+.dashboard-wrapper .modal-content.profile-pin-modal { background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(247,242,255,.76)); backdrop-filter:blur(20px) saturate(155%); -webkit-backdrop-filter:blur(20px) saturate(155%); border:1px solid #ffffffd9; border-radius:24px; box-shadow:inset 0 2px 3px #fff,inset 0 -2px 5px #6952d51a,0 18px 45px #392b6630; animation:profile-pin-glass-in .16s ease-out; transform-origin:center; }
+@keyframes profile-pin-glass-in { from { opacity:0; scale:.96; } to { opacity:1; scale:1; } }
+.dashboard-wrapper .profile-pin-modal .modal-title { color:#302b42; }
+.dashboard-wrapper .profile-pin-modal :is(.profile-pin-slot,.profile-pin-toggle,.modal-close,.btn-cancel) { background:linear-gradient(145deg,#ffffffb0,#ffffff35); border:1px solid #ffffffd9; box-shadow:inset 0 1px 2px #fff,0 2px 6px #6952d518; border-radius:14px; }
+.dashboard-wrapper .profile-pin-modal .profile-pin-slot { border-color:#6952d566; }
+.dashboard-wrapper .profile-pin-modal .profile-pin-slot-filled { border-color:#6952d5; }
+.dashboard-wrapper .profile-pin-modal .btn-submit { background:linear-gradient(145deg,#9179ef,#6952d5); border:1px solid #ffffff80; border-radius:14px; box-shadow:inset 0 1px 2px #ffffff80,0 4px 12px #6952d540; }
+.dashboard-wrapper .profile-pin-modal button { -webkit-tap-highlight-color:transparent; }
+.dashboard-wrapper .profile-pin-modal button:focus-visible { outline:2px solid #6952d5; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce){.dashboard-wrapper .modal-content.profile-pin-modal{animation:none;}}
