@@ -2529,8 +2529,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private getDefaultTaskForm(): CreateTaskRequest {
         const house = this.currentHouse;
-        const today = this.todayIsoDate();
-        const todayDay = this.toRecurrenceDay(new Date(`${today}T00:00:00`).getDay());
+        const next = new Date();
+        next.setMinutes((Math.floor(next.getMinutes() / 30) + 1) * 30, 0, 0);
+        const today = this.toIsoDate(next);
+        const todayDay = this.toRecurrenceDay(next.getDay());
+        const startTime = `${String(next.getHours()).padStart(2, '0')}:${String(next.getMinutes()).padStart(2, '0')}`;
 
         return {
             houseId: house?.id ?? 0,
@@ -2538,7 +2541,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             description: '',
             startDate: today,
             endDate: today,
-            startTime: '08:00',
+            startTime,
             durationMinutes: 30,
             recurrenceDays: [todayDay],
             pointsReward: 10,
