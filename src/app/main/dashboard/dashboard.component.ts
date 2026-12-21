@@ -150,6 +150,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     taskCroppedImage = signal<string | undefined>(undefined);
 
     showProfileModal = signal(false);
+    profilePhotoMenuOpen = signal(false);
     savingProfile = signal(false);
     profileError = signal('');
     profileForm: { name: string; image?: string } = { name: '', image: undefined };
@@ -725,10 +726,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.profileCroppedImage.set(undefined);
         this.savingProfile.set(false);
         this.resetProfilePinFlow();
+        this.profilePhotoMenuOpen.set(false);
         this.showProfileModal.set(true);
     }
 
     closeProfileModal(): void {
+        this.profilePhotoMenuOpen.set(false);
         this.showProfileModal.set(false);
         this.savingProfile.set(false);
         this.profileError.set('');
