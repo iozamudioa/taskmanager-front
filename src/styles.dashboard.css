@@ -3069,3 +3069,14 @@
 .dashboard-wrapper:not(.board-mode):has(.mobile-user-tabs) {
   padding-bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* Experimental Liquid Glass navigation — agenda only */
+.dashboard-wrapper:not(.board-mode) .bottom-nav.liquid-glass-bottom-nav { padding:0; display:block; background:transparent; backdrop-filter:none; border:0; box-shadow:0 8px 28px #24223820; }
+.liquid-glass-bottom-nav angular-liquid-glass-nav { width:100%; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-items { padding:4px 8px; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item { min-width:0; min-height:44px; padding:6px 8px; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button .nav-icon { position:relative; width:26px; height:26px; margin:0; padding:0; overflow:visible; clip-path:none; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button .nav-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.liquid-glass-bottom-nav .nav-item.active::before { background:rgba(105,82,213,.16); }
+.liquid-glass-bottom-nav .nav-item:focus-visible { outline:2px solid #6952d5; }
+@media (prefers-reduced-motion: reduce) { .liquid-glass-bottom-nav .nav-item, .liquid-glass-bottom-nav .nav-item::before { transition:none; } }

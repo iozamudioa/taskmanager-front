@@ -1,3 +1,4 @@
+import { LiquidGlassNavComponent, LiquidGlassNavItemComponent } from 'angular-liquid-glass';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective],
+    imports: [CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
