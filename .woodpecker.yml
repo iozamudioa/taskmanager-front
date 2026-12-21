@@ -1,7 +1,7 @@
 # Taskmanager CI/CD — Domestic Operations Engineering
 when:
   - event: push
-    branch: [develop, main]
+    branch: [feature/liquid-glass]
 
 steps:
   - name: build
@@ -14,7 +14,7 @@ steps:
   - name: deploy-dev
     image: docker:cli
     when:
-      - branch: develop
+      - branch: feature/liquid-glass
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/iozamudioa/docker/tareas-front-dev:/deployment
