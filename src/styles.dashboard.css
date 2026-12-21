@@ -3091,3 +3091,10 @@
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item.active { color:#6952d5; opacity:1; }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item.active::before { background:linear-gradient(145deg,#ffffff80,#6952d52b); box-shadow:inset 0 1px 2px #ffffffd9,0 1px 4px #6952d51a; }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button .nav-icon { clip-path:none; }
+
+/* Suppress native touch flash; retain keyboard focus and glass press feedback. */
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav,
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav * { -webkit-tap-highlight-color: transparent; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item:active { background:transparent; outline:none; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item:focus:not(:focus-visible) { outline:none; }
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item:focus-visible { outline:2px solid #6952d5; outline-offset:-2px; border-radius:999px; }
