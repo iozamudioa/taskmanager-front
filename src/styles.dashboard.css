@@ -3135,3 +3135,10 @@
 .glass-profile-modal .profile-pin-link:disabled { opacity:.5; cursor:default; }
 .dashboard-wrapper .glass-profile-modal .modal-actions { border-top:1px solid #ffffffa0; margin-top:8px; }
 .dashboard-wrapper .glass-profile-modal .modal-actions button { flex:1 1 0; min-width:0; }
+
+/* Photo menu floats over the form without changing modal dimensions. */
+.glass-profile-modal .profile-photo-options { position:relative; z-index:5; }
+.glass-profile-modal .profile-photo-menu { position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%); width: min(240px, 75vw); z-index:10; background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(240,233,250,.94)); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); box-shadow:inset 0 1px 2px white,0 10px 28px #392b6640; animation:profile-popover-in .16s ease-out; }
+@keyframes profile-popover-in { from { opacity:0; transform:translateX(-50%) scale(.96); } to { opacity:1; transform:translateX(-50%) scale(1); } }
+@media(prefers-reduced-motion:reduce){.glass-profile-modal .profile-photo-menu{animation:none;}}
+@media(max-height:480px){.glass-profile-modal .profile-photo-menu{top:auto;bottom:calc(100% + 8px);}}
