@@ -1,0 +1,9 @@
+<div class="month-nav"><button type="button" aria-label="Mes anterior" (click)="shift(-1)"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><strong aria-live="polite">{{title}}</strong><button type="button" aria-label="Mes siguiente" (click)="shift(1)"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+<div class="weekdays">@for(label of ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];track label){<span>{{label}}</span>}</div>
+<div class="viewport" (touchstart)="start($event)" (touchend)="end($event)" (touchcancel)="cancel()">
+@for(m of [month()];track m.getTime()){
+<div class="days" [class.backward]="direction()<0" animate.enter="month-enter">
+@for(day of days;track day.key){<button type="button" [class.outside]="day.outside" [class.today]="day.today" [class.selected]="day.key===selected" [disabled]="day.disabled" [attr.aria-label]="day.key" [attr.aria-pressed]="day.key===selected" (click)="dateSelected.emit(day.date)">{{day.day}}</button>}
+</div>}
+</div>
+<button class="today-button" type="button" [disabled]="todayDisabled" (click)="todaySelected.emit()">Ir a hoy</button>

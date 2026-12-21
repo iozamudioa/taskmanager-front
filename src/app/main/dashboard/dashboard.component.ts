@@ -1,3 +1,4 @@
+import { CalendarComponent } from '../../shared/components/calendar/calendar.component';
 import { GlassModalComponent } from '../../shared/components/glass-modal/glass-modal.component';
 import { PinInputComponent } from '../../shared/components/pin-input/pin-input.component';
 import { PinModalComponent } from '../../shared/components/pin-modal/pin-modal.component';
@@ -38,7 +39,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
@@ -662,34 +663,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     dashboardCalendarOpen = signal(false);
-    dashboardCalendarMonth = signal(new Date());
-
     openDashboardDatePicker(): void {
         if (!this.canUseDashboardDateNav) return;
-        const date = this.weekDays[0].date;
-        this.dashboardCalendarMonth.set(new Date(date.getFullYear(), date.getMonth(), 1, 12));
         this.dashboardCalendarOpen.set(true);
-    }
-
-    get dashboardCalendarTitle(): string {
-        return new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(this.dashboardCalendarMonth());
-    }
-
-    get dashboardCalendarDays() {
-        const month = this.dashboardCalendarMonth();
-        const start = new Date(month.getFullYear(), month.getMonth(), 1, 12);
-        start.setDate(start.getDate() - start.getDay());
-        return Array.from({ length: 42 }, (_, i) => {
-            const date = new Date(start);
-            date.setDate(date.getDate() + i);
-            const key = this.toIsoDate(date);
-            return { date, key, day: date.getDate(), outside: date.getMonth() !== month.getMonth(), today: key === this.toIsoDate(new Date()) };
-        });
-    }
-
-    shiftDashboardCalendarMonth(delta: number): void {
-        const month = this.dashboardCalendarMonth();
-        this.dashboardCalendarMonth.set(new Date(month.getFullYear(), month.getMonth() + delta, 1, 12));
     }
 
     chooseDashboardCalendarDate(date: Date): void {
