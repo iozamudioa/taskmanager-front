@@ -3155,3 +3155,11 @@
 .dashboard-wrapper .profile-pin-modal button { -webkit-tap-highlight-color:transparent; }
 .dashboard-wrapper .profile-pin-modal button:focus-visible { outline:2px solid #6952d5; outline-offset:2px; }
 @media(prefers-reduced-motion:reduce){.dashboard-wrapper .modal-content.profile-pin-modal{animation:none;}}
+
+/* Search-only luminous glass; preserve visual viewport and scroll behavior. */
+.dashboard-wrapper .action-dialog-backdrop:has(> .task-search-dialog){background:rgba(0,0,0,.10);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dashboard-wrapper .action-dialog.task-search-dialog{background:linear-gradient(145deg,#ffffffe0,#f7f2ffc2);backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%);border:1px solid #ffffffd9;border-radius:24px;box-shadow:inset 0 2px 3px #fff,0 18px 45px #392b6630;animation:profile-pin-glass-in .16s ease-out;color:#302b42}
+.dashboard-wrapper .task-search-dialog .action-dialog-heading button,.dashboard-wrapper .task-search-dialog .task-search-input,.dashboard-wrapper .task-search-dialog .task-search-item{background:linear-gradient(145deg,#ffffffb0,#ffffff35);border:1px solid #ffffffd9;border-radius:14px;box-shadow:inset 0 1px 2px #fff,0 2px 6px #6952d518;-webkit-tap-highlight-color:transparent}
+.dashboard-wrapper .task-search-dialog .task-search-input:focus{border-color:#6952d5;outline:none;box-shadow:0 0 0 2px #6952d526}
+.dashboard-wrapper .task-search-dialog .task-search-item:focus-visible,.dashboard-wrapper .task-search-dialog .action-dialog-heading button:focus-visible{outline:2px solid #6952d5;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.dashboard-wrapper .action-dialog.task-search-dialog{animation:none}}
