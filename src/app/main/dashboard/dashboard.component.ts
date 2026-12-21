@@ -8,7 +8,6 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ColorPickerDirective } from 'ngx-color-picker';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { HouseMemberResponse, ROLE_ADMIN, ROLE_OWNER, ROLE_MEMBER, roleName } from '../../core/models/house.model';
@@ -39,7 +38,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, ColorPickerDirective, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
@@ -1561,7 +1560,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const editingTaskId = this.editingTaskId();
         const request$ = editingTaskId
             ? this.api.updateTask(editingTaskId, this.buildUpdatePayload())
-            : this.api.createTask(this.taskForm);
+            : this.api.createTask({ ...this.taskForm, priority: 1, color: undefined });
 
         request$.subscribe({
             next: () => {
@@ -2449,7 +2448,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             recurrenceDays: recurrence,
             pointsReward: task.pointsReward ?? 10,
             priority: task.priority ?? 2,
-            color: task.color || '#ede9fe',
+            color: task.color,
             userId,
             image: task.image,
         };
@@ -2472,7 +2471,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             recurrenceDays: recurrence,
             pointsReward: task.pointsReward ?? 10,
             priority: task.priority ?? 2,
-            color: task.color || '#ede9fe',
+            color: task.color,
             userId,
             image: task.image,
         };
@@ -2543,8 +2542,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             durationMinutes: 30,
             recurrenceDays: [todayDay],
             pointsReward: 10,
-            priority: 2,
-            color: '#ede9fe',
+            priority: 1,
             userId: this.isAdmin ? this.selectedUserId() ?? 0 : this.currentUser?.id ?? 0,
         };
     }

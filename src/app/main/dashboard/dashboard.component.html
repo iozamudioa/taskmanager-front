@@ -704,15 +704,8 @@
 
     <!-- Create task modal -->
     @if (showCreateModal()) {
-    <div class="modal-backdrop task-editor-backdrop" (click)="closeCreateModal()">
-        <div class="modal-content task-modal-content" role="dialog" aria-modal="true" aria-label="Editor de actividad" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <h2 class="modal-title">{{ isEditingTask() ? 'Editar tarea' : (cloningTask() ? 'Clonar tarea' : 'Nueva
-                    tarea') }}</h2>
-                <button class="modal-close" (click)="closeCreateModal()">×</button>
-            </div>
-
-            <form class="modal-form task-modal-form" (ngSubmit)="submitTask()" autocomplete="off" >
+    <app-glass-modal [title]="isEditingTask() ? 'Editar tarea' : (cloningTask() ? 'Clonar tarea' : 'Nueva tarea')" size="lg" [fixedContent]="true" [disabled]="creatingTask()" (closed)="closeCreateModal()">
+        <form class="modal-form task-modal-form" (ngSubmit)="submitTask()" autocomplete="off" >
                 <div class="task-modal-body-scroll">
                     <div class="field">
                         <label class="label" for="title">Título *</label>
@@ -777,7 +770,7 @@
                     </div>
 
                     <details class="task-advanced">
-                        <summary>Más opciones <span>Recurrencia, puntos, imagen y color</span></summary>
+                        <summary>Más opciones <span>Descripción, recurrencia, puntos e imagen</span></summary>
                     <div class="field">
                         <label class="label" for="description">Descripción</label>
                         <textarea id="description" class="input textarea" placeholder="Detalles adicionales..."
@@ -798,54 +791,12 @@
                         </div>
                     </div>
 
-                    <div class="field-row">
-                        <div class="field">
-                            <label class="label" for="priority">Prioridad</label>
-                            <select class="input" id="priority" [(ngModel)]="taskForm.priority" name="priority">
-                                <option [value]="1">Alta (1)</option>
-                                <option [value]="2">Media (2)</option>
-                                <option [value]="3">Baja (3)</option>
-                            </select>
-                        </div>
-                        <div class="field">
+                    <div class="field">
                             <label class="label" for="pointsReward">Puntos</label>
                             <input id="pointsReward" class="input" type="number" min="0"
                                 [(ngModel)]="taskForm.pointsReward" name="pointsReward" autocomplete="off" autocorrect="off" spellcheck="false" />
                         </div>
-                    </div>
-
-                    <div class="field">
-                        <label class="label">Color</label>
-                        <div class="task-color-grid">
-                            @for (color of colors; track color) {
-                            <button type="button" class="color-swatch" [style.backgroundColor]="color"
-                                [class.selected]="taskForm.color === color" (click)="taskForm.color = color"
-                                [title]="color"></button>
-                            }
-                            <button type="button" class="color-custom-btn"
-                                [class.selected]="!colors.includes(taskForm.color || '')"
-                                [style.borderColor]="taskForm.color" 
-                                [colorPicker]="taskForm.color || '#ede9fe'"
-                                (colorPickerChange)="onCustomTaskColorChanged($event)"
-                                (colorPickerSelect)="onCustomTaskColorAccepted($event)"
-                                (colorPickerCancel)="onCustomTaskColorCanceled()" [(cpToggle)]="taskColorPickerOpen"
-                                [cpOutputFormat]="'hex'" [cpPosition]="'auto'" [cpPresetColors]="colors"
-                                [cpDialogDisplay]="'popup'" [cpOKButton]="true" [cpCancelButton]="true"
-                                [cpSaveClickOutside]="false" [cpOKButtonText]="'Aceptar'"
-                                [cpCancelButtonText]="'Cancelar'" [cpOKButtonClass]="'tm-color-ok-btn'"
-                                [cpCancelButtonClass]="'tm-color-cancel-btn'" [cpCloseClickOutside]="true"
-                                [cpUseRootViewContainer]="true">
-                                Color personalizado
-                            </button>
-                        </div>
-                        <div class="selected-color-preview">
-                            <span class="selected-color-circle" [style.backgroundColor]="taskForm.color || '#ede9fe'"
-                                aria-hidden="true"></span>
-                            <span class="selected-color-hex">{{ (taskForm.color || '#ede9fe') | uppercase }}</span>
-                        </div>
-                    </div>
-
-                    <div class="field">
+<div class="field">
                         <label class="label">Imagen</label>
                         <div class="image-actions">
                             <button type="button" class="btn-image" (click)="galleryInput.click()">🖼️ Elegir
@@ -899,8 +850,7 @@
                     </button>
                 </div>
             </form>
-        </div>
-    </div>
+    </app-glass-modal>
     }
 </div>
 

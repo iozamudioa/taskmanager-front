@@ -5,6 +5,7 @@ export class GlassModalComponent implements OnDestroy {
  @Input() disabled = false;
  @Input() size: 'sm' | 'md' | 'lg' = 'sm';
  @Input() layer = 1000;
+ @Input() fixedContent = false;
  @Output() closed = new EventEmitter<void>();
  private host = inject(ElementRef<HTMLElement>);
  private viewport = typeof window !== 'undefined' ? window.visualViewport : null;
