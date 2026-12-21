@@ -444,7 +444,7 @@
         <p style="margin:0;text-align:center">{{ alertModalMessage() }}</p>
         <button class="btn-submit" style="width:100%;border-radius:14px;background:linear-gradient(145deg,#9179ef,#6952d5)" type="button" (click)="confirmAlertModal()">{{ alertModalConfirmText() }}</button>
     </app-glass-modal>
-    } @else @if (showAlertModal()) {
+    } @else if (showAlertModal()) {
     <div class="modal-backdrop centered alert-backdrop" (click)="closeAlertModal()">
         <div class="modal-content alert-modal" (click)="$event.stopPropagation()">
             <div class="modal-header">
