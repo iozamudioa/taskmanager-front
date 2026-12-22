@@ -3188,3 +3188,11 @@
  .dashboard-wrapper app-glass-modal .task-advanced[open]>:not(summary){animation:none}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-wrapper app-glass-modal .task-advanced::details-content{transition:none}}
+
+/* Shared glass popover projected actions */
+.glass-profile-modal app-glass-popover{width:max-content;max-width:100%;margin-inline:auto}
+.dashboard-wrapper .shared-popover-options button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px;border:0;background:transparent;color:#6952d5;text-align:left;font:inherit;cursor:pointer;border-radius:0;box-shadow:none}
+.dashboard-wrapper .shared-popover-options button+button{border-top:1px solid #ffffffb0}
+.dashboard-wrapper .shared-popover-options button.profile-photo-remove{color:#c62828}
+.dashboard-wrapper .assignee-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left}
+.assignee-check{margin-left:auto;color:#6952d5}
