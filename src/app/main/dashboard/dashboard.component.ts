@@ -497,7 +497,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    loadDashboard(forceRelevantScroll = false, boardUserId?: number): void {
+    loadDashboard(forceRelevantScroll = false, boardUserId?: number, animateReflow = false): void {
         const house = this.currentHouse;
         const user = this.currentUser;
         if (!house || !user) return;
@@ -510,6 +510,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.api.getDashboard(house.id, userId, dashboardDate).subscribe({
             next: (dashboard) => {
+                const before = new Map<string, number>();
+                if (animateReflow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                    document.querySelectorAll<HTMLElement>(".task-card[id]").forEach(card => before.set(card.id, card.getBoundingClientRect().top));
+                }
                 this.dashboard.set(dashboard);
                 this.updateAllCompletedStatusAndCelebrate(dashboard, userId, !forceRelevantScroll);
                 this.loading.set(false);
@@ -522,7 +526,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                         if (this.boardMode) this.scrollBoardColumns(boardUserId);
                         else this.scrollToRelevantSlot();
                     };
-                    setTimeout(scrollWhenReady, 80);
+                    if (before.size) {
+                        requestAnimationFrame(() => requestAnimationFrame(() => {
+                            const animations: Animation[] = [];
+                            document.querySelectorAll<HTMLElement>(".task-card[id]").forEach(card => {
+                                const previous = before.get(card.id);
+                                if (previous === undefined) return;
+                                const delta = previous - card.getBoundingClientRect().top;
+                                if (delta > 1) animations.push(card.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }], { duration: 320, easing: "cubic-bezier(.2,.75,.25,1)" }));
+                            });
+                            void Promise.allSettled(animations.map(animation => animation.finished)).then(scrollWhenReady);
+                        }));
+                    } else setTimeout(scrollWhenReady, 80);
                     return;
                 }
                 if (this.suppressAutoScrollLoadsRemaining > 0) {
@@ -1896,7 +1911,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             next: () => {
                 const refreshAfterCelebration = () => {
                     this.setTaskLoading(task.id, false);
-                    this.loadDashboard(true, task.assignedTo ?? 0);
+                    this.loadDashboard(true, task.assignedTo ?? 0, !task.completed);
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
