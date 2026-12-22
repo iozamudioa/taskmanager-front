@@ -2578,6 +2578,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     closeMembersModal(): void {
+        if (this.creatingNewUser()) return;
+        this.closeCreateUserForm();
         this.showMembersModal.set(false);
         this.searchQuery.set('');
         this.searchResults.set([]);
