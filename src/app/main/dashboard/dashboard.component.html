@@ -398,9 +398,8 @@
 </ng-template>
 
 @if (taskActionTarget(); as task) {
-    <div class="action-dialog-backdrop" (click)="taskActionTarget.set(null)">
-        <section class="action-dialog task-detail-dialog" role="dialog" aria-modal="true" [attr.aria-label]="task.title" (click)="$event.stopPropagation()">
-            <div class="task-detail-fixed-header"><ng-container *ngTemplateOutlet="taskDetailHeader; context: {$implicit: task}"></ng-container><button class="task-detail-close" type="button" aria-label="Cerrar" (click)="taskActionTarget.set(null)">×</button></div>
+    <app-glass-modal [title]="task.title" size="lg" [customHeader]="true" [fixedContent]="true" (closed)="taskActionTarget.set(null)">
+            <div glassModalHeader class="task-detail-fixed-header"><ng-container *ngTemplateOutlet="taskDetailHeader; context: {$implicit: task}"></ng-container></div>
             <div class="task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
             <footer class="task-detail-actions">
             @if (!isHistoricalDate) {
@@ -411,8 +410,7 @@
             <button type="button" class="action-dialog-option danger" [disabled]="isTaskDeleting(task.taskId)" (click)="taskActionTarget.set(null); deleteTask(task)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>Eliminar</button>
             }
             </footer>
-        </section>
-    </div>
+    </app-glass-modal>
     }
 
     @if (showScreenFireworks()) {
@@ -837,16 +835,14 @@
 </div>
 
 @if (taskInstructions(); as task) {
-<div class="member-instructions-overlay" (click)="closeTaskInstructions()" role="dialog" aria-modal="true" [attr.aria-label]="task.title">
-  <section class="member-instructions-dialog" (click)="$event.stopPropagation()">
-    <div class="task-detail-fixed-header"><ng-container *ngTemplateOutlet="taskDetailHeader; context: {$implicit: task}"></ng-container><button class="task-detail-close" type="button" (click)="closeTaskInstructions()" aria-label="Cerrar">×</button></div>
+<app-glass-modal [title]="task.title" size="lg" [customHeader]="true" [fixedContent]="true" [disabled]="isTaskLoading(task.id)" (closed)="closeTaskInstructions()">
+    <div glassModalHeader class="task-detail-fixed-header"><ng-container *ngTemplateOutlet="taskDetailHeader; context: {$implicit: task}"></ng-container></div>
     <div class="member-instructions-body task-detail-scroll"><ng-container *ngTemplateOutlet="taskDetailInfo; context: {$implicit: task}"></ng-container></div>
-    <footer>
-      <button type="button" class="instructions-dismiss" (click)="closeTaskInstructions()">¡Entendido!</button>
+    <footer class="glass-task-member-actions">
+      <button type="button" class="instructions-dismiss" [disabled]="isTaskLoading(task.id)" (click)="closeTaskInstructions()">¡Entendido!</button>
       @if (!task.completed && canCompleteTask(task)) {
         <button type="button" class="instructions-complete" [disabled]="isTaskLoading(task.id)" (click)="toggleTaskComplete(task)">{{ isTaskLoading(task.id) ? 'Guardando…' : '✓ Completada' }}</button>
       }
     </footer>
-  </section>
-</div>
+</app-glass-modal>
 }
