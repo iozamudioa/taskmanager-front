@@ -132,36 +132,6 @@
     padding: 0.15rem 0.45rem;
 }
 
-.session-points {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: #7c2d12;
-    background: #fff7ed;
-    border-radius: 999px;
-    padding: 0.15rem 0.45rem;
-    border: 1px solid #fed7aa;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-width: unset;
-    justify-content: center;
-}
-
-.session-points.month {
-    color: #14532d;
-    background: #f0fdf4;
-    border-color: #bbf7d0;
-}
-
-.session-points strong {
-    font-size: 0.82rem;
-    font-weight: 800;
-}
-
-.session-points.points-bump {
-    animation: pointsBump 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 .btn-logout {
     width: 34px;
     height: 34px;
@@ -2400,8 +2370,6 @@
 .dashboard-wrapper .house-name { font-size: 1.1rem; color: var(--tm-ink); }
 .dashboard-wrapper .header-date { color: var(--tm-muted); font-size: .78rem; }
 .dashboard-wrapper .session-indicator { background: transparent; border: 0; padding: 0; flex-wrap: wrap; gap: .35rem; }
-.dashboard-wrapper .session-points { background: #f0ecff; border: 0; color: #5140aa; padding: .3rem .55rem; }
-.dashboard-wrapper .session-points.month { background: #edf6f1; color: #286449; }
 .dashboard-wrapper .btn-logout { width: 44px; height: 44px; border-color: var(--tm-line); }
 .dashboard-wrapper .user-tabs { margin: 0; padding: 0 0 .3rem; gap: .5rem; }
 .dashboard-wrapper .user-tab { min-height: 44px; padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--tm-line); color: var(--tm-muted); font-size: .82rem; }
@@ -3219,10 +3187,6 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 
 /* Minimal header score indicators, no individual badge backgrounds. */
 .dashboard-wrapper .header-v3 .session-indicator{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.dashboard-wrapper .header-v3 .session-indicator .session-points,.dashboard-wrapper .header-v3 .session-indicator .session-points.month{display:inline-flex;align-items:center;gap:3px;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;color:#6952d5;font-size:.72rem;font-weight:500;white-space:nowrap}
-.dashboard-wrapper .header-v3 .session-points svg{width:13px;height:13px;flex:none}
-.dashboard-wrapper .header-v3 .session-points strong{font-weight:750;font-variant-numeric:tabular-nums}
-.dashboard-wrapper .header-v3 .session-points.month::before{content:'·';color:#a69abf;margin-right:3px}
 
 /* Shared optical material: navbar and header use the same tint, blur and specular edges. */
 :root{--glass-tint:linear-gradient(155deg,rgba(255,255,255,.22),rgba(105,82,213,.09) 48%,rgba(255,255,255,.05));--glass-blur:blur(6px) saturate(155%);--glass-edge:rgba(126,105,181,.26);--glass-specular:inset 1px 2px 2px rgba(255,255,255,.98),inset -1px -2px 3px rgba(105,82,213,.22);--glass-shadow:0 6px 20px #392b6624}
