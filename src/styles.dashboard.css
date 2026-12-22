@@ -3179,3 +3179,12 @@
  .dashboard-wrapper app-glass-modal .task-range[open] .range-calendar{animation:none}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-wrapper app-glass-modal .task-range[open] .range-calendar{animation:none}.dashboard-wrapper app-glass-modal .task-range::details-content{transition:none}}
+
+/* Match the date-range disclosure: animate intrinsic height in both directions. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content){
+ .dashboard-wrapper app-glass-modal .task-advanced{interpolate-size:allow-keywords}
+ .dashboard-wrapper app-glass-modal .task-advanced::details-content{height:0;opacity:0;overflow:clip;transition:height 240ms cubic-bezier(.2,.75,.25,1),opacity 180ms ease,content-visibility 240ms allow-discrete}
+ .dashboard-wrapper app-glass-modal .task-advanced[open]::details-content{height:auto;opacity:1}
+ .dashboard-wrapper app-glass-modal .task-advanced[open]>:not(summary){animation:none}
+}
+@media(prefers-reduced-motion:reduce){.dashboard-wrapper app-glass-modal .task-advanced::details-content{transition:none}}
