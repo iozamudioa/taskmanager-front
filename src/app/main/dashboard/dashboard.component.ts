@@ -1920,7 +1920,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             next: () => {
                 const refreshAfterCelebration = (shatteredCard?: HTMLElement) => {
                     const before = new Map<string, number>();
-                    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    if (!task.completed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                         document.querySelectorAll<HTMLElement>('.task-card[id]').forEach(card => before.set(card.id, card.getBoundingClientRect().top));
                     }
                     const current = this.dashboard();
@@ -1949,7 +1949,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                         const delta = previous - card.getBoundingClientRect().top;
                         if (Math.abs(delta) > 1) animations.push(card.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(.2,.75,.25,1)' }));
                     });
-                    void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+                    if (!task.completed) void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
                         if (this.boardMode) this.scrollBoardColumns(task.assignedTo ?? 0);
                         else this.scrollToRelevantSlot();
                     });
