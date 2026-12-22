@@ -345,4 +345,4 @@
 .user-card::after,.house-name::after,.house-mark::after{background:var(--glass-card-tint)}
 .user-card:hover{box-shadow:var(--glass-card-specular),0 8px 24px #6952d51a}
 
-.profile-points{display:inline-flex;align-items:center;gap:4px;color:#6952d5;font-size:.76rem;margin-top:auto}.profile-points svg{width:16px;height:16px}
+

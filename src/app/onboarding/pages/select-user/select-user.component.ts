@@ -1,3 +1,4 @@
+import { PointsIndicatorComponent } from '../../../shared/components/points-indicator/points-indicator.component';
 import { PinInputComponent } from '../../../shared/components/pin-input/pin-input.component';
 import { PinModalComponent } from '../../../shared/components/pin-modal/pin-modal.component';
 import { CommonModule } from '@angular/common';
@@ -9,7 +10,7 @@ import { ApiService, HouseUserResponse } from '../../../core/services/api.servic
 import { AppStateService } from '../../../core/state/app-state.service';
 
 interface SelectUserViewModel {
-    users: (HouseUserResponse & { monthPoints?: number })[];
+    users: (HouseUserResponse & { monthPoints?: number; todayPoints?: number })[];
     loading: boolean;
     error: string;
 }
@@ -19,7 +20,7 @@ type PinMode = 'validate' | 'setup';
 @Component({
     selector: 'app-select-user',
     standalone: true,
-    imports: [PinInputComponent, PinModalComponent, CommonModule],
+    imports: [PointsIndicatorComponent, PinInputComponent, PinModalComponent, CommonModule],
     templateUrl: './select-user.component.html',
     styleUrl: './select-user.component.css',
     host: {
@@ -96,7 +97,7 @@ export class SelectUserComponent implements OnDestroy {
             }
 
             return this.api.getHouseUsers(house.id).pipe(
-                switchMap(users => users.length ? forkJoin(users.map(member => member.roleId === 3 ? this.api.getDashboardPoints(house.id, member.user.id).pipe(map(points => ({ ...member, monthPoints: points.monthPoints })), catchError(() => of(member))) : of(member))) : of([])),
+                switchMap(users => users.length ? forkJoin(users.map(member => member.roleId === 3 ? this.api.getDashboardPoints(house.id, member.user.id).pipe(map(points => ({ ...member, monthPoints: points.monthPoints, todayPoints: points.todayPoints })), catchError(() => of(member))) : of(member))) : of([])),
                 map(
                     (users): SelectUserViewModel => ({
                         users: this.sortUsersForDisplay(users),
