@@ -3261,3 +3261,11 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .glass-task-member-actions .instructions-complete{background:linear-gradient(145deg,#9179ef,#6952d5);color:white;border-color:#ffffff70}
 .glass-task-member-actions button:disabled{opacity:.5;cursor:default}
 .dashboard-wrapper .task-detail-actions .action-dialog-option.danger{background:#fff1f280;color:#dc2626}
+
+/* Shared touch feedback: suppress native rectangular tap flash, retain keyboard focus. */
+.dashboard-wrapper :is(button,a,[role="button"]),.dashboard-wrapper :is(button,a,[role="button"]) *{-webkit-tap-highlight-color:transparent}
+.dashboard-wrapper :is(button,a,[role="button"]):focus:not(:focus-visible){outline:none}
+.dashboard-wrapper :is(button,a,[role="button"]):focus-visible{outline:2px solid #6952d5;outline-offset:3px}
+.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button{transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease}
+.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button:not(:disabled):active{transform:scale(.95);filter:brightness(.97)}
+@media(prefers-reduced-motion:reduce){.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button{transition:none}.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button:not(:disabled):active{transform:none}}
