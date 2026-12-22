@@ -27,16 +27,43 @@ export function shatterGlass(card: HTMLElement, impact?: Point): { finished: Pro
   canvas.width=vw*dpr;canvas.height=vh*dpr;
   Object.assign(canvas.style,{position:'fixed',inset:'0',width:vw+'px',height:vh+'px',pointerEvents:'none',zIndex:'1300'});
   canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
+  const pieces = shards.map(shard => {
+    const element = document.createElement('div');
+    const xs = shard.points.map(p=>p.x), ys = shard.points.map(p=>p.y);
+    const x=Math.min(...xs), y=Math.min(...ys), width=Math.max(...xs)-x, height=Math.max(...ys)-y;
+    const polygon=shard.points.map(p=>`${p.x-x}px ${p.y-y}px`).join(',');
+    Object.assign(element.style,{position:'fixed',left:(rect.left+x)+'px',top:(rect.top+y)+'px',width:width+'px',height:height+'px',clipPath:`polygon(${polygon})`,pointerEvents:'none',zIndex:'1301',visibility:'hidden',transformOrigin:`${shard.center.x-x}px ${shard.center.y-y}px`});
+    const optical=document.createElement('div');
+    Object.assign(optical.style,{position:'absolute',inset:'0',backdropFilter:'blur(3px) saturate(155%)',webkitBackdropFilter:'blur(3px) saturate(155%)',filter:'var(--glass-optical-card)'});
+    const tint=document.createElement('div');
+    Object.assign(tint.style,{position:'absolute',inset:'0',background:'var(--glass-card-tint)'});
+    const outline=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    outline.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    Object.assign(outline.style,{position:'absolute',inset:'0',width:'100%',height:'100%'});
+    const line=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    line.setAttribute('points',shard.points.map(p=>`${p.x-x},${p.y-y}`).join(' '));
+    line.setAttribute('fill','none');line.setAttribute('stroke','rgba(255,255,255,.95)');line.setAttribute('stroke-width','2.5');
+    outline.appendChild(line);element.append(optical,tint,outline);document.body.appendChild(element);
+    return {element,shard,burst:Math.random()>.72?1.8:1,spin:Math.random()>.35?shard.spin*1.8:0};
+  });
   const oldOpacity=card.style.opacity;
   let frame=0, done=false, resolve!:()=>void;
   const finished=new Promise<void>(r=>resolve=r);
-  const cancel=()=>{if(done)return;done=true;cancelAnimationFrame(frame);canvas.remove();card.style.opacity=oldOpacity;resolve();};
+  const cancel=()=>{if(done)return;done=true;cancelAnimationFrame(frame);canvas.remove();pieces.forEach(p=>p.element.remove());card.style.opacity=oldOpacity;resolve();};
   const start=performance.now();
   const draw=(now:number)=>{
     const elapsed=now-start; if(elapsed>=900){cancel();card.style.opacity='0';return;}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
     const breaking=elapsed>=180, t=Math.max(0,(elapsed-180)/720);
-    if(breaking)card.style.opacity='0';
+    if(breaking){
+      card.style.opacity='0';
+      for(const {element,shard,burst,spin} of pieces){
+        element.style.visibility='visible';
+        element.style.transform=`translate(${shard.vx*t*burst}px,${shard.vy*t*burst+110*t*t}px) rotate(${spin*t}rad)`;
+        element.style.opacity=String(Math.pow(1-t,.65));
+      }
+      frame=requestAnimationFrame(draw);return;
+    }
     for(const shard of shards){
       ctx.save();ctx.translate(rect.left+shard.center.x+(breaking?shard.vx*t:0),rect.top+shard.center.y+(breaking?shard.vy*t+110*t*t:0));
       if(breaking)ctx.rotate(shard.spin*t);
