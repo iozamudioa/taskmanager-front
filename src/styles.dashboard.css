@@ -3168,3 +3168,14 @@
 .dashboard-wrapper app-glass-modal .task-advanced[open]>:not(summary){animation:task-advanced-in .2s ease-out both}
 @keyframes task-advanced-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.dashboard-wrapper app-glass-modal .task-advanced[open]>:not(summary){animation:none}}
+
+/* Animate native date-range disclosure without changing selection behavior. */
+.dashboard-wrapper app-glass-modal .task-range[open] .range-calendar{animation:range-calendar-reveal 240ms cubic-bezier(.2,.75,.25,1) both;transform-origin:top}
+@keyframes range-calendar-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@supports selector(details::details-content){
+ .dashboard-wrapper app-glass-modal .task-range{interpolate-size:allow-keywords}
+ .dashboard-wrapper app-glass-modal .task-range::details-content{height:0;opacity:0;overflow:clip;transition:height 240ms cubic-bezier(.2,.75,.25,1),opacity 180ms ease,content-visibility 240ms allow-discrete}
+ .dashboard-wrapper app-glass-modal .task-range[open]::details-content{height:auto;opacity:1}
+ .dashboard-wrapper app-glass-modal .task-range[open] .range-calendar{animation:none}
+}
+@media(prefers-reduced-motion:reduce){.dashboard-wrapper app-glass-modal .task-range[open] .range-calendar{animation:none}.dashboard-wrapper app-glass-modal .task-range::details-content{transition:none}}
