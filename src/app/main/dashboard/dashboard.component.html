@@ -728,7 +728,7 @@
 <div class="shared-popover-options">
 <button type="button" (click)="taskForm.userId = 0; assigneePopover.close()">Sin asignar @if (!taskForm.userId) { <span class="assignee-check">✓</span> }</button>
 @for (member of houseUsers(); track trackByHouseUser($index, member)) {
-<button type="button" (click)="taskForm.userId = member.userId; assigneePopover.close()">@{{ member.user.username }} @if (+taskForm.userId === member.userId) { <span class="assignee-check">✓</span> }</button>
+<button type="button" (click)="taskForm.userId = member.userId; assigneePopover.close()">@{{ member.user.username }} @if (+(taskForm.userId ?? 0) === member.userId) { <span class="assignee-check">✓</span> }</button>
 }
 </div></app-glass-popover>
                     </div>
