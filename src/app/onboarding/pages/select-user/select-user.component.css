@@ -97,46 +97,17 @@
 
 
 
-.pin-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.58);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    z-index: 1000;
-}
 
-.pin-modal {
-    width: min(100%, 21rem);
-    background: white;
-    border-radius: 1rem;
-    padding: 1.25rem;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
-}
 
-.pin-modal h2 {
-    margin: 0 0 0.85rem;
-    color: #333;
-    font-size: 1.25rem;
-}
 
-.pin-setup-success {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
 
-.pin-setup-success p {
-    margin: 0;
-    color: #444;
-    font-size: 0.95rem;
-}
 
-.pin-setup-success .pin-actions {
-    justify-content: flex-end;
-}
+
+
+
+
+
+
 
 .pin-input-group {
     display: flex;
@@ -278,15 +249,9 @@
 
 
 
-    .pin-modal {
-        width: min(100%, 19rem);
-        border-radius: 0.8rem;
-        padding: 1rem;
-    }
+    
 
-    .pin-modal h2 {
-        font-size: 1.1rem;
-    }
+    
 
     .pin-input-wrapper input {
         padding: 0.58rem 0.68rem;
@@ -339,11 +304,11 @@
 .error { background:#fff0ef; color:#b42318; }
 .btn-retry { background:#6952d5; color:white; }
 .btn-back { background:#f0edf5; color:#6952d5; }
-.pin-modal { box-sizing:border-box; border-radius:20px; max-height:90dvh; overflow:auto; animation:profile-slide-up .3s cubic-bezier(.16,1,.3,1); }
+
 .pin-visual-input:focus-within .pin-slot { border-color:#6952d5; }
 @keyframes profile-slide-up { from { transform:translateY(100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
 @media (max-width:768px), (orientation:portrait) { .members-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:440px; gap:12px; } .user-card { padding:18px 10px; } .user-avatar { width:68px; height:68px; } }
-@media (prefers-reduced-motion:reduce) { .pin-modal { animation:none; } .user-card { transition:none; } }
+@media (prefers-reduced-motion:reduce) {  .user-card { transition:none; } }
 
 .select-user-container { display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:inherit; }
 .header { text-align:center; }
@@ -358,8 +323,8 @@
 .house-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));max-width:440px}.house-grid .house-mark{margin:0;font-size:30px}.house-selected,.members-grid:not(.house-grid){animation:profile-reveal .35s ease both}@keyframes profile-reveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.house-selected,.members-grid:not(.house-grid){animation:none}}
 
 @media (max-width:600px) and (orientation:portrait){
-.pin-modal{width:calc(100vw - 32px);max-width:460px;padding:24px;box-sizing:border-box}
-.pin-modal h2{font-size:1.35rem;margin-bottom:20px}
+
+
 .pin-input-wrapper{gap:10px}
 .pin-visual-input{flex:1;min-width:0}
 .pin-slots{gap:8px;width:100%}
@@ -370,17 +335,8 @@
 }
 
 /* Center the PIN dialog in the visible viewport, including when the keyboard opens. */
-.pin-modal-overlay {
-    box-sizing: border-box;
-    top: var(--pin-viewport-top, 0px);
-    bottom: auto;
-    height: var(--pin-viewport-height, 100dvh);
-}
-.pin-modal {
-    max-height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-}
+
+
 
 /* Shared dashboard optical material and library-generated refraction. */
 .user-card,.house-name,.house-mark{position:relative;isolation:isolate;background:transparent;box-shadow:var(--glass-card-specular),0 3px 10px #392b6610}

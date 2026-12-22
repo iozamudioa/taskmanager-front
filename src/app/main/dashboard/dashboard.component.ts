@@ -6,7 +6,7 @@ import { GlassModalComponent } from '../../shared/components/glass-modal/glass-m
 import { PinInputComponent } from '../../shared/components/pin-input/pin-input.component';
 import { PinModalComponent } from '../../shared/components/pin-modal/pin-modal.component';
 import { BUILD_COMMIT } from './build-commit';
-import { LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent } from 'angular-liquid-glass';
+import { LiquidGlassNavComponent, LiquidGlassNavItemComponent } from 'angular-liquid-glass';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +33,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [GlassTimePickerComponent, GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [GlassTimePickerComponent, GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
