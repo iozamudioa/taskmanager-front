@@ -56,6 +56,7 @@ type ProfilePinContext = 'change' | 'reauth';
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly buildCommit = BUILD_COMMIT;
+    get taskAssigneeLabel(): string { const member = this.houseUsers().find(m => m.userId === Number(this.taskForm.userId)); return member ? '@' + member.user.username : 'Sin asignar'; }
     installAvailable = signal(false);
     private installPrompt: (Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
 
