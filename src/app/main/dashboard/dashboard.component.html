@@ -768,8 +768,7 @@
                     <div class="field-row">
                         <div class="field">
                             <label class="label" for="startTime">Hora de inicio</label>
-                            <input id="startTime" class="input" type="time" [(ngModel)]="taskForm.startTime"
-                                name="startTime" autocomplete="off" autocorrect="off" spellcheck="false" />
+                            <app-glass-time-picker [(value)]="taskForm.startTime" />
                         </div>
                         <div class="field">
                             <label class="label" for="durationMinutes">Duración (min)</label>
