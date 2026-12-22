@@ -3281,3 +3281,8 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper:not(.board-mode) .sticky-daily-progress::-webkit-progress-bar{background:transparent}
 .dashboard-wrapper:not(.board-mode) .sticky-daily-progress::-webkit-progress-value{background:linear-gradient(180deg,#a795ef,#6952d5);border-radius:999px;box-shadow:inset 0 1px 1px #ffffff80}
 .dashboard-wrapper:not(.board-mode) .sticky-daily-progress::-moz-progress-bar{background:linear-gradient(180deg,#a795ef,#6952d5);border-radius:999px}
+
+/* Hour indicators: shared glass material with semantic state tints. */
+.dashboard-wrapper .time-badge{display:inline-flex;align-items:center;justify-content:center;min-width:0;padding:.22rem .55rem;border-radius:10px;background:var(--glass-tint);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-edge);box-shadow:var(--glass-specular),0 2px 5px #392b6610;color:#6952d5}
+.dashboard-wrapper .time-badge.overdue{background:linear-gradient(155deg,#ffffff70,#dc262612);border-color:#dc262626;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #dc262618;color:#b91c1c}
+.dashboard-wrapper .time-badge.active{background:linear-gradient(155deg,#ffffff80,#ffb66b35);border-color:#f6c38b70;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #f59e0b22,0 0 10px #fb923c30;color:#b45309}
