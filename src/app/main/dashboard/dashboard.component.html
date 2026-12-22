@@ -550,7 +550,7 @@
     }
 
     <!-- Members Management Modal -->
-    @if (showMembersModal()) {
+    @if (showMembersModal() && !showCreateUserForm()) {
     <app-glass-modal title="Administrar familia" size="lg" [fixedContent]="true" (closed)="closeMembersModal()"><div class="family-shell"><div class="members-list-container">
                 <!-- Current members section -->
                 <div class="members-section">
@@ -632,51 +632,55 @@
                     }
                 </div>
 
-                <!-- Create new user form section -->
-                @if (showCreateUserForm()) {
-                <div class="members-section create-user-section">
-                    <div class="create-user-header">
-                        <h3 class="section-title">Crear Nuevo Usuario</h3>
-                        <button class="close-create-form" (click)="closeCreateUserForm()">×</button>
-                    </div>
+                
+            </div>
 
-                    @if (createUserError()) {
+            <div class="modal-actions">
+                <button class="btn-cancel" type="button" (click)="closeMembersModal()">Cerrar</button>
+            </div>
+        </div></app-glass-modal>
+    }
+
+    @if (showMembersModal() && showCreateUserForm()) {
+    <app-glass-modal title="Crear nuevo usuario" size="md" [layer]="1100" [disabled]="creatingNewUser()" (closed)="closeCreateUserForm()">
+      <form class="modal-form family-create-form" (ngSubmit)="submitNewUser()" autocomplete="off">
+        @if (createUserError()) {
                     <div class="error-message">{{ createUserError() }}</div>
                     }
 
-                    <div class="form-group">
-                        <label class="form-label" for="new-user-name">Nombre Completo *</label>
-                        <input id="new-user-name" class="form-input" type="text" placeholder="Ej. Juan Pérez"
+                    <div class="field">
+                        <label class="label" for="new-user-name">Nombre Completo *</label>
+                        <input id="new-user-name" class="input" type="text" placeholder="Ej. Juan Pérez"
                             [(ngModel)]="newUserForm().name" name="newUserName" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label" for="new-user-email">Email *</label>
-                        <input id="new-user-email" class="form-input" type="email" placeholder="ejemplo@correo.com"
+                    <div class="field">
+                        <label class="label" for="new-user-email">Email *</label>
+                        <input id="new-user-email" class="input" type="email" placeholder="ejemplo@correo.com"
                             [(ngModel)]="newUserForm().email" name="newUserEmail" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label" for="new-user-username">Nombre de Usuario *</label>
-                        <input id="new-user-username" class="form-input" type="text" placeholder="usuario123"
+                    <div class="field">
+                        <label class="label" for="new-user-username">Nombre de Usuario *</label>
+                        <input id="new-user-username" class="input" type="text" placeholder="usuario123"
                             [(ngModel)]="newUserForm().username" name="newUserUsername" autocomplete="off" autocorrect="off" spellcheck="false" />
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label" for="new-user-role">Rol en la Casa</label>
-                        <select id="new-user-role" class="role-select" [(ngModel)]="newUserForm().roleForNewHouse"
+                    <div class="field">
+                        <label class="label" for="new-user-role">Rol en la Casa</label>
+                        <select id="new-user-role" class="input" [(ngModel)]="newUserForm().roleForNewHouse"
                             name="newUserRole">
                             <option [value]="2">Admin</option>
                             <option [value]="3">Miembro</option>
                         </select>
                     </div>
 
-                    <div class="form-actions">
-                        <button class="btn-cancel-sm" type="button" (click)="closeCreateUserForm()"
+                    <div class="modal-actions">
+                        <button class="btn-cancel" type="button" (click)="closeCreateUserForm()"
                             [disabled]="creatingNewUser()">
                             Cancelar
                         </button>
-                        <button class="btn-submit-form" type="button" (click)="submitNewUser()"
+                        <button class="btn-submit" type="submit"
                             [disabled]="creatingNewUser()">
                             @if (creatingNewUser()) {
                             <span class="spinner"></span> Creando...
@@ -685,14 +689,9 @@
                             }
                         </button>
                     </div>
-                </div>
-                }
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn-cancel" type="button" (click)="closeMembersModal()">Cerrar</button>
-            </div>
-        </div></app-glass-modal>
+                
+      </form>
+    </app-glass-modal>
     }
 
     <!-- Create task modal -->

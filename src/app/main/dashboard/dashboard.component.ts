@@ -2163,6 +2163,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
+        if (this.showCreateUserForm()) {
+            if (!this.creatingNewUser()) this.closeCreateUserForm();
+            return;
+        }
+
         if (this.showMembersModal()) {
             this.closeMembersModal();
             return;
@@ -2238,6 +2243,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (this.showProfileModal()) {
             this.closeProfileModal();
+            return true;
+        }
+
+        if (this.showCreateUserForm()) {
+            if (!this.creatingNewUser()) this.closeCreateUserForm();
             return true;
         }
 
