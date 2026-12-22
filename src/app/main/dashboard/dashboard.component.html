@@ -431,6 +431,14 @@
         <p style="margin:0;text-align:center">{{ alertModalMessage() }}</p>
         <button class="btn-submit" style="width:100%;border-radius:14px;background:linear-gradient(145deg,#9179ef,#6952d5)" type="button" (click)="confirmAlertModal()">{{ alertModalConfirmText() }}</button>
     </app-glass-modal>
+    } @else if (showAlertModal() && alertModalTitle() === '¿Descartar actividad?') {
+    <app-glass-modal [title]="alertModalTitle()" size="md" [layer]="1200" (closed)="closeAlertModal()">
+        <p style="margin:0;line-height:1.5">{{ alertModalMessage() }}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-cancel" style="flex:1 1 130px;border-radius:14px;background:linear-gradient(145deg,#ffffffb0,#ffffff50);border:1px solid #ffffffd9" type="button" (click)="closeAlertModal()">{{ alertModalCancelText() }}</button>
+            <button class="btn-submit btn-danger" style="flex:1 1 130px;border-radius:14px;background:linear-gradient(145deg,#ef7777,#cf4545);color:white" type="button" (click)="confirmAlertModal()">{{ alertModalConfirmText() }}</button>
+        </div>
+    </app-glass-modal>
     } @else if (showAlertModal()) {
     <div class="modal-backdrop centered alert-backdrop" (click)="closeAlertModal()">
         <div class="modal-content alert-modal" (click)="$event.stopPropagation()">
