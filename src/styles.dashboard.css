@@ -3238,3 +3238,16 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{border-radius:0 0 22px 22px;border-bottom:1px solid rgba(126,105,181,.12);box-shadow:inset 0 1px 2px rgba(255,255,255,.9),inset 0 -1px 2px rgba(105,82,213,.08),0 4px 14px rgba(57,43,102,.08)}
 .dashboard-wrapper .header-v3 .profile-exit,.dashboard-wrapper .header-v3 .header-install,.dashboard-wrapper .header-v3 .header-calendar{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.65);color:#6952d5}
 .dashboard-wrapper .header-v3 .dashboard-focus.focus-active{background:rgba(105,82,213,.12);border-color:rgba(105,82,213,.15);box-shadow:inset 0 1px 1px rgba(255,255,255,.55)}
+
+/* Dashboard surfaces: shared Liquid Glass material, preserving semantic colors. */
+.dashboard-wrapper .task-card,.dashboard-wrapper .family-column-header,.dashboard-wrapper .week-strip button,.dashboard-wrapper .mobile-user-tabs .user-tab{background:var(--glass-tint);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-edge);box-shadow:var(--glass-specular),0 3px 10px #392b6610}
+.dashboard-wrapper .task-card{border-radius:18px}
+.dashboard-wrapper .task-card:hover{border-color:var(--glass-edge);box-shadow:var(--glass-specular),0 5px 14px #392b661a}
+.dashboard-wrapper .task-card.completed{background:var(--glass-tint);opacity:.75}
+.dashboard-wrapper .date-nav-wrapper,.dashboard-wrapper .time-header{background:transparent}
+.dashboard-wrapper.compact-scroll .time-header{background:#f6f5fac9;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.dashboard-wrapper .week-strip .calendar-day-viewport>button{border:2px solid transparent;background-clip:padding-box;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #6952d522}
+.dashboard-wrapper .week-strip button.active,.dashboard-wrapper .mobile-user-tabs .user-tab.active,.dashboard-wrapper .daily-progress{background:linear-gradient(155deg,#7863d9ed,#5941c6e8);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:white;box-shadow:inset 0 1px 2px #ffffff80,inset 0 -2px 3px #392b6640,0 3px 10px #6952d526}
+.dashboard-wrapper .daily-progress{border:1px solid #6952d566}
+.dashboard-wrapper .time-badge.active{background:linear-gradient(145deg,#ffffffa0,#ffb66b35);border:1px solid #f6c38b70;box-shadow:inset 0 1px 2px #fff,0 0 10px #fb923c30;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.dashboard-wrapper .task-progress-track{background:#6952d515;border-color:#ffffff80;box-shadow:inset 0 1px 2px #6952d515}
