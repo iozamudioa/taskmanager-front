@@ -3223,3 +3223,13 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .header-v3 .session-points svg{width:13px;height:13px;flex:none}
 .dashboard-wrapper .header-v3 .session-points strong{font-weight:750;font-variant-numeric:tabular-nums}
 .dashboard-wrapper .header-v3 .session-points.month::before{content:'·';color:#a69abf;margin-right:3px}
+
+/* Shared optical material: navbar and header use the same tint, blur and specular edges. */
+.dashboard-wrapper{--glass-tint:linear-gradient(155deg,rgba(255,255,255,.22),rgba(105,82,213,.09) 48%,rgba(255,255,255,.05));--glass-blur:blur(6px) saturate(155%);--glass-edge:rgba(126,105,181,.26);--glass-specular:inset 1px 2px 2px rgba(255,255,255,.98),inset -1px -2px 3px rgba(105,82,213,.22);--glass-shadow:0 6px 20px #392b6624}
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-overlay{background:var(--glass-tint)}
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-filter{backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-specular{box-shadow:var(--glass-specular)}
+.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-nav{border-color:var(--glass-edge)}
+.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{background:var(--glass-tint);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--glass-edge);box-shadow:var(--glass-specular),var(--glass-shadow)}
+.dashboard-wrapper .header-v3 .profile-exit,.dashboard-wrapper .header-v3 .header-install,.dashboard-wrapper .header-v3 .header-calendar{background:var(--glass-tint);border:1px solid var(--glass-edge);box-shadow:var(--glass-specular)}
+.dashboard-wrapper .header-v3 .dashboard-focus.focus-active{background:linear-gradient(145deg,#ffffff80,#6952d52b);color:#6952d5;box-shadow:inset 0 1px 2px #ffffffd9,0 1px 4px #6952d51a}
