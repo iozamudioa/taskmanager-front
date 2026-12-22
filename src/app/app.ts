@@ -14,7 +14,7 @@ import { RouterOutlet } from '@angular/router';
       position: fixed; inset: 0; overflow: hidden; pointer-events: none;
       z-index: 2;
     }
-    .ambient-orbs { z-index: 1; }
+    .ambient-orbs { z-index: 0; }
     .cursor-particles { z-index: 3; }
   `],
 })
@@ -52,7 +52,7 @@ export class App {
         }
         if (!found) return;
         const el = document.createElement('i'), color = colors[i % colors.length];
-        Object.assign(el.style, { position:'absolute', left:'0', top:'0', width:2*r+'px', height:2*r+'px', borderRadius:'50%', background:'radial-gradient(circle at 30% 25%, #ffffff80, '+color+' 55%, '+color+')', filter:'blur(2px)', opacity:'0', willChange:'transform,opacity' });
+        Object.assign(el.style, { position:'absolute', left:'0', top:'0', width:2*r+'px', height:2*r+'px', borderRadius:'50%', background:color, filter:'blur(2px)', opacity:'0', willChange:'transform,opacity' });
         const angle = Math.random()*Math.PI*2, speed = 14+Math.random()*24, life = 16+Math.random()*14;
         orbLayer.appendChild(el);
         orbs.push({el,x,y,r,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:initial?Math.random()*life:0,life});
@@ -78,7 +78,7 @@ export class App {
         }
         for(const o of orbs){
           o.el.style.transform='translate3d('+(o.x-o.r)+'px,'+(o.y-o.r)+'px,0)';
-          o.el.style.opacity=String(.38*Math.min(1,o.age/4,(o.life-o.age)/5));
+          o.el.style.opacity=String(.20*Math.min(1,o.age/4,(o.life-o.age)/5));
         }
         if(orbs.length<9)spawn(Math.floor(Math.random()*colors.length));
         frame=requestAnimationFrame(tick);
