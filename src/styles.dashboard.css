@@ -3245,7 +3245,7 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .task-card:hover{border-color:var(--glass-edge);box-shadow:var(--glass-specular),0 5px 14px #392b661a}
 .dashboard-wrapper .task-card.completed{background:var(--glass-tint);opacity:.75}
 .dashboard-wrapper .date-nav-wrapper,.dashboard-wrapper .time-header{background:transparent}
-.dashboard-wrapper.compact-scroll .time-header{background:#f6f5fac9;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.dashboard-wrapper.compact-scroll .time-header{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 .dashboard-wrapper .week-strip .calendar-day-viewport>button{border:2px solid transparent;background-clip:padding-box;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #6952d522}
 .dashboard-wrapper .week-strip button.active,.dashboard-wrapper .mobile-user-tabs .user-tab.active,.dashboard-wrapper .daily-progress{background:linear-gradient(155deg,#7863d9ed,#5941c6e8);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:white;box-shadow:inset 0 1px 2px #ffffff80,inset 0 -2px 3px #392b6640,0 3px 10px #6952d526}
 .dashboard-wrapper .daily-progress{border:1px solid #6952d566}
