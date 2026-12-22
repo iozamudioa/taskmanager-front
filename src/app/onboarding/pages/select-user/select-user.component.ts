@@ -3,13 +3,13 @@ import { PinModalComponent } from '../../../shared/components/pin-modal/pin-moda
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, NgZone, OnDestroy, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, firstValueFrom, map, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, map, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
 import { HouseMemberResponse, HouseResponse } from '../../../core/models/house.model';
 import { ApiService, HouseUserResponse } from '../../../core/services/api.service';
 import { AppStateService } from '../../../core/state/app-state.service';
 
 interface SelectUserViewModel {
-    users: HouseUserResponse[];
+    users: (HouseUserResponse & { monthPoints?: number })[];
     loading: boolean;
     error: string;
 }
@@ -96,6 +96,7 @@ export class SelectUserComponent implements OnDestroy {
             }
 
             return this.api.getHouseUsers(house.id).pipe(
+                switchMap(users => users.length ? forkJoin(users.map(member => member.roleId === 3 ? this.api.getDashboardPoints(house.id, member.user.id).pipe(map(points => ({ ...member, monthPoints: points.monthPoints })), catchError(() => of(member))) : of(member))) : of([])),
                 map(
                     (users): SelectUserViewModel => ({
                         users: this.sortUsersForDisplay(users),
@@ -394,7 +395,7 @@ export class SelectUserComponent implements OnDestroy {
         return member.id;
     }
 
-    private sortUsersForDisplay(users: HouseUserResponse[]): HouseUserResponse[] {
+    private sortUsersForDisplay<T extends HouseUserResponse>(users: T[]): T[] {
         return [...users].sort((left, right) => {
             const leftPriority = this.getUserDisplayPriority(left.roleId);
             const rightPriority = this.getUserDisplayPriority(right.roleId);

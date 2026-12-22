@@ -295,10 +295,10 @@
 .user-avatar { width:76px; height:76px; flex-shrink:0; margin:0 0 6px; background:#eee9ff; color:#6952d5; font-size:1.6rem; border:3px solid #f0edf8; }
 .user-card h3 { color:#242238; font-size:.98rem; line-height:1.3; margin:0; display:block; overflow-wrap:anywhere; }
 .username { font-family:inherit; color:#62616d; font-size:.76rem; margin:0 0 5px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
-.role-badge { margin-top:auto; font-size:.68rem; padding:5px 10px; text-transform:none; letter-spacing:0; }
-.role-badge.role-1 { background:#fff3d9; color:#805600; }
-.role-badge.role-2 { background:#eee9ff; color:#6952d5; }
-.role-badge.role-3 { background:#f0edf5; color:#62616d; }
+
+
+
+
 .loading,.empty,.error { color:#62616d; }
 .spinner { border-color:#e5dff5; border-top-color:#6952d5; }
 .error { background:#fff0ef; color:#b42318; }
@@ -315,7 +315,7 @@
 .members-grid { display:grid; width:100%; }
 .user-card { display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; }
 .user-avatar { display:flex; align-items:center; justify-content:center; border-radius:50%; overflow:hidden; font-weight:700; }
-.role-badge { border-radius:999px; font-weight:600; }
+
 
 .select-user-container{position:relative;z-index:1;background:transparent}
 
@@ -344,3 +344,5 @@
 .user-card::before,.house-name::before,.house-mark::before{backdrop-filter:blur(3px) saturate(155%);-webkit-backdrop-filter:blur(3px) saturate(155%);filter:var(--glass-optical-card)}
 .user-card::after,.house-name::after,.house-mark::after{background:var(--glass-card-tint)}
 .user-card:hover{box-shadow:var(--glass-card-specular),0 8px 24px #6952d51a}
+
+.profile-points{display:inline-flex;align-items:center;gap:4px;color:#6952d5;font-size:.76rem;margin-top:auto}.profile-points svg{width:16px;height:16px}
