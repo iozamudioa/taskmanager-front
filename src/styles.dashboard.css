@@ -3251,3 +3251,15 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .daily-progress{border:1px solid #6952d566}
 .dashboard-wrapper .time-badge.active{background:linear-gradient(145deg,#ffffffa0,#ffb66b35);border:1px solid #f6c38b70;box-shadow:inset 0 1px 2px #fff,0 0 10px #fb923c30;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 .dashboard-wrapper .task-progress-track{background:#6952d515;border-color:#ffffff80;box-shadow:inset 0 1px 2px #6952d515}
+
+/* Task details: same glass treatment for members and administrators. */
+.member-instructions-overlay,.dashboard-wrapper .action-dialog-backdrop:has(.task-detail-dialog){background:#24223826;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.member-instructions-dialog,.dashboard-wrapper .action-dialog.task-detail-dialog{background:linear-gradient(145deg,#ffffffe0,#f7f2ffc2);backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%);border:1px solid #ffffffd9;border-radius:24px;box-shadow:inset 0 2px 3px #fff,0 18px 45px #392b6630;color:#302b42;overflow:hidden}
+.member-instructions-dialog .task-detail-fixed-header,.task-detail-dialog .task-detail-fixed-header{background:transparent;border-bottom:0}
+.member-instructions-dialog .task-detail-scroll,.task-detail-dialog .task-detail-scroll{background:transparent}
+.member-instructions-dialog .task-detail-scroll:not(:has(img,h3,.member-instructions-description)),.task-detail-dialog .task-detail-scroll:not(:has(img,h3,.member-instructions-description)){display:none}
+.member-instructions-dialog footer,.dashboard-wrapper .task-detail-actions{background:transparent;border-top:1px solid #ffffffa0;padding:12px 16px 16px}
+.member-instructions-dialog .instructions-dismiss,.dashboard-wrapper .task-detail-actions .action-dialog-option{background:linear-gradient(145deg,#ffffffb0,#e2d9fa50);border:1px solid #ffffffd9;box-shadow:inset 0 1px 2px #fff;color:#6952d5;border-radius:14px}
+.member-instructions-dialog .instructions-complete{background:linear-gradient(145deg,#9179ef,#6952d5);border:1px solid #ffffff70;box-shadow:inset 0 1px 2px #ffffff80;color:white;border-radius:14px}
+.member-instructions-dialog .task-detail-close,.task-detail-dialog .task-detail-close{background:#ffffff60;border:1px solid #ffffffd9;box-shadow:inset 0 1px 2px #fff;color:#6952d5}
+.dashboard-wrapper .task-detail-actions .action-dialog-option.danger{background:#fff1f280;color:#dc2626}
