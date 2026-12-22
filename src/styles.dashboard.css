@@ -3246,6 +3246,8 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .task-card.completed{background:var(--glass-tint);opacity:.75}
 .dashboard-wrapper .date-nav-wrapper,.dashboard-wrapper .time-header{background:transparent}
 .dashboard-wrapper.compact-scroll .time-header{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.dashboard-wrapper.compact-scroll .time-header .time-badge{background-color:#f6f5fae8}
+.dashboard-wrapper.compact-scroll .time-header > :not(.time-badge){background:#f6f5fae8;border-radius:8px;padding:2px 5px}
 .dashboard-wrapper .week-strip .calendar-day-viewport>button{border:2px solid transparent;background-clip:padding-box;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #6952d522}
 .dashboard-wrapper .week-strip button.active,.dashboard-wrapper .mobile-user-tabs .user-tab.active,.dashboard-wrapper .daily-progress{background:linear-gradient(155deg,#7863d9ed,#5941c6e8);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:white;box-shadow:inset 0 1px 2px #ffffff80,inset 0 -2px 3px #392b6640,0 3px 10px #6952d526}
 .dashboard-wrapper .daily-progress{border:1px solid #6952d566}
@@ -3271,7 +3273,7 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 @media(prefers-reduced-motion:reduce){.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button{transition:none}.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button:not(:disabled):active{transform:none}}
 
 /* Task cards: lighter optical tint, retaining the shared glass blur and geometry. */
-.dashboard-wrapper{--glass-card-tint:var(--glass-tint);--glass-card-specular:var(--glass-specular)}
+.dashboard-wrapper{--glass-card-tint:var(--glass-tint);--glass-card-specular:inset 1px 2px 3px #ffffffed,inset -1px -2px 3px #6952d536}
 .dashboard-wrapper .task-card,.dashboard-wrapper .task-card.completed{background:var(--glass-card-tint);border-color:rgba(126,105,181,.16);box-shadow:var(--glass-card-specular),0 3px 10px #392b6610}
 .dashboard-wrapper .task-card:hover{border-color:rgba(126,105,181,.20);box-shadow:var(--glass-card-specular),0 5px 14px #392b661a}
 
