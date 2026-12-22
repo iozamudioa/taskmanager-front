@@ -28,7 +28,7 @@ export class App {
     const destroy = inject(DestroyRef);
     const glass = inject(LiquidGlassFilterService);
     afterNextRender(() => {
-      const cleanups = [["header",80],["card",60],["modal",80]].map(([name,scale]) => glass.create(`taskmanager-glass-${name}`, Number(scale)));
+      const cleanups = [["header",80],["card",120],["modal",80]].map(([name,scale]) => glass.create(`taskmanager-glass-${name}`, Number(scale)));
       destroy.onDestroy(() => cleanups.forEach(cleanup => cleanup()));
     });
     afterNextRender(() => zone.runOutsideAngular(() => {
