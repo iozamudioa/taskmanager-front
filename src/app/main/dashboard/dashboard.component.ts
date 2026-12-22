@@ -1,3 +1,4 @@
+import { GlassTimePickerComponent } from '../../shared/components/glass-time-picker/glass-time-picker.component';
 import { GlassPopoverComponent } from '../../shared/components/glass-popover/glass-popover.component';
 import { CalendarComponent } from '../../shared/components/calendar/calendar.component';
 import { GlassModalComponent } from '../../shared/components/glass-modal/glass-modal.component';
@@ -39,7 +40,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [GlassTimePickerComponent, GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
