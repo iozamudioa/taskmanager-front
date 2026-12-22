@@ -1918,8 +1918,40 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         request$.subscribe({
             next: () => {
                 const refreshAfterCelebration = (shatteredCard?: HTMLElement) => {
+                    const before = new Map<string, number>();
+                    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        document.querySelectorAll<HTMLElement>('.task-card[id]').forEach(card => before.set(card.id, card.getBoundingClientRect().top));
+                    }
+                    const current = this.dashboard();
+                    const existing = current?.todayInstances.find(item => item.id === task.id);
+                    if (current && existing && existing.completed === task.completed) {
+                        const delta = task.completed ? -1 : 1;
+                        const updated = {
+                            ...current,
+                            pendingTasks: Math.max(0, current.pendingTasks - delta),
+                            completedTasks: Math.max(0, current.completedTasks + delta),
+                            todayInstances: current.todayInstances.map(item => item.id === task.id ? {
+                                ...item, completed: !task.completed,
+                                completedAt: task.completed ? undefined : new Date().toISOString()
+                            } : item)
+                        };
+                        this.dashboard.set(updated);
+                        this.updateAllCompletedStatusAndCelebrate(updated, current.userId, false);
+                    }
                     this.setTaskLoading(task.id, false);
-                    this.loadDashboard(true, task.assignedTo ?? 0, !task.completed, shatteredCard);
+                    this.cdr.detectChanges();
+                    shatteredCard?.style.removeProperty('opacity');
+                    const animations: Animation[] = [];
+                    document.querySelectorAll<HTMLElement>('.task-card[id]').forEach(card => {
+                        const previous = before.get(card.id);
+                        if (previous === undefined) return;
+                        const delta = previous - card.getBoundingClientRect().top;
+                        if (Math.abs(delta) > 1) animations.push(card.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(.2,.75,.25,1)' }));
+                    });
+                    void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+                        if (this.boardMode) this.scrollBoardColumns(task.assignedTo ?? 0);
+                        else this.scrollToRelevantSlot();
+                    });
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
