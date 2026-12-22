@@ -3286,3 +3286,10 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .time-badge{display:inline-flex;align-items:center;justify-content:center;min-width:0;padding:.22rem .55rem;border-radius:10px;background:var(--glass-tint);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-edge);box-shadow:var(--glass-specular),0 2px 5px #392b6610;color:#6952d5}
 .dashboard-wrapper .time-badge.overdue{background:linear-gradient(155deg,#ffffff70,#dc262612);border-color:#dc262626;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #dc262618;color:#b91c1c}
 .dashboard-wrapper .time-badge.active{background:linear-gradient(155deg,#ffffff80,#ffb66b35);border-color:#f6c38b70;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #f59e0b22,0 0 10px #fb923c30;color:#b45309}
+
+/* Shared optical refraction presets; plain CSS blur remains the fallback. */
+:root{--glass-refraction-header:url(#glass-refraction-header) blur(2px) saturate(155%);--glass-refraction-card:url(#glass-refraction-card) blur(2px) saturate(155%);--glass-refraction-modal:url(#glass-refraction-modal) blur(4px) saturate(155%)}
+@supports (backdrop-filter:url(#glass-refraction-header)){
+.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{backdrop-filter:var(--glass-refraction-header)}
+.dashboard-wrapper .task-card,.dashboard-wrapper .task-card.completed{backdrop-filter:var(--glass-refraction-card)}
+}
