@@ -1,3 +1,4 @@
+import { GlassPopoverComponent } from '../../shared/components/glass-popover/glass-popover.component';
 import { CalendarComponent } from '../../shared/components/calendar/calendar.component';
 import { GlassModalComponent } from '../../shared/components/glass-modal/glass-modal.component';
 import { PinInputComponent } from '../../shared/components/pin-input/pin-input.component';
@@ -38,7 +39,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
+    imports: [GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
@@ -2137,6 +2138,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     onEscapeKey(): void {
+        if (typeof document !== 'undefined' && document.querySelector('app-glass-popover :popover-open')) return;
         if (this.dashboardCalendarOpen()) { this.dashboardCalendarOpen.set(false); return; }
         this.closeTaskMenus();
         if (this.taskInstructions()) {
