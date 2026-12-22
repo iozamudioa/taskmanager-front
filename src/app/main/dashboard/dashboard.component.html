@@ -182,7 +182,7 @@
                                 }
                                 @if (canCompleteTask(task)) {
                                 <button class="card-action-btn btn-complete" [class.completed]="task.completed"
-                                    (click)="$event.stopPropagation(); toggleTaskComplete(task)" [disabled]="isTaskLoading(task.id)"
+                                    (click)="$event.stopPropagation(); toggleTaskComplete(task, { x: $event.clientX, y: $event.clientY })" [disabled]="isTaskLoading(task.id)"
                                     title="Marcar como completada">
                                     @if (isTaskLoading(task.id)) {
                                     <span class="mini-spinner"></span>
@@ -413,15 +413,6 @@
     </app-glass-modal>
     }
 
-    @if (showScreenFireworks()) {
-    <div class="screen-fireworks" aria-hidden="true">
-        @for (particle of screenFireworks(); track $index) {
-        <span class="fw-particle" [style.--x]="particle.x + '%'" [style.--y]="particle.y + '%'"
-            [style.--dx]="particle.dx + 'px'" [style.--dy]="particle.dy + 'px'" [style.--h]="particle.hue"
-            [style.animationDelay]="particle.delay + 'ms'"></span>
-        }
-    </div>
-    }
 
     @if (showAlertModal() && alertModalConfirmOnly() && alertModalTitle() === 'PIN actualizado') {
     <app-glass-modal [title]="alertModalTitle()" size="sm" [layer]="1200" (closed)="closeAlertModal()">

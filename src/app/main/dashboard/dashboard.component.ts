@@ -1,3 +1,4 @@
+import { shatterGlass } from '../../shared/glass-shatter';
 import { GlassTimePickerComponent } from '../../shared/components/glass-time-picker/glass-time-picker.component';
 import { GlassPopoverComponent } from '../../shared/components/glass-popover/glass-popover.component';
 import { CalendarComponent } from '../../shared/components/calendar/calendar.component';
@@ -25,14 +26,6 @@ interface TimeSlot {
     tasks: DashboardTaskInstanceResponse[];
 }
 
-interface FireworkParticle {
-    x: number;
-    y: number;
-    dx: number;
-    dy: number;
-    hue: number;
-    delay: number;
-}
 
 type ProfilePinMode = 'validate' | 'setup';
 type ProfilePinContext = 'change' | 'reauth';
@@ -122,8 +115,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     animatedTodayPoints = signal(0);
     animatedMonthPoints = signal(0);
     pointsPulse = signal(false);
-    showScreenFireworks = signal(false);
-    screenFireworks = signal<FireworkParticle[]>([]);
+    private activeShatters = new Set<() => void>();
     showAllCompletedMessage = signal(false);
     headerHeight = signal(0);
     compactProgressVisible = signal(false);
@@ -217,7 +209,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     taskForm: CreateTaskRequest = this.getDefaultTaskForm();
 
     private pointsPulseTimeout?: ReturnType<typeof setTimeout>;
-    private fireworksTimeout?: ReturnType<typeof setTimeout>;
     private todayPointsRaf?: number;
     private monthPointsRaf?: number;
     private clockInterval?: ReturnType<typeof setInterval>;
@@ -405,6 +396,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        for (const cancel of this.activeShatters) cancel();
+        this.activeShatters.clear();
         if (typeof window !== 'undefined') {
             window.visualViewport?.removeEventListener('resize', this.syncVisibleViewport);
             window.visualViewport?.removeEventListener('scroll', this.syncVisibleViewport);
@@ -525,10 +518,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     const scrollWhenReady = () => {
                         const activeContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.isAdmin ? (this.selectedUserId() ?? 'all') : this.currentUser?.id}`;
                         if (context !== activeContext || this.loading() || this.error()) return;
-                        if (this.showScreenFireworks()) {
-                            setTimeout(scrollWhenReady, 100);
-                            return;
-                        }
                         this.lastAutoScrollContext = `${this.formatDashboardRequestDate(this.selectedDate())}|${this.selectedUserId() ?? 'all'}`;
                         if (this.boardMode) this.scrollBoardColumns(boardUserId);
                         else this.scrollToRelevantSlot();
@@ -626,7 +615,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const touch = event.changedTouches[0];
         const dx = touch.clientX - start.x;
         const dy = touch.clientY - start.y;
-        if (Math.abs(dx) >= 65 && Math.abs(dx) >= Math.abs(dy) * 1.6) this.toggleTaskComplete(task);
+        if (Math.abs(dx) >= 65 && Math.abs(dx) >= Math.abs(dy) * 1.6) this.toggleTaskComplete(task, { x: start.x, y: start.y });
     }
 
     cancelTaskSwipe(): void {
@@ -1888,7 +1877,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         return this.editingTaskId() !== null;
     }
 
-    toggleTaskComplete(task: DashboardTaskInstanceResponse): void {
+    toggleTaskComplete(task: DashboardTaskInstanceResponse, impact?: { x: number; y: number }): void {
         if (!this.canCompleteTask(task)) {
             return;
         }
@@ -1906,18 +1895,20 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         request$.subscribe({
             next: () => {
                 const refreshAfterCelebration = () => {
-                    if (this.showScreenFireworks()) {
-                        setTimeout(refreshAfterCelebration, 80);
-                        return;
-                    }
                     this.setTaskLoading(task.id, false);
                     this.loadDashboard(true, task.assignedTo ?? 0);
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
                     if (this.taskInstructions()?.id === task.id) this.closeTaskInstructions();
-                    this.triggerTaskFireworks();
-                    setTimeout(refreshAfterCelebration, 2500);
+                    const card = document.getElementById('task-' + task.id);
+                    if (!card) { refreshAfterCelebration(); return; }
+                    const animation = shatterGlass(card, impact);
+                    this.activeShatters.add(animation.cancel);
+                    void animation.finished.then(() => {
+                        if (!this.activeShatters.delete(animation.cancel)) return;
+                        refreshAfterCelebration();
+                    });
                 } else {
                     refreshAfterCelebration();
                 }
@@ -2289,41 +2280,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const currentState = (history.state as Record<string, unknown> | null) ?? {};
         history.pushState({ ...currentState, [this.gestureGuardStateKey]: true }, '', this.router.url);
-    }
-
-    private triggerTaskFireworks(): void {
-        const bursts = 8;
-        const particlesPerBurst = 22;
-        const particles: FireworkParticle[] = [];
-
-        for (let burstIndex = 0; burstIndex < bursts; burstIndex++) {
-            const originX = 6 + Math.random() * 88;
-            const originY = 8 + Math.random() * 72;
-
-            for (let particleIndex = 0; particleIndex < particlesPerBurst; particleIndex++) {
-                const angle = (Math.PI * 2 * particleIndex) / particlesPerBurst;
-                const radius = 80 + Math.random() * 140;
-                particles.push({
-                    x: originX,
-                    y: originY,
-                    dx: Math.cos(angle) * radius,
-                    dy: Math.sin(angle) * radius,
-                    hue: Math.round(Math.random() * 360),
-                    delay: Math.round(Math.random() * 720),
-                });
-            }
-        }
-
-        this.screenFireworks.set(particles);
-        this.showScreenFireworks.set(true);
-
-        if (this.fireworksTimeout) {
-            clearTimeout(this.fireworksTimeout);
-        }
-        this.fireworksTimeout = setTimeout(() => {
-            this.showScreenFireworks.set(false);
-            this.screenFireworks.set([]);
-        }, 2500);
     }
 
     private animatePointsCounters(targetToday: number, targetMonth: number): void {
@@ -2898,7 +2854,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.lastCompletionCelebrationContext = context;
-        if (celebrate && !this.showScreenFireworks()) this.triggerTaskFireworks();
+
     }
 
     private startInactivityTimer(): void {
