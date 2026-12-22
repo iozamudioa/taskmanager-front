@@ -1,4 +1,5 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, NgZone } from '@angular/core';
+import { LiquidGlassFilterService } from 'angular-liquid-glass';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -7,7 +8,6 @@ import { RouterOutlet } from '@angular/router';
   template: `
     <div class="ambient-orbs" aria-hidden="true"></div>
     <div class="cursor-particles" aria-hidden="true"></div>
-    <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="glass-refraction-header" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".008 .018" numOctaves="1" seed="8" result="field"/><feComponentTransfer in="field" result="map"><feFuncR type="linear" slope=".45" intercept=".275"/><feFuncG type="linear" slope=".45" intercept=".275"/></feComponentTransfer><feDisplacementMap in="SourceGraphic" in2="map" scale="80" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="glass-refraction-card" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".008 .018" numOctaves="1" seed="8" result="field"/><feComponentTransfer in="field" result="map"><feFuncR type="linear" slope=".45" intercept=".275"/><feFuncG type="linear" slope=".45" intercept=".275"/></feComponentTransfer><feDisplacementMap in="SourceGraphic" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="glass-refraction-modal" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".008 .018" numOctaves="1" seed="8" result="field"/><feComponentTransfer in="field" result="map"><feFuncR type="linear" slope=".45" intercept=".275"/><feFuncG type="linear" slope=".45" intercept=".275"/></feComponentTransfer><feDisplacementMap in="SourceGraphic" in2="map" scale="80" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
     <router-outlet />
   `,
   styles: [`
@@ -26,6 +26,11 @@ export class App {
     const host: ElementRef<HTMLElement> = inject(ElementRef);
     const zone = inject(NgZone);
     const destroy = inject(DestroyRef);
+    const glass = inject(LiquidGlassFilterService);
+    afterNextRender(() => {
+      const cleanups = [["header",80],["card",60],["modal",80]].map(([name,scale]) => glass.create(`taskmanager-glass-${name}`, Number(scale)));
+      destroy.onDestroy(() => cleanups.forEach(cleanup => cleanup()));
+    });
     afterNextRender(() => zone.runOutsideAngular(() => {
       const layer = host.nativeElement.querySelector<HTMLElement>('.cursor-particles');
       if (!layer) return;

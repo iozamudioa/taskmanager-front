@@ -3287,9 +3287,13 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .time-badge.overdue{background:linear-gradient(155deg,#ffffff70,#dc262612);border-color:#dc262626;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #dc262618;color:#b91c1c}
 .dashboard-wrapper .time-badge.active{background:linear-gradient(155deg,#ffffff80,#ffb66b35);border-color:#f6c38b70;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #f59e0b22,0 0 10px #fb923c30;color:#b45309}
 
-/* Shared optical refraction presets; plain CSS blur remains the fallback. */
-:root{--glass-refraction-header:url(#glass-refraction-header) blur(2px) saturate(155%);--glass-refraction-card:url(#glass-refraction-card) blur(2px) saturate(155%);--glass-refraction-modal:url(#glass-refraction-modal) blur(4px) saturate(155%)}
-@supports (backdrop-filter:url(#glass-refraction-header)){
-.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{backdrop-filter:var(--glass-refraction-header)}
-.dashboard-wrapper .task-card,.dashboard-wrapper .task-card.completed{backdrop-filter:var(--glass-refraction-card)}
-}
+
+/* Shared surface layer uses the exact same library filter service as the navbar. */
+:root{--glass-optical-header:url(#taskmanager-glass-header) saturate(120%) brightness(1.15);--glass-optical-card:url(#taskmanager-glass-card) saturate(120%) brightness(1.15);--glass-optical-modal:url(#taskmanager-glass-modal) saturate(120%) brightness(1.15)}
+.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .task-card,.dashboard-wrapper .task-card.completed{backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;isolation:auto}
+.dashboard-wrapper .task-card{position:relative}
+.dashboard-wrapper .dashboard-header:not(.header-compact)::before,.dashboard-wrapper .compact-header-content::before,.dashboard-wrapper .task-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);filter:var(--glass-optical-header)}
+.dashboard-wrapper .task-card::before{filter:var(--glass-optical-card)}
+.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .task-card{isolation:isolate}
+.dashboard-wrapper .dashboard-header:not(.header-compact)::after,.dashboard-wrapper .compact-header-content::after,.dashboard-wrapper .task-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--glass-tint)}
+.dashboard-wrapper .task-card::after{background:var(--glass-card-tint)}
