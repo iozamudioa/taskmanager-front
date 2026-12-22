@@ -3216,3 +3216,10 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 
 /* Ambient layer stays behind the dashboard; only translucent surfaces reveal it. */
 .dashboard-wrapper{position:relative;z-index:1;background:transparent}
+
+/* Minimal header score indicators, no individual badge backgrounds. */
+.dashboard-wrapper .header-v3 .session-indicator{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dashboard-wrapper .header-v3 .session-indicator .session-points,.dashboard-wrapper .header-v3 .session-indicator .session-points.month{display:inline-flex;align-items:center;gap:3px;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;color:#6952d5;font-size:.72rem;font-weight:500;white-space:nowrap}
+.dashboard-wrapper .header-v3 .session-points svg{width:13px;height:13px;flex:none}
+.dashboard-wrapper .header-v3 .session-points strong{font-weight:750;font-variant-numeric:tabular-nums}
+.dashboard-wrapper .header-v3 .session-points.month::before{content:'·';color:#a69abf;margin-right:3px}
