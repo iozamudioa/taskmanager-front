@@ -8,7 +8,7 @@ import { PinModalComponent } from '../../shared/components/pin-modal/pin-modal.c
 import { BUILD_COMMIT } from './build-commit';
 import { LiquidGlassNavComponent, LiquidGlassNavItemComponent, LiquidGlassCardComponent } from 'angular-liquid-glass';
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
@@ -76,6 +76,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     private state = inject(AppStateService);
     private router = inject(Router);
     private api = inject(ApiService);
+    private cdr = inject(ChangeDetectorRef);
 
     dashboard = signal<DashboardResponse | null>(null);
     members = signal<HouseMemberResponse[]>(this.state.houseMembers());
@@ -527,7 +528,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                         else this.scrollToRelevantSlot();
                     };
                     if (before.size) {
-                        requestAnimationFrame(() => requestAnimationFrame(() => {
+                        // Commit layout and invert positions before the browser paints.
+                        this.cdr.detectChanges();
+                        {
                             const animations: Animation[] = [];
                             document.querySelectorAll<HTMLElement>(".task-card[id]").forEach(card => {
                                 const previous = before.get(card.id);
@@ -536,7 +539,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                                 if (delta > 1) animations.push(card.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }], { duration: 320, easing: "cubic-bezier(.2,.75,.25,1)" }));
                             });
                             void Promise.allSettled(animations.map(animation => animation.finished)).then(scrollWhenReady);
-                        }));
+                        }
                     } else setTimeout(scrollWhenReady, 80);
                     return;
                 }
