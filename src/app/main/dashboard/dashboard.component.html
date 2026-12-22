@@ -17,7 +17,6 @@
                 <p class="header-date">{{ getCurrentSessionLabel() }} · {{ getCurrentTimeAmPm() }}</p>
                 @if (isAdmin) {
                 <div class="session-indicator" title="Usuario con sesión activa en esta pantalla">
-                    <span class="session-role">{{ getCurrentUserRoleLabel() }}</span>
                     <span class="session-points" [class.points-bump]="pointsPulse()" title="Puntos de hoy">
                         ⭐ Hoy: <strong>{{ getTodayPoints() }}</strong>
                     </span>

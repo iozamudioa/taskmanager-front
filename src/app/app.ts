@@ -31,37 +31,63 @@ export class App {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const colors = ['#6952d5', '#e6a23c', '#e879a9', '#58bba5'];
       const orbLayer = host.nativeElement.querySelector<HTMLElement>('.ambient-orbs');
-      const orbAnimations = new Map<HTMLElement, Animation>();
-      let stopped = false;
+      type Orb = { el: HTMLElement; x: number; y: number; vx: number; vy: number; r: number; age: number; life: number };
+      const orbs: Orb[] = [];
+      let frame = 0, previous = 0, stopped = false;
       const stopOrbs = () => {
-        for (const [orb, animation] of orbAnimations) { animation.cancel(); orb.remove(); }
-        orbAnimations.clear();
+        cancelAnimationFrame(frame); frame = 0; previous = 0;
+        for (const orb of orbs) orb.el.remove();
+        orbs.length = 0;
       };
-      const launchOrb = (i: number, initial = false) => {
+      const spawn = (i: number, initial = false) => {
+        if (!orbLayer) return;
+        const w = orbLayer.clientWidth, h = orbLayer.clientHeight;
+        const r = Math.min(17.5 + Math.random() * 32.5, w / 8, h / 8);
+        if (r <= 0) return;
+        let x = r, y = r, found = false;
+        for (let attempt = 0; attempt < 100; attempt++) {
+          x = r + Math.random() * Math.max(0, w - 2*r);
+          y = r + Math.random() * Math.max(0, h - 2*r);
+          if (orbs.every(o => Math.hypot(o.x-x,o.y-y) >= o.r+r+2)) { found = true; break; }
+        }
+        if (!found) return;
+        const el = document.createElement('i'), color = colors[i % colors.length];
+        Object.assign(el.style, { position:'absolute', left:'0', top:'0', width:2*r+'px', height:2*r+'px', borderRadius:'50%', background:'radial-gradient(circle at 30% 25%, #ffffff80, '+color+' 55%, '+color+')', filter:'blur(2px)', opacity:'0', willChange:'transform,opacity' });
+        const angle = Math.random()*Math.PI*2, speed = 14+Math.random()*24, life = 16+Math.random()*14;
+        orbLayer.appendChild(el);
+        orbs.push({el,x,y,r,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:initial?Math.random()*life:0,life});
+      };
+      const tick = (now: number) => {
         if (!orbLayer || stopped || reducedMotion.matches) return;
-        const orb = document.createElement('i');
-        const size = 35 + Math.random() * 65;
-        const color = colors[i % colors.length];
-        Object.assign(orb.style, {
-          position: 'absolute', left: '0', top: '0', width: size + 'px', height: size + 'px',
-          borderRadius: '50%', background: 'radial-gradient(circle at 30% 25%, #ffffff80, ' + color + ' 55%, ' + color + ')',
-          filter: 'blur(2px)', pointerEvents: 'none', opacity: '0'
-        });
-        const point = (scale: number) => 'translate(' + (Math.random() * orbLayer.clientWidth - size / 2) + 'px,' + (Math.random() * orbLayer.clientHeight - size / 2) + 'px) scale(' + scale + ')';
-        const start = point(.7), middle = point(1.1), end = point(.8);
-        orbLayer.appendChild(orb);
-        const duration = 16000 + Math.random() * 14000;
-        const animation = orb.animate([
-          { transform: start, opacity: 0 },
-          { transform: start, opacity: .25, offset: .2 },
-          { transform: middle, opacity: .38, offset: .5 },
-          { transform: end, opacity: 0 }
-        ], { duration, easing: 'linear' });
-        if (initial) animation.currentTime = Math.random() * duration;
-        orbAnimations.set(orb, animation);
-        animation.onfinish = () => { orbAnimations.delete(orb); orb.remove(); launchOrb(i); };
+        const dt = previous ? Math.min((now-previous)/1000,.04) : 0; previous=now;
+        const w=orbLayer.clientWidth,h=orbLayer.clientHeight;
+        for(let i=orbs.length-1;i>=0;i--){
+          const o=orbs[i]; o.age+=dt;
+          if(o.age>=o.life){o.el.remove();orbs.splice(i,1);continue;}
+          o.x+=o.vx*dt;o.y+=o.vy*dt;
+          if(o.x<o.r||o.x>w-o.r){o.x=Math.max(o.r,Math.min(w-o.r,o.x));o.vx=o.x<=o.r?Math.abs(o.vx):-Math.abs(o.vx);}
+          if(o.y<o.r||o.y>h-o.r){o.y=Math.max(o.r,Math.min(h-o.r,o.y));o.vy=o.y<=o.r?Math.abs(o.vy):-Math.abs(o.vy);}
+        }
+        for(let pass=0;pass<3;pass++) for(let i=0;i<orbs.length;i++) for(let j=i+1;j<orbs.length;j++){
+          const a=orbs[i],b=orbs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r+2;
+          if(d>=min)continue;
+          const nx=d>0?dx/d:1,ny=d>0?dy/d:0,over=(min-d)/2;
+          a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;
+          const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+          if(relative<0){a.vx+=relative*nx;a.vy+=relative*ny;b.vx-=relative*nx;b.vy-=relative*ny;}
+        }
+        for(const o of orbs){
+          o.el.style.transform='translate3d('+(o.x-o.r)+'px,'+(o.y-o.r)+'px,0)';
+          o.el.style.opacity=String(.38*Math.min(1,o.age/4,(o.life-o.age)/5));
+        }
+        if(orbs.length<9)spawn(Math.floor(Math.random()*colors.length));
+        frame=requestAnimationFrame(tick);
       };
-      const startOrbs = () => { for (let i = 0; i < 9; i++) launchOrb(i, true); };
+      const startOrbs = () => {
+        if(!orbLayer||stopped||reducedMotion.matches||frame)return;
+        for(let i=0;i<9;i++)spawn(i,true);
+        frame=requestAnimationFrame(tick);
+      };
       startOrbs();
       let lastTime = 0;
       let lastX = -100;
