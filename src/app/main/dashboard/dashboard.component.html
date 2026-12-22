@@ -406,43 +406,16 @@
     }
 
 
-    @if (showAlertModal() && alertModalConfirmOnly() && alertModalTitle() === 'PIN actualizado') {
-    <app-glass-modal [title]="alertModalTitle()" size="sm" [layer]="1200" (closed)="closeAlertModal()">
-        <p style="margin:0;text-align:center">{{ alertModalMessage() }}</p>
-        <button class="btn-submit" style="width:100%;border-radius:14px;background:linear-gradient(145deg,#9179ef,#6952d5)" type="button" (click)="confirmAlertModal()">{{ alertModalConfirmText() }}</button>
-    </app-glass-modal>
-    } @else if (showAlertModal() && alertModalTitle() === '¿Descartar actividad?') {
+    @if (showAlertModal()) {
     <app-glass-modal [title]="alertModalTitle()" size="md" [layer]="1200" (closed)="closeAlertModal()">
         <p style="margin:0;line-height:1.5">{{ alertModalMessage() }}</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn-cancel" style="flex:1 1 130px;border-radius:14px;background:linear-gradient(145deg,#ffffffb0,#ffffff50);border:1px solid #ffffffd9" type="button" (click)="closeAlertModal()">{{ alertModalCancelText() }}</button>
-            <button class="btn-submit btn-danger" style="flex:1 1 130px;border-radius:14px;background:linear-gradient(145deg,#ef7777,#cf4545);color:white" type="button" (click)="confirmAlertModal()">{{ alertModalConfirmText() }}</button>
+        <div class="modal-actions">
+            @if (!alertModalConfirmOnly()) {
+            <button class="btn-cancel shared-glass-surface" type="button" (click)="closeAlertModal()">{{ alertModalCancelText() }}</button>
+            }
+            <button class="btn-submit shared-glass-surface" style="color:white" [style.--surface-tint]="alertModalConfirmOnly() ? 'linear-gradient(145deg,#9179efdd,#6952d5dd)' : 'linear-gradient(145deg,#ef7777dd,#cf4545dd)'" type="button" (click)="confirmAlertModal()">{{ alertModalConfirmText() }}</button>
         </div>
     </app-glass-modal>
-    } @else if (showAlertModal()) {
-    <div class="modal-backdrop centered alert-backdrop" (click)="closeAlertModal()">
-        <div class="modal-content alert-modal" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <h2 class="modal-title">{{ alertModalTitle() }}</h2>
-                <button class="modal-close" (click)="closeAlertModal()">×</button>
-            </div>
-
-            <div class="modal-form alert-modal-body">
-                <p class="alert-message">{{ alertModalMessage() }}</p>
-
-                <div class="modal-actions">
-                    @if (!alertModalConfirmOnly()) {
-                    <button class="btn-cancel" type="button" (click)="closeAlertModal()">{{ alertModalCancelText()
-                        }}</button>
-                    }
-                    <button class="btn-submit" type="button" [class.btn-danger]="!alertModalConfirmOnly()"
-                        (click)="confirmAlertModal()">
-                        {{ alertModalConfirmText() }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
     }
 
     @if (showProfileModal()) {
@@ -582,15 +555,18 @@
 
                             @if (updatingMemberId() === member.id) {
                             <div class="member-edit-actions">
-                                <select class="role-select" [(ngModel)]="managingRoleId" name="role">
-                                    <option [value]="1">Propietario</option>
-                                    <option [value]="2">Admin</option>
-                                    <option [value]="3">Miembro</option>
-                                </select>
-                                <button class="btn-confirm" (click)="updateMemberRole(currentHouse!.id, member.userId)">
+                                <app-glass-popover #editRolePopover>
+        <button type="button" popoverTrigger class="btn-cancel shared-glass-surface" (click)="editRolePopover.toggle()">{{ getRoleLabel(managingRoleId) }} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="shared-popover-options">
+            @for (role of [1,2,3]; track role) {
+            <button type="button" (click)="managingRoleId = role; editRolePopover.close()">{{ getRoleLabel(role) }}</button>
+            }
+        </div>
+    </app-glass-popover>
+                                <button class="btn-submit shared-glass-surface" style="--surface-tint:linear-gradient(145deg,#9179efdd,#6952d5dd);color:white" (click)="updateMemberRole(currentHouse!.id, member.userId)">
                                     Guardar
                                 </button>
-                                <button class="btn-cancel-sm" (click)="cancelEditingMember()">Cancelar</button>
+                                <button class="btn-cancel shared-glass-surface" (click)="cancelEditingMember()">Cancelar</button>
                             </div>
                             } @else {
                             <div class="member-actions">
