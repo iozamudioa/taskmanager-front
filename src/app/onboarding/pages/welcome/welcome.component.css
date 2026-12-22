@@ -5,7 +5,9 @@
     justify-content: center;
     min-height: 100dvh;
     padding: 2rem 1.5rem;
-    background: linear-gradient(160deg, #f0f4ff 0%, #faf5ff 100%);
+    background: transparent;
+    position:relative;
+    z-index:1;
     text-align: center;
 }
 
@@ -19,23 +21,8 @@
     padding-bottom: 2rem;
 }
 
-.hero-icon {
-    font-size: 5rem;
-    line-height: 1;
-    animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-}
+.hero-icon{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;color:#6952d5}
+.hero-icon svg{width:40px;height:40px}
 
 .hero-title {
     font-size: 2.5rem;
@@ -80,49 +67,12 @@
     transform: scale(0.97);
 }
 
-.btn-primary {
-    background: #6c63ff;
-    color: white;
-    box-shadow: 0 4px 20px rgba(108, 99, 255, 0.4);
-}
-
-.btn-primary:hover {
-    box-shadow: 0 6px 24px rgba(108, 99, 255, 0.5);
-}
-
-.btn-secondary {
-    background: white;
-    color: #6c63ff;
-    border: 2px solid #6c63ff;
-}
-
-.btn-secondary:hover {
-    background: #f0eeff;
-}
-
-.btn-tertiary {
-    background: #f8fafc;
-    color: #374151;
-    border: 2px solid #e5e7eb;
-}
-
-.btn-tertiary:hover {
-    background: #f1f5f9;
-}
-
-.btn-quaternary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
-}
-
-.btn-quaternary:hover {
-    box-shadow: 0 6px 24px rgba(102, 126, 234, 0.5);
-}
-
-.btn-icon {
-    font-size: 1.2rem;
-}
+.btn{color:#6952d5;border:1px solid var(--glass-edge);-webkit-tap-highlight-color:transparent}
+.btn-primary{color:#fff;--surface-tint:linear-gradient(145deg,#6952d5e8,#5140aac9)}
+.btn-icon{display:inline-flex}
+.btn-icon svg{width:21px;height:21px}
+.btn:focus-visible{outline:2px solid #6952d5;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
 
 .footer-text {
     margin-top: 2rem;

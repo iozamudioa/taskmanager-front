@@ -3263,3 +3263,9 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .task-card{isolation:isolate}
 .dashboard-wrapper .dashboard-header:not(.header-compact)::after,.dashboard-wrapper .compact-header-content::after,.dashboard-wrapper .task-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:var(--glass-tint)}
 .dashboard-wrapper .task-card::after{background:var(--glass-card-tint)}
+
+/* Reusable optical surface for onboarding controls. */
+.shared-glass-surface{position:relative;isolation:isolate;background:transparent;box-shadow:var(--glass-card-specular),0 3px 10px #392b6610}
+.shared-glass-surface::before,.shared-glass-surface::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+.shared-glass-surface::before{backdrop-filter:blur(3px) saturate(155%);-webkit-backdrop-filter:blur(3px) saturate(155%);filter:var(--glass-optical-card)}
+.shared-glass-surface::after{background:var(--surface-tint,var(--glass-card-tint))}
