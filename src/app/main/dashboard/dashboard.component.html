@@ -552,6 +552,40 @@
     <!-- Members Management Modal -->
     @if (showMembersModal() && !showCreateUserForm()) {
     <app-glass-modal title="Administrar familia" size="lg" [fixedContent]="true" (closed)="closeMembersModal()"><div class="family-shell"><div class="members-list-container">
+                <div class="members-section add-member-section">
+                    
+                    <div class="search-box family-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+                        <input type="text" class="search-input" placeholder="Buscar usuario..." aria-label="Buscar usuario"
+                            [(ngModel)]="searchQuery" (ngModelChange)="searchUsersToAdd()" name="searchQuery" autocomplete="off" autocorrect="off" spellcheck="false" />
+                        @if (searching()) {
+                        <span class="search-spinner">…</span>
+                        }
+                    </div>
+
+                    <div class="search-results">
+                        @for (user of searchResults(); track user.id) {
+                        <div class="search-result-row" animate.enter="search-row-enter" animate.leave="search-row-leave"><div class="search-result-inner"><div class="search-result-item">
+                            <div class="result-info">
+                                <span class="result-username">{{ user.username }}</span>
+                                <span class="result-email">{{ user.email }}</span>
+                            </div>
+                            <div class="result-actions">
+                                <select class="role-select-sm" #roleSelect>
+                                    <option [value]="2">Admin</option>
+                                    <option [value]="3">Miembro</option>
+                                </select>
+                                <button class="btn-add" (click)="addUserToHouse(user.id, +roleSelect.value)">
+                                    Agregar
+                                </button>
+                            </div>
+                        </div></div></div>
+                        }
+                    </div>
+                    @if (searchResults().length === 0 && hasSearchMinLength() && !searching()) {
+                    <p class="no-results">No se encontraron usuarios.</p>
+                    }
+
+                    </div>
                 <!-- Current members section -->
                 <div class="members-section">
                     <p class="family-count">{{ houseUsers().length }} integrantes</p>
@@ -591,40 +625,7 @@
                     }
                 </div>
 
-                <!-- Add new member section -->
                 <div class="members-section add-member-section">
-                    
-                    <div class="search-box family-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-                        <input type="text" class="search-input" placeholder="Buscar usuario..." aria-label="Buscar usuario"
-                            [(ngModel)]="searchQuery" (ngModelChange)="searchUsersToAdd()" name="searchQuery" autocomplete="off" autocorrect="off" spellcheck="false" />
-                        @if (searching()) {
-                        <span class="search-spinner">…</span>
-                        }
-                    </div>
-
-                    <div class="search-results">
-                        @for (user of searchResults(); track user.id) {
-                        <div class="search-result-row" animate.enter="search-row-enter" animate.leave="search-row-leave"><div class="search-result-inner"><div class="search-result-item">
-                            <div class="result-info">
-                                <span class="result-username">{{ user.username }}</span>
-                                <span class="result-email">{{ user.email }}</span>
-                            </div>
-                            <div class="result-actions">
-                                <select class="role-select-sm" #roleSelect>
-                                    <option [value]="2">Admin</option>
-                                    <option [value]="3">Miembro</option>
-                                </select>
-                                <button class="btn-add" (click)="addUserToHouse(user.id, +roleSelect.value)">
-                                    Agregar
-                                </button>
-                            </div>
-                        </div></div></div>
-                        }
-                    </div>
-                    @if (searchResults().length === 0 && hasSearchMinLength() && !searching()) {
-                    <p class="no-results">No se encontraron usuarios.</p>
-                    }
-
                     @if (!showCreateUserForm()) {
                     <button type="button" class="family-create-link" (click)="openCreateUserForm()">
                         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M16 11h6"/></svg><span>Crear nuevo usuario</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
