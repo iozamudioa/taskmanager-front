@@ -498,7 +498,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    loadDashboard(forceRelevantScroll = false, boardUserId?: number, animateReflow = false): void {
+    loadDashboard(forceRelevantScroll = false, boardUserId?: number, animateReflow = false, shatteredCard?: HTMLElement): void {
         const house = this.currentHouse;
         const user = this.currentUser;
         if (!house || !user) return;
@@ -518,6 +518,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.dashboard.set(dashboard);
                 this.updateAllCompletedStatusAndCelebrate(dashboard, userId, !forceRelevantScroll);
                 this.loading.set(false);
+                if (shatteredCard) {
+                    this.cdr.detectChanges();
+                    shatteredCard.style.removeProperty("opacity");
+                }
                 if (forceRelevantScroll) {
                     const context = `${dashboardDate}|${userId ?? 'all'}`;
                     const scrollWhenReady = () => {
@@ -557,6 +561,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             },
             error: () => {
                 this.loading.set(false);
+                shatteredCard?.style.removeProperty('opacity');
                 this.error.set('No se pudo cargar el dashboard.');
             },
         });
@@ -1912,9 +1917,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         request$.subscribe({
             next: () => {
-                const refreshAfterCelebration = () => {
+                const refreshAfterCelebration = (shatteredCard?: HTMLElement) => {
                     this.setTaskLoading(task.id, false);
-                    this.loadDashboard(true, task.assignedTo ?? 0, !task.completed);
+                    this.loadDashboard(true, task.assignedTo ?? 0, !task.completed, shatteredCard);
                     this.loadSessionPoints();
                 };
                 if (!task.completed) {
@@ -1925,7 +1930,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
                     this.activeShatters.add(animation.cancel);
                     void animation.finished.then(() => {
                         if (!this.activeShatters.delete(animation.cancel)) return;
-                        refreshAfterCelebration();
+                        refreshAfterCelebration(card);
                     });
                 } else {
                     refreshAfterCelebration();

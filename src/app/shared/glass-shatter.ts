@@ -33,7 +33,7 @@ export function shatterGlass(card: HTMLElement, impact?: Point): { finished: Pro
   const cancel=()=>{if(done)return;done=true;cancelAnimationFrame(frame);canvas.remove();card.style.opacity=oldOpacity;resolve();};
   const start=performance.now();
   const draw=(now:number)=>{
-    const elapsed=now-start; if(elapsed>=900){cancel();return;}
+    const elapsed=now-start; if(elapsed>=900){cancel();card.style.opacity='0';return;}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
     const breaking=elapsed>=180, t=Math.max(0,(elapsed-180)/720);
     if(breaking)card.style.opacity='0';
