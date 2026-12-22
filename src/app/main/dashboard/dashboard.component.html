@@ -466,8 +466,8 @@
     }
 
     @if (showProfileModal()) {
-    <app-glass-modal title="Editar mi perfil" size="lg" [disabled]="savingProfile()" (closed)="closeProfileModal()">
-        <div class="glass-profile-modal">
+    <app-glass-modal title="Editar mi perfil" size="lg" [disabled]="savingProfile()" (closed)="profilePhotoMenuOpen() ? profilePhotoMenuOpen.set(false) : closeProfileModal()">
+        <div class="glass-profile-modal" (click)="profilePhotoMenuOpen.set(false)">
             <form class="modal-form" (ngSubmit)="saveProfile()" autocomplete="off" >
                 <div class="field profile-image-block">
                     <label class="label">Foto de perfil</label>
@@ -478,7 +478,7 @@
                     </div>
                     }
 
-                    <div class="profile-photo-options" (keydown.escape)="profilePhotoMenuOpen.set(false)">
+                    <div class="profile-photo-options" (click)="$event.stopPropagation()" (keydown.escape)="profilePhotoMenuOpen.set(false)">
                         <button type="button" class="btn-image profile-photo-trigger" (click)="profilePhotoMenuOpen.set(!profilePhotoMenuOpen())" [attr.aria-expanded]="profilePhotoMenuOpen()" aria-controls="profile-photo-options"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="3"/></svg> Editar foto <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="profilePhotoMenuOpen() ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'"/></svg></button>
                         @if (profilePhotoMenuOpen()) {
                         <div class="profile-photo-menu" id="profile-photo-options">
