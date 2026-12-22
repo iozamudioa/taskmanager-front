@@ -315,7 +315,7 @@
 }
 
 /* V2 — family profile selection */
-.select-user-container { box-sizing:border-box; min-height:100dvh; padding:32px 20px; background:#f6f5fa; color:#242238; }
+.select-user-container { box-sizing:border-box; min-height:100dvh; padding:32px 20px; background:transparent; color:#242238; }
 .header { color:#242238; margin-bottom:28px; }
 .house-mark { display:grid; place-items:center; width:52px; height:52px; margin:0 auto 16px; border-radius:17px; background:#eee9ff; color:#6952d5; }
 .house-mark svg { width:28px; height:28px; }
@@ -323,7 +323,7 @@
 .house-name { color:#6952d5; font-size:1rem; margin:0; }
 .header-hint { color:#62616d; font-size:.88rem; margin:10px 0 0; }
 .members-grid { max-width:900px; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
-.user-card { appearance:none; font:inherit; box-sizing:border-box; min-width:0; width:100%; aspect-ratio:auto; padding:22px 12px; gap:6px; border:1px solid #e8e5ef; border-radius:20px; background:white; box-shadow:0 4px 16px #24223809; justify-content:flex-start; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+.user-card { appearance:none; font:inherit; box-sizing:border-box; min-width:0; width:100%; aspect-ratio:auto; padding:22px 12px; gap:6px; border:1px solid var(--glass-edge); border-radius:20px; background:transparent; box-shadow:var(--glass-card-specular),0 4px 16px #24223809; justify-content:flex-start; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
 .user-card:hover { transform:translateY(-3px); border-color:#b9acee; box-shadow:0 8px 24px #6952d51a; }
 .user-card:active { transform:scale(.97); }
 .user-card:focus-visible { outline:2px solid #6952d5; outline-offset:3px; }
@@ -352,7 +352,7 @@
 .user-avatar { display:flex; align-items:center; justify-content:center; border-radius:50%; overflow:hidden; font-weight:700; }
 .role-badge { border-radius:999px; font-weight:600; }
 
-.select-user-container{position:relative;isolation:isolate}
+.select-user-container{position:relative;z-index:1;background:transparent}
 
 
 .house-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));max-width:440px}.house-grid .house-mark{margin:0;font-size:30px}.house-selected,.members-grid:not(.house-grid){animation:profile-reveal .35s ease both}@keyframes profile-reveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.house-selected,.members-grid:not(.house-grid){animation:none}}
@@ -381,3 +381,10 @@
     min-height: 0;
     overflow-y: auto;
 }
+
+/* Shared dashboard optical material and library-generated refraction. */
+.user-card,.house-name,.house-mark{position:relative;isolation:isolate;background:transparent;box-shadow:var(--glass-card-specular),0 3px 10px #392b6610}
+.user-card::before,.house-name::before,.house-mark::before,.user-card::after,.house-name::after,.house-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+.user-card::before,.house-name::before,.house-mark::before{backdrop-filter:blur(3px) saturate(155%);-webkit-backdrop-filter:blur(3px) saturate(155%);filter:var(--glass-optical-card)}
+.user-card::after,.house-name::after,.house-mark::after{background:var(--glass-card-tint)}
+.user-card:hover{box-shadow:var(--glass-card-specular),0 8px 24px #6952d51a}
