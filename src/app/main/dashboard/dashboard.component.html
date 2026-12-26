@@ -556,10 +556,10 @@
                             @if (updatingMemberId() === member.id) {
                             <div class="member-edit-actions">
                                 <app-glass-popover #editRolePopover>
-        <button type="button" popoverTrigger class="btn-cancel shared-glass-surface" (click)="editRolePopover.toggle()">{{ getRoleLabel(managingRoleId) }} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" popoverTrigger class="btn-cancel shared-glass-surface" (click)="editRolePopover.toggle()">{{ getRoleLabel(managingRoleId() ?? 3) }} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="shared-popover-options">
             @for (role of [1,2,3]; track role) {
-            <button type="button" (click)="managingRoleId = role; editRolePopover.close()">{{ getRoleLabel(role) }}</button>
+            <button type="button" (click)="managingRoleId.set(role); editRolePopover.close()">{{ getRoleLabel(role) }}</button>
             }
         </div>
     </app-glass-popover>
