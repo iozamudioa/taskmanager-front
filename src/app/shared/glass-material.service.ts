@@ -22,7 +22,7 @@ export class GlassMaterialService {
   if(!this.active)return;
   if(!this.cleanups.length||previous.scale!==v.scale){
    this.cleanups.forEach(fn=>fn());
-   this.cleanups=[['header',v.scale*2/3],['card',v.scale],['modal',v.scale*2/3]].map(([name,scale])=>this.engine.create('taskmanager-glass-'+name,Number(scale)));
+   this.cleanups=[this.engine.create('taskmanager-glass-material',v.scale)];
   }
   const s=document.documentElement.style;
   s.setProperty('--glass-tint','rgba(255,255,255,'+v.tint/100+')');

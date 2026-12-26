@@ -1,13 +1,12 @@
 import { Component, inject, Output, EventEmitter, signal } from '@angular/core';
 import { GlassMaterialService, GlassSettings } from '../../glass-material.service';
 import { GlassModalComponent } from '../glass-modal/glass-modal.component';
-import { LiquidGlassNavComponent, LiquidGlassNavItemComponent } from 'angular-liquid-glass';
-@Component({selector:'app-glass-lab',standalone:true,imports:[GlassModalComponent,LiquidGlassNavComponent,LiquidGlassNavItemComponent],template:`
+@Component({selector:'app-glass-lab',standalone:true,imports:[GlassModalComponent],template:`
 <app-glass-modal title="Liquid Glass Lab" size="lg" [layer]="1500" (closed)="closed.emit()">
  <div class="lab"><p>Mucho ingeniero para andar ajustando un vidrio.</p>
  <div class="modes">@for(m of modes;track m){<button type="button" [class.selected]="mode()===m" (click)="mode.set(m)">{{m}}</button>}</div>
  <div class="preview">
- @if(mode()==='Navbar'){<angular-liquid-glass-nav [scale]="material.settings().scale" [blur]="material.settings().blur+'px'" borderRadius="40px" textColor="#6952d5"><angular-liquid-glass-nav-item label="Hoy">◎</angular-liquid-glass-nav-item><angular-liquid-glass-nav-item label="Buscar">⌕</angular-liquid-glass-nav-item><angular-liquid-glass-nav-item label="Crear">＋</angular-liquid-glass-nav-item></angular-liquid-glass-nav>}
+ @if(mode()==='Navbar'){<div class="sample shared-glass-surface" style="border-radius:40px;display:flex;justify-content:space-around;color:#6952d5"><span>◎</span><span>⌕</span><span>＋</span></div>}
  @else{<div class="sample shared-glass-surface" [class.check]="mode()==='Palomita'" [style.border-radius.px]="material.settings().radius">
  @switch(mode()){ @case('Palomita'){<span class="tick">✓</span>} @case('Modal'){<b>Mi perfil</b><p>Cancelar · Guardar</p>} @case('Header'){<b>Hoy · Diciembre</b><p>☆ Hoy 30 · Mes 80</p>} @default{<b>Hacer tarea</b><p>13:00 – 13:30 · 10 pts</p>} }
  </div>}

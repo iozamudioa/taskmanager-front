@@ -1,5 +1,4 @@
 import { GlassLabComponent } from '../../shared/components/glass-lab/glass-lab.component';
-import { GlassMaterialService } from '../../shared/glass-material.service';
 import { PointsIndicatorComponent } from '../../shared/components/points-indicator/points-indicator.component';
 import { shatterGlass } from '../../shared/glass-shatter';
 import { GlassTimePickerComponent } from '../../shared/components/glass-time-picker/glass-time-picker.component';
@@ -9,7 +8,6 @@ import { GlassModalComponent } from '../../shared/components/glass-modal/glass-m
 import { PinInputComponent } from '../../shared/components/pin-input/pin-input.component';
 import { PinModalComponent } from '../../shared/components/pin-modal/pin-modal.component';
 import { BUILD_COMMIT } from './build-commit';
-import { LiquidGlassNavComponent, LiquidGlassNavItemComponent } from 'angular-liquid-glass';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -36,7 +34,7 @@ type ProfilePinContext = 'change' | 'reauth';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [GlassLabComponent, PointsIndicatorComponent, GlassTimePickerComponent, GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent, LiquidGlassNavComponent, LiquidGlassNavItemComponent],
+    imports: [GlassLabComponent, PointsIndicatorComponent, GlassTimePickerComponent, GlassPopoverComponent, CalendarComponent, GlassModalComponent, PinInputComponent, PinModalComponent, CommonModule, FormsModule, ImageCropperComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
     host: {
@@ -53,7 +51,6 @@ type ProfilePinContext = 'change' | 'reauth';
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly buildCommit = BUILD_COMMIT;
-    readonly glassMaterial = inject(GlassMaterialService);
     readonly showGlassLab = signal(false);
     get taskAssigneeLabel(): string { const member = this.houseUsers().find(m => m.userId === Number(this.taskForm.userId)); return member ? '@' + member.user.username : 'Sin asignar'; }
     installAvailable = signal(false);

@@ -3049,10 +3049,6 @@
 
 /* Glass experiment: remove inherited opaque surfaces and preserve optical depth. */
 .dashboard-wrapper:not(.board-mode) .bottom-nav.liquid-glass-bottom-nav { background:transparent !important; background-color:transparent !important; border:0; box-shadow:0 6px 20px #392b6624; overflow:visible; }
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-nav { background:transparent; border:1px solid rgba(126,105,181,.26); box-shadow:inset 0 1px 2px #fff, inset 0 -2px 5px #6952d52b; }
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-filter { backdrop-filter:blur(6px) saturate(155%); -webkit-backdrop-filter:blur(6px) saturate(155%); }
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-overlay { background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(105,82,213,.09) 48%,rgba(255,255,255,.05)); }
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-specular { box-shadow:inset 0 0 1px rgba(255,255,255,0); }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item { color:#554b70; opacity:.85; }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item.active { color:#6952d5; opacity:1; }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item.active::before { background:linear-gradient(145deg,#ffffff80,#6952d52b); box-shadow:inset 0 1px 2px #ffffffd9,0 1px 4px #6952d51a; }
@@ -3190,10 +3186,6 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 
 /* Shared optical material: navbar and header use the same tint, blur and specular edges. */
 :root{--glass-tint:transparent;--glass-blur:blur(.5px) saturate(120%);--glass-edge:rgba(126,105,181,.26);--glass-specular:inset 0 0 1px rgba(255,255,255,.35);--glass-shadow:0 6px 20px #392b6624}
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-overlay{background:var(--glass-tint)}
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-filter{backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-specular{box-shadow:var(--glass-specular)}
-.dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-nav{border-color:var(--glass-edge)}
 .dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{background:var(--glass-tint);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--glass-edge);box-shadow:var(--glass-specular),var(--glass-shadow)}
 .dashboard-wrapper .header-v3 .profile-exit,.dashboard-wrapper .header-v3 .header-install,.dashboard-wrapper .header-v3 .header-calendar{background:var(--glass-tint);border:1px solid var(--glass-edge);box-shadow:var(--glass-specular)}
 .dashboard-wrapper .header-v3 .dashboard-focus.focus-active{background:linear-gradient(145deg,#ffffff80,#6952d52b);color:#6952d5;box-shadow:inset 0 1px 2px #ffffffd9,0 1px 4px #6952d51a}
@@ -3255,14 +3247,6 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 
 
 /* Single optical surface implementation, backed by LiquidGlassFilterService. */
-:root{--glass-optical-header:url(#taskmanager-glass-header) saturate(120%);--glass-optical-card:url(#taskmanager-glass-card) saturate(120%);--glass-optical-modal:url(#taskmanager-glass-modal) saturate(120%)}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content){isolation:isolate;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 3px 10px #392b6610}
-.shared-glass-surface,.dashboard-wrapper .task-card{position:relative}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::before,
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::before{backdrop-filter:var(--surface-optical,var(--glass-optical-card)) var(--surface-blur,var(--glass-blur));-webkit-backdrop-filter:var(--surface-blur,var(--glass-blur));filter:none}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::after{background:var(--surface-tint,var(--glass-tint));box-shadow:var(--glass-specular)}
-.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{--surface-optical:var(--glass-optical-header);--surface-blur:var(--glass-blur);--surface-tint:var(--glass-tint)}
 .dashboard-wrapper .task-card.completed{background:transparent}
 /* Empty agenda: content floats directly on the ambient background. */
 .dashboard-wrapper .empty-state{background:transparent;border:0;box-shadow:none;border-radius:0}
@@ -3273,3 +3257,12 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item.active::before{background:transparent;box-shadow:none;opacity:0}
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item:active{color:#6952d5;opacity:1}
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item:active::before{background:linear-gradient(145deg,#ffffff80,#6952d52b);opacity:1}
+
+/* Unified optical surface: geometry and semantic content stay with consumers. */
+:root{--glass-optical:url(#taskmanager-glass-material);--glass-specular:inset 0 0 1px transparent}
+:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .family-column-header,.dashboard-wrapper .week-strip button,.dashboard-wrapper .mobile-user-tabs .user-tab,.dashboard-wrapper .time-badge,.dashboard-wrapper .daily-progress,.dashboard-wrapper .sticky-daily-progress,.dashboard-wrapper .header-v3 :is(.profile-exit,.header-install,.header-calendar),.dashboard-wrapper .bottom-nav,.glass-profile-modal .profile-photo-menu,app-calendar :is(.month-nav button,.today-button),app-glass-time-picker :is(.trigger,.actions button)){background:var(--glass-tint)!important;backdrop-filter:var(--glass-blur)!important;-webkit-backdrop-filter:var(--glass-blur)!important;box-shadow:var(--glass-specular),0 3px 10px #392b6610!important;border-color:var(--glass-edge)!important;}
+@supports (backdrop-filter:url(#taskmanager-glass-material)){:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .family-column-header,.dashboard-wrapper .week-strip button,.dashboard-wrapper .mobile-user-tabs .user-tab,.dashboard-wrapper .time-badge,.dashboard-wrapper .daily-progress,.dashboard-wrapper .sticky-daily-progress,.dashboard-wrapper .header-v3 :is(.profile-exit,.header-install,.header-calendar),.dashboard-wrapper .bottom-nav,.glass-profile-modal .profile-photo-menu,app-calendar :is(.month-nav button,.today-button),app-glass-time-picker :is(.trigger,.actions button)){backdrop-filter:var(--glass-optical) var(--glass-blur)!important}}
+.dashboard-wrapper .bottom-nav.liquid-glass-bottom-nav{display:flex;justify-content:space-around;align-items:center;padding:4px 8px;border:1px solid var(--glass-edge);border-radius:40px}
+.dashboard-wrapper .liquid-glass-bottom-nav button.nav-item{display:grid;place-items:center;flex:1;min-width:0;background:transparent;border:0;box-shadow:none;color:#6952d5}
+.dashboard-wrapper .liquid-glass-bottom-nav button.nav-item svg{width:26px;height:26px}
+.dashboard-wrapper :is(.week-strip button.active,.mobile-user-tabs .user-tab.active,.daily-progress){color:#6952d5}

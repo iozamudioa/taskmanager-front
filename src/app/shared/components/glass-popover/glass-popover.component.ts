@@ -3,10 +3,10 @@ import { Component, ElementRef, ViewChild, input, output } from '@angular/core';
 @Component({
  selector:'app-glass-popover', standalone:true,
  template:`<div class="anchor" #anchor><ng-content select="[popoverTrigger]"></ng-content></div>
- <div #panel popover="auto" class="panel" (toggle)="sync($event)" (keydown.escape)="$event.stopPropagation()"><ng-content></ng-content></div>`,
+ <div #panel popover="auto" class="panel shared-glass-surface" (toggle)="sync($event)" (keydown.escape)="$event.stopPropagation()"><ng-content></ng-content></div>`,
  styles:[`
  :host{display:block;min-width:0}
- .panel{position:fixed;inset:auto;margin:0;box-sizing:border-box;padding:4px 10px;border:1px solid #ffffffd9;border-radius:16px;background:linear-gradient(145deg,#fffffff5,#f0e9faf0);backdrop-filter:blur(24px);box-shadow:inset 0 1px 2px white,0 10px 28px #392b6640;overflow:auto;color:#6952d5}
+ .panel{position:fixed;inset:auto;margin:0;box-sizing:border-box;padding:4px 10px;border:1px solid #ffffffd9;border-radius:16px;overflow:auto;color:#6952d5}
  .panel:popover-open{animation:enter .16s ease-out}
  @keyframes enter{from{opacity:0;scale:.96;translate:0 -4px}to{opacity:1;scale:1;translate:0 0}}
  @media(prefers-reduced-motion:reduce){.panel:popover-open{animation:none}}

@@ -3,7 +3,7 @@ import { GlassModalComponent } from '../glass-modal/glass-modal.component';
 @Component({
  selector:'app-glass-time-picker', standalone:true, imports:[GlassModalComponent],
  template:`
- <button type="button" class="trigger" (click)="open()" aria-label="Hora de inicio">{{ display }} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+ <button type="button" class="trigger shared-glass-surface" (click)="open()" aria-label="Hora de inicio">{{ display }} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
  @if (opened) {
  <dialog #timeDialog class="time-dialog" (cancel)="cancel($event)" (keydown.escape)="$event.stopPropagation()">
  <app-glass-modal title="Hora de inicio" size="sm" [layer]="1300" (closed)="opened=false">
@@ -16,7 +16,7 @@ import { GlassModalComponent } from '../glass-modal/glass-modal.component';
  </div>
  }
  </div>
- <div class="actions"><button type="button" (click)="opened=false">Cancelar</button><button type="button" class="primary" (click)="accept()">Aceptar</button></div>
+ <div class="actions"><button type="button" class="shared-glass-surface" (click)="opened=false">Cancelar</button><button type="button" class="primary shared-glass-surface" (click)="accept()">Aceptar</button></div>
  </app-glass-modal>
  </dialog>
  }
@@ -25,7 +25,7 @@ import { GlassModalComponent } from '../glass-modal/glass-modal.component';
  :host{display:block;min-width:0}.time-dialog{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:visible;color:inherit}.time-dialog::backdrop{background:transparent}.trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid #ffffffd9;border-radius:14px;background:#ffffff65;color:inherit;font:inherit;box-shadow:0 3px 10px #3322550b}
  .wheels{display:grid;grid-template-columns:1fr 1fr .85fr;gap:6px;position:relative;isolation:isolate}.wheels:before{content:'';position:absolute;inset:80px 0 auto;height:40px;border-radius:12px;background:#6952d51c;z-index:-1}
  .wheel{height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;box-sizing:border-box;padding-block:80px}.wheel::-webkit-scrollbar{display:none}.wheel button{display:block;width:100%;height:40px;scroll-snap-align:center;border:0;background:transparent;font:inherit;font-size:20px;color:#777384;transition:color .15s,transform .15s}.wheel button.active{color:#6952d5;font-weight:700;transform:scale(1.12)}
- .actions{display:flex;gap:10px;margin-top:14px}.actions button{flex:1;padding:12px 8px;border:1px solid #ffffffcc;border-radius:14px;background:#ffffff80;color:#626575;font:inherit;font-weight:600}.actions .primary{background:linear-gradient(145deg,#9179ef,#6952d5);color:white}
+ .actions{display:flex;gap:10px;margin-top:14px}.actions button{flex:1;padding:12px 8px;border:1px solid #ffffffcc;border-radius:14px;background:#ffffff80;color:#626575;font:inherit;font-weight:600}.actions .primary{color:#6952d5}
  `]
 })
 export class GlassTimePickerComponent {
