@@ -3189,7 +3189,7 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .header-v3 .session-indicator{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 
 /* Shared optical material: navbar and header use the same tint, blur and specular edges. */
-:root{--glass-tint:linear-gradient(155deg,rgba(255,255,255,.08),rgba(105,82,213,.025) 48%,rgba(255,255,255,.015));--glass-blur:blur(1.5px) saturate(155%);--glass-edge:rgba(126,105,181,.26);--glass-specular:inset 1px 2px 2px rgba(255,255,255,.98),inset -1px -2px 3px rgba(105,82,213,.22);--glass-shadow:0 6px 20px #392b6624}
+:root{--glass-tint:transparent;--glass-blur:blur(.5px) saturate(120%);--glass-edge:rgba(126,105,181,.26);--glass-specular:inset 1px 2px 2px rgba(255,255,255,.98),inset -1px -2px 3px rgba(105,82,213,.22);--glass-shadow:0 6px 20px #392b6624}
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-overlay{background:var(--glass-tint)}
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-filter{backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-specular{box-shadow:var(--glass-specular)}
@@ -3255,8 +3255,8 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 
 
 /* Single optical surface implementation, backed by LiquidGlassFilterService. */
-:root{--glass-optical-header:url(#taskmanager-glass-header) saturate(120%) brightness(1.15);--glass-optical-card:url(#taskmanager-glass-card) saturate(120%) brightness(1.15);--glass-optical-modal:url(#taskmanager-glass-modal) saturate(120%) brightness(1.15)}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content){isolation:isolate;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--glass-card-specular),0 3px 10px #392b6610}
+:root{--glass-optical-header:url(#taskmanager-glass-header) saturate(120%);--glass-optical-card:url(#taskmanager-glass-card) saturate(120%);--glass-optical-modal:url(#taskmanager-glass-modal) saturate(120%)}
+:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content){isolation:isolate;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 3px 10px #392b6610}
 .shared-glass-surface,.dashboard-wrapper .task-card{position:relative}
 :is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::before,
 :is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
