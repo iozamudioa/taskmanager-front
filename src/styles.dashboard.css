@@ -3037,7 +3037,6 @@
 }
 
 /* Experimental Liquid Glass navigation — agenda only */
-.dashboard-wrapper:not(.board-mode) .bottom-nav.liquid-glass-bottom-nav { padding:0; display:block; background:transparent; backdrop-filter:none; border:0; box-shadow:0 8px 28px #24223820; }
 .liquid-glass-bottom-nav angular-liquid-glass-nav { width:100%; }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav .glass-items { padding:4px 8px; }
 .dashboard-wrapper:not(.board-mode) .liquid-glass-bottom-nav button.nav-item { min-width:0; min-height:44px; padding:6px 8px; }
@@ -3262,7 +3261,7 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 :root{--glass-optical:url(#taskmanager-glass-material);--glass-specular:inset 0 0 1px transparent}
 :is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .family-column-header,.dashboard-wrapper .week-strip button,.dashboard-wrapper .mobile-user-tabs .user-tab,.dashboard-wrapper .time-badge,.dashboard-wrapper .daily-progress,.dashboard-wrapper .sticky-daily-progress,.dashboard-wrapper .header-v3 :is(.profile-exit,.header-install,.header-calendar),.dashboard-wrapper .bottom-nav,.glass-profile-modal .profile-photo-menu,app-calendar :is(.month-nav button,.today-button),app-glass-time-picker :is(.trigger,.actions button)){background:var(--glass-tint)!important;backdrop-filter:var(--glass-blur)!important;-webkit-backdrop-filter:var(--glass-blur)!important;box-shadow:var(--glass-specular),0 3px 10px #392b6610!important;border-color:var(--glass-edge)!important;}
 @supports (backdrop-filter:url(#taskmanager-glass-material)){:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content,.dashboard-wrapper .family-column-header,.dashboard-wrapper .week-strip button,.dashboard-wrapper .mobile-user-tabs .user-tab,.dashboard-wrapper .time-badge,.dashboard-wrapper .daily-progress,.dashboard-wrapper .sticky-daily-progress,.dashboard-wrapper .header-v3 :is(.profile-exit,.header-install,.header-calendar),.dashboard-wrapper .bottom-nav,.glass-profile-modal .profile-photo-menu,app-calendar :is(.month-nav button,.today-button),app-glass-time-picker :is(.trigger,.actions button)){backdrop-filter:var(--glass-optical) var(--glass-blur)!important}}
-.dashboard-wrapper .bottom-nav.liquid-glass-bottom-nav{display:flex;justify-content:space-around;align-items:center;padding:4px 8px;border:1px solid var(--glass-edge);border-radius:40px}
+.dashboard-wrapper:not(.board-mode) .bottom-nav.liquid-glass-bottom-nav{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-around;align-items:center;padding:4px 8px;gap:4px;height:auto;min-height:0;border:1px solid var(--glass-edge);border-radius:40px}
 .dashboard-wrapper .liquid-glass-bottom-nav button.nav-item{display:grid;place-items:center;flex:1;min-width:0;background:transparent;border:0;box-shadow:none;color:#6952d5}
 .dashboard-wrapper .liquid-glass-bottom-nav button.nav-item svg{width:26px;height:26px}
 .dashboard-wrapper :is(.week-strip button.active,.mobile-user-tabs .user-tab.active,.daily-progress){color:#6952d5}
