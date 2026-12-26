@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { LiquidGlassFilterService } from 'angular-liquid-glass';
-export const GLASS_DEFAULTS={scale:120,blur:.5,tint:0,shine:98,sat:120,radius:22};
+export const GLASS_DEFAULTS={scale:120,blur:.5,tint:0,shine:0,sat:120,radius:22};
 export type GlassSettings=typeof GLASS_DEFAULTS;
 @Injectable({providedIn:'root'})
 export class GlassMaterialService {
@@ -27,7 +27,7 @@ export class GlassMaterialService {
   const s=document.documentElement.style;
   s.setProperty('--glass-tint','rgba(255,255,255,'+v.tint/100+')');
   s.setProperty('--glass-blur','blur('+v.blur+'px) saturate('+v.sat+'%)');
-  s.setProperty('--glass-specular','inset 1px 2px 2px rgba(255,255,255,'+v.shine/100+'),inset -1px -2px 3px rgba(105,82,213,'+v.shine/450+')');
+  s.setProperty('--glass-specular','inset 0 0 1px rgba(255,255,255,'+v.shine/100+')');
  }
  save(){try{localStorage.setItem(this.key,JSON.stringify(this.settings()));return true;}catch{return false;}}
  reset(){try{localStorage.removeItem(this.key);}catch{}this.apply({...GLASS_DEFAULTS});}
