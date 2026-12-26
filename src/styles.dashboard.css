@@ -3237,7 +3237,7 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 @media(prefers-reduced-motion:reduce){.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button{transition:none}.dashboard-wrapper :is(.header-v3,.compact-header-content,.user-tabs,.mobile-user-tabs) button:not(:disabled):active{transform:none}}
 
 /* Task cards: lighter optical tint, retaining the shared glass blur and geometry. */
-:root{--glass-card-tint:var(--glass-tint);--glass-card-specular:inset 1px 2px 3px #ffffffed,inset -1px -2px 3px #6952d536}
+:root{--glass-card-tint:var(--glass-tint);--glass-card-specular:var(--glass-specular)}
 .dashboard-wrapper .task-card,.dashboard-wrapper .task-card.completed{background:var(--glass-card-tint);border-color:rgba(126,105,181,.16);box-shadow:var(--glass-card-specular),0 3px 10px #392b6610}
 .dashboard-wrapper .task-card:hover{border-color:rgba(126,105,181,.20);box-shadow:var(--glass-card-specular),0 5px 14px #392b661a}
 
@@ -3260,8 +3260,8 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .shared-glass-surface,.dashboard-wrapper .task-card{position:relative}
 :is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::before,
 :is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::before{backdrop-filter:var(--surface-blur,blur(3px) saturate(155%));-webkit-backdrop-filter:var(--surface-blur,blur(3px) saturate(155%));filter:var(--surface-optical,var(--glass-optical-card))}
-:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::after{background:var(--surface-tint,var(--glass-card-tint))}
+:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::before{backdrop-filter:var(--surface-blur,var(--glass-blur));-webkit-backdrop-filter:var(--surface-blur,var(--glass-blur));filter:var(--surface-optical,var(--glass-optical-card))}
+:is(.shared-glass-surface,.dashboard-wrapper .task-card,.dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content)::after{background:var(--surface-tint,var(--glass-tint));box-shadow:var(--glass-specular)}
 .dashboard-wrapper .dashboard-header:not(.header-compact),.dashboard-wrapper .compact-header-content{--surface-optical:var(--glass-optical-header);--surface-blur:var(--glass-blur);--surface-tint:var(--glass-tint)}
 .dashboard-wrapper .task-card.completed{background:transparent}
 /* Empty agenda: content floats directly on the ambient background. */
