@@ -291,7 +291,7 @@
     } @else {
 @if (isAdmin || isOwner || canUseDashboardDateNav) {
 <nav class="bottom-nav liquid-glass-bottom-nav" aria-label="Acciones principales">
-        <angular-liquid-glass-nav blur="6px" borderRadius="40px" [scale]="120" background="rgba(255,255,255,0.05)" highlight="rgba(255,255,255,0.95)" textColor="#6952d5">
+        <angular-liquid-glass-nav blur="6px" borderRadius="40px" [scale]="glassMaterial.settings().scale" background="rgba(255,255,255,0.05)" highlight="rgba(255,255,255,0.95)" textColor="#6952d5">
         @if (isOwner) {
         <angular-liquid-glass-nav-item label="Familia" (click)="openMembersModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a7 7 0 0 1 14 0v3 M17 4a4 4 0 0 1 0 8 M18 15a5 5 0 0 1 4 5"/></svg></angular-liquid-glass-nav-item>
         }
@@ -487,6 +487,7 @@
                 </div>
             </form>
             <div class="profile-build-commit" style="text-align:center;font-size:11px;opacity:.65;padding:8px 12px 12px">{{ buildCommit }}</div>
+            <button type="button" class="shared-glass-surface" style="display:block;margin:0 auto 12px;padding:8px 14px;border:0;border-radius:14px;color:#6952d5" (click)="showGlassLab.set(true)">Pues haz tu vidrio como quieras<br><small>Porque ningún cristal te parece suficiente.</small></button>
             </div>
     </app-glass-modal>
     }
@@ -805,3 +806,4 @@
     </footer>
 </app-glass-modal>
 }
+@if(showGlassLab()){<app-glass-lab (closed)="showGlassLab.set(false)" />}

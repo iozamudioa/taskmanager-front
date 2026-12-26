@@ -1,5 +1,5 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, NgZone } from '@angular/core';
-import { LiquidGlassFilterService } from 'angular-liquid-glass';
+import { GlassMaterialService } from './shared/glass-material.service';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -26,10 +26,10 @@ export class App {
     const host: ElementRef<HTMLElement> = inject(ElementRef);
     const zone = inject(NgZone);
     const destroy = inject(DestroyRef);
-    const glass = inject(LiquidGlassFilterService);
+    const glass = inject(GlassMaterialService);
     afterNextRender(() => {
-      const cleanups = [["header",80],["card",120],["modal",80]].map(([name,scale]) => glass.create(`taskmanager-glass-${name}`, Number(scale)));
-      destroy.onDestroy(() => cleanups.forEach(cleanup => cleanup()));
+      glass.init();
+      destroy.onDestroy(() => glass.destroy());
     });
     afterNextRender(() => zone.runOutsideAngular(() => {
       const layer = host.nativeElement.querySelector<HTMLElement>('.cursor-particles');
