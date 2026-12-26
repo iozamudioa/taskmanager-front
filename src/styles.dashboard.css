@@ -1113,7 +1113,7 @@
     inset: 0;
     display: flex;
     align-items: flex-end;
-    background: rgba(0, 0, 0, 0.4);
+    background:transparent;
     z-index: 50;
     padding: 1rem;
 }
@@ -2332,7 +2332,7 @@
     position: fixed;
     inset: 0;
     z-index: 1100;
-    background: rgba(0, 0, 0, 0.82);
+    background:transparent;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2599,7 +2599,7 @@
 .dashboard-wrapper .historical-clone:hover { background:#f0ecff; }
 
 .dashboard-wrapper .task-action-trigger { display:grid; place-items:center; width:44px; height:44px; border:0; background:transparent; color:var(--tm-muted); border-radius:12px; font:inherit; font-size:1.5rem; cursor:pointer; }
-.dashboard-wrapper .action-dialog-backdrop { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:#24223855; overscroll-behavior:contain; }
+.dashboard-wrapper .action-dialog-backdrop { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:transparent; overscroll-behavior:contain; }
 .dashboard-wrapper .action-dialog { width:min(100%,340px); max-height:80dvh; overflow:auto; overscroll-behavior:contain; background:#fff; border:1px solid var(--tm-line); border-radius:20px; padding:14px; box-shadow:0 16px 48px #24223835; animation:compact-header-in .2s ease-out; }
 .dashboard-wrapper .action-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 6px 10px; }
 .dashboard-wrapper .action-dialog-heading h2 { margin:0; font-size:1rem; color:var(--tm-ink); }
@@ -3265,3 +3265,7 @@ body:has(.dashboard-wrapper){background:#f6f5fa}
 .dashboard-wrapper .liquid-glass-bottom-nav button.nav-item{display:grid;place-items:center;flex:1;min-width:0;background:transparent;border:0;box-shadow:none;color:#6952d5}
 .dashboard-wrapper .liquid-glass-bottom-nav button.nav-item svg{width:26px;height:26px}
 .dashboard-wrapper :is(.week-strip button.active,.mobile-user-tabs .user-tab.active,.daily-progress){color:#6952d5}
+
+/* Modal elevation belongs to the glass panel, never to a dimming scrim. */
+:is(.modal-backdrop,.alert-backdrop,.profile-pin-backdrop,.member-instructions-overlay,.action-dialog-backdrop){background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+app-glass-modal .panel.shared-glass-surface{box-shadow:var(--glass-specular),var(--glass-shadow)!important}
