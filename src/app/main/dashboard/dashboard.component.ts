@@ -1884,7 +1884,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     get showDailyProgress(): boolean {
-        return (!this.isHistoricalDate && !this.isFutureDate) || this.tasks.length > 0;
+        return this.tasks.length > 0;
     }
 
     get isFutureDate(): boolean {

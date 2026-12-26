@@ -220,15 +220,15 @@
 
             @if (pendingTimeSlots.length === 0) {
             <div class="empty-state">
-                <div class="empty-icon" aria-hidden="true">✓</div>
+                <div class="empty-icon shared-glass-surface" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
                 <h3 class="empty-title">Todo despejado</h3>
                 <p class="empty-subtitle">No hay actividades pendientes para esta fecha.</p>
                 @if (isHistoricalDate) {
                 @if (canUseDashboardDateNav) {
-                <button type="button" class="empty-create" (click)="openDashboardDatePicker()">Ir a fecha</button>
+                <button type="button" class="empty-create shared-glass-surface" (click)="openDashboardDatePicker()">Ir a fecha</button>
                 }
                 } @else if (isAdmin) {
-                <button type="button" class="empty-create" (click)="openCreateModal()">+ Nueva actividad</button>
+                <button type="button" class="empty-create shared-glass-surface" (click)="openCreateModal()">+ Nueva actividad</button>
                 }
             </div>
             } @else {
