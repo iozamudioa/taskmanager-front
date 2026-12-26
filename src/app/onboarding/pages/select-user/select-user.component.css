@@ -66,7 +66,7 @@
 }
 
 .btn-retry:hover,
-.btn-back:hover {
+.btn-back:not(.shared-glass-surface):hover {
     transform: scale(1.05);
 }
 
@@ -288,7 +288,7 @@
 .house-name { color:#6952d5; font-size:1rem; margin:0; }
 .header-hint { color:#62616d; font-size:.88rem; margin:10px 0 0; }
 .members-grid { grid-auto-rows:1fr; align-items:stretch; max-width:900px; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
-.user-card { appearance:none; font:inherit; box-sizing:border-box; min-width:0; width:100%; aspect-ratio:auto; padding:22px 12px; gap:6px; border:1px solid var(--glass-edge); border-radius:20px; background:transparent;  justify-content:flex-start; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+.user-card { appearance:none; font:inherit; box-sizing:border-box; min-width:0; width:100%; aspect-ratio:auto; padding:22px 12px; gap:6px; border:1px solid var(--glass-edge); border-radius:20px; background:transparent;  justify-content:flex-start; transition:border-color .18s ease; }
 .user-card:hover { border-color:#b9acee;  }
 
 .user-card:focus-visible { outline:2px solid #6952d5; outline-offset:3px; }
@@ -304,6 +304,7 @@
 .error { background:#fff0ef; color:#b42318; }
 .btn-retry { background:#6952d5; color:white; }
 .btn-back { background:transparent; color:#6952d5; }
+.house-name { transition:none; }
 
 .pin-visual-input:focus-within .pin-slot { border-color:#6952d5; }
 @keyframes profile-slide-up { from { transform:translateY(100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
@@ -320,7 +321,7 @@
 .select-user-container{position:relative;z-index:1;background:transparent}
 
 
-.house-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));max-width:440px}.house-grid .house-mark{margin:0;font-size:30px}.house-selected,.members-grid:not(.house-grid){animation:profile-reveal .35s ease}@keyframes profile-reveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.house-selected,.members-grid:not(.house-grid){animation:none}}
+.house-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));max-width:440px}.house-grid .house-mark{margin:0;font-size:30px}
 
 @media (max-width:600px) and (orientation:portrait){
 
