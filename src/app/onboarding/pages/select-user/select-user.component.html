@@ -1,10 +1,10 @@
 <div class="select-user-container">
     
     <div class="header" [class.house-selected]="currentHouse">
-        <div class="house-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg></div>
+        <div class="house-mark shared-glass-surface" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg></div>
         <h1>{{ currentHouse ? "¿Quién va a entrar?" : "Selecciona tu casa" }}</h1>
         @if (currentHouse) {
-        <button type="button" class="btn-back house-name" (click)="goBack()">{{ currentHouse.name }} · Cambiar casa</button>
+        <button type="button" class="btn-back house-name shared-glass-surface" (click)="goBack()">{{ currentHouse.name }} · Cambiar casa</button>
         }
         <p class="header-hint">{{ currentHouse ? "Selecciona tu perfil para ver tus actividades." : "Elige la casa que deseas abrir." }}</p>
     </div>
@@ -16,8 +16,8 @@
             @else {
                 <div class="members-grid house-grid">
                     @for (house of hv.houses; track house.id) {
-                        <button type="button" class="user-card" (click)="selectHouse(house)">
-                            <span class="house-mark" aria-hidden="true">⌂</span>
+                        <button type="button" class="user-card shared-glass-surface" (click)="selectHouse(house)">
+                            <span class="house-mark shared-glass-surface" aria-hidden="true">⌂</span>
                             <h3>{{ house.name }}</h3>
                         </button>
                     } @empty { <p>No hay casas disponibles.</p> }
@@ -53,7 +53,7 @@
     @if (!vm.loading && !vm.error && vm.users.length > 0) {
     <div class="members-grid">
         @for (member of vm.users; track member.id) {
-        <button type="button" class="user-card" (click)="selectUser(member)">
+        <button type="button" class="user-card shared-glass-surface" (click)="selectUser(member)">
             <div class="user-avatar">
                 @if (member.user.image) {
                 <img class="user-avatar-image" [src]="member.user.image" [alt]="getUserDisplayName(member)" />
